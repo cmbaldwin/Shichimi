@@ -74,6 +74,7 @@ for s_ in ("l_", "r_"):
 _root = JREST[JN.index("root")]                                                 # MHR rest: y up, z forward
 GROUPS["seat"] = np.flatnonzero(np.isin(DOM, ["root", "l_upleg", "r_upleg"]) & (VREST[:, 2] < _root[2] - 0.03) & (np.abs(VREST[:, 1] - _root[1]) < 0.15))
 GROUPS["back"] = np.flatnonzero(np.char.startswith(DOM, "c_spine") & (VREST[:, 2] < _root[2] - 0.03))
+GROUPS["chest"] = np.flatnonzero(np.char.startswith(DOM, "c_spine") & (VREST[:, 2] > _root[2] + 0.03))
 
 def still_lowest(V, up, ix, k=0.015):
     """per frame: lowest patch of group ix along `up`, its lowest point, and the patch's smoothed image speed (px/frame)."""
@@ -162,9 +163,10 @@ def losses(P, t):
     # joints (~1/3 of them in hands and feet) so small extremities are not traded away for smoothness
     L["joint2d"] = huber((project(j) - UV_J).norm(dim=-1), 2.0).mean() * 0.5
     L["prior"] = ((P - P0_t)[:, 6:] ** 2).sum(1).mean() * 0.5
-    L["sil_out"] = (sample_dist(uv).clamp(min=0) ** 2).mean() * 0.5
-    d = torch.cdist(CONT, uv).min(-1).values                                 # mask contour -> nearest vertex (px)
-    L["sil_cov"] = (huber((d - 3).clamp(min=0), 3.0)).mean() * 0.5
+    if PROP != "wall":                       # wall scenes have a non-uniform backdrop: no clean silhouette, trust SAM 2D
+        L["sil_out"] = (sample_dist(uv).clamp(min=0) ** 2).mean() * 0.5
+        d = torch.cdist(CONT, uv).min(-1).values                             # mask contour -> nearest vertex (px)
+        L["sil_cov"] = (huber((d - 3).clamp(min=0), 3.0)).mean() * 0.5
     L["acc_pose"] = (acc(P) ** 2).sum(1).mean() * 2e3
     L["acc_root"] = (acc(t) ** 2).sum(1).mean() * 2e5
     L["limits"] = ((LLO - P[:, LI]).clamp(min=0) ** 2 + (P[:, LI] - LHI).clamp(min=0) ** 2).sum(1).mean() * 1e3
@@ -220,9 +222,10 @@ with torch.no_grad():
         uvf = project(V1[f]).numpy(); ui = np.clip((uvf / 3).astype(int), 0, [W // 3, H // 3])
         zb = np.full((H // 3 + 1, W // 3 + 1), np.inf); np.minimum.at(zb, (ui[:, 1], ui[:, 0]), V1n[f, :, 2])
         seen = V1n[f, :, 2] < zb[ui[:, 1], ui[:, 0]] + 0.015
-        for g, ix in GROUPS.items(): VIS[g][f] = seen[ix].mean()
+        for g, ix in GROUPS.items(): VIS[g][f] = seen[ix].mean()   # (chest unused)
     LOW = {}
     for g, ix in GROUPS.items():
+        if g == "chest": continue
         pts, lp, sp = still_lowest(V1n, NRM, ix); LOW[g] = (pts, lp @ NRM - D0, sp, lp)
     FLAG = {}
     for g, (pts, low, sp, lp) in LOW.items():
@@ -284,15 +287,16 @@ with torch.no_grad():
                 d = pw[..., :2] - (x, y); lx = co * d[..., 0] + si * d[..., 1]; ly = -si * d[..., 0] + co * d[..., 1]
                 return (np.abs(lx) < 0.27) & (np.abs(ly) < 0.27)
             SURF.append(("seat", NRM, D0 + hs, on_seat))
-        else:                                  # wall: orientation from the image, touching the body's nearest point
+        else:                                  # wall: behind the back (wall sit) or in front of the chest (wall push-ups)
+            fw = (W1[:, GROUPS["chest"]].mean(1) - W1[:, GROUPS["back"]].mean(1)).mean(0); fw[2] = 0; fw /= np.linalg.norm(fw)
             best = (-1, None)
-            for th in np.radians(np.arange(0, 360, 5)):
-                nw = np.array([np.cos(th), np.sin(th), 0.0]); dw = float((W1[:, ::5] @ nw).min())
-                m_ = props.silhouette(props.wall(nw[0], nw[1], dw), to_px, PROPMASK.shape).astype(bool)
-                iou = (m_ & PROPMASK).sum() / max((m_ | PROPMASK).sum(), 1)
-                if iou > best[0]: best = (iou, (nw, dw))
+            for nw in (fw, -fw):               # n points from the wall to the body
+                dw = float((W1[:, ::5] @ nw).min()); nc = RW.T @ nw; dc = dw + nc @ ORG; hits = 0
+                for g in ("l_hand", "r_hand", "back", "seat"):
+                    _, lp, sp = still_lowest(V1n, nc, GROUPS[g]); hits += int(((sp < STILL) & (np.abs(lp @ nc - dc) < 0.04)).sum())
+                if hits > best[0]: best = (hits, (nw, dw))
             nw, dw = best[1]; PROPS = props.wall(nw[0], nw[1], dw)
-            print(f"wall normal {nw.round(2)} offset {dw:.2f}, silhouette IoU {best[0]:.2f}")
+            print(f"wall normal {nw.round(2)} offset {dw:.2f}, {best[0]} still body samples on it")
             nc = RW.T @ nw; SURF.append(("wall", nc, dw + nc @ ORG, None))
         BOXES_T[:] = props.to_tensors(PROPS)
         cap = cv2.VideoCapture(a.clip); ok, img = cap.read()                    # QA: prop mask red, fitted prop green
