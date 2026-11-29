@@ -204,6 +204,10 @@ for key, (ub, lb, eb) in LIMB.items():
                     q = aim(eb, Vector((h.x, h.y, -0.5)).normalized(), (1, 0, 0), None)
                     Dl[eb] = q
                     for nm in ("ball_", "ball_leaf_"): Dl[nm + sd] = q
+                else:                                                       # on the toes: observed foot, toes flat on the floor
+                    h = Vector((info[sd]["foot"][0], info[sd]["foot"][1], 0))
+                    h = h.normalized() if h.length > 1e-6 else Vector((0, -1, 0))
+                    for nm in ("ball_", "ball_leaf_"): Dl[nm + sd] = aim(nm + sd, h, (1, 0, 0), None)
                 ankle_T = T - Dl[eb] @ (dir0[eb] * length[eb])
             else:
                 ankle_T = T
@@ -221,6 +225,34 @@ for key, (ub, lb, eb) in LIMB.items():
         eff2 = [pt(f) for f in range(i, j + 1)]
         slide_after += float(np.ptp([e.x for e in eff2]))
 print("planted-effector x travel (m): before", round(slide_before, 3), "after", round(slide_after, 3))
+
+# ---- fingers: flat+spread when the hand presses the floor, relaxed curl otherwise (blend by smoothed contact)
+def gsmooth(v, sig=3.0):
+    r = int(sig * 3); k = np.exp(-0.5 * (np.arange(-r, r + 1) / sig) ** 2); k /= k.sum()
+    return np.convolve(np.pad(v, r, mode="edge"), k, "valid")
+FLAT = {"01": 4, "02": 6, "03": 4}; RELAX = {"01": 18, "02": 32, "03": 22}
+SPREAD = {"index": 5, "middle": 0, "ring": -5, "pinky": -11}
+THUMB_FLAT = (28, 8); THUMB_RELAX = (14, 22)          # (abduction, curl) degrees
+def rot(axis, deg): return Quaternion(Vector(axis), math.radians(deg))
+for sd in ("l", "r"):
+    sg = 1 if sd == "l" else -1                       # left bones run +X, right bones -X
+    wt = gsmooth(CONTACT["hand_" + sd].astype(float))
+    for f in range(N):
+        Dl = SOL[f][0]; w = float(wt[f])
+        for fn in ("index", "middle", "ring", "pinky"):
+            prev = Dl["hand_" + sd]
+            for k in ("01", "02", "03"):
+                nm = f"{fn}_{k}_{sd}"
+                if nm not in Dl: continue
+                curl = FLAT[k] * w + RELAX[k] * (1 - w)
+                loc = rot((0, 1, 0), sg * curl)                       # curl toward the palm side (-Z)
+                if k == "01": loc = rot((0, 0, 1), -sg * SPREAD[fn] * w) @ loc
+                Dl[nm] = prev @ loc; prev = Dl[nm]
+        prev = Dl["hand_" + sd]
+        for k, (ab, cu) in zip(("01", "02", "03"), ((THUMB_FLAT[0] * w + THUMB_RELAX[0] * (1 - w), THUMB_FLAT[1] * w + THUMB_RELAX[1] * (1 - w)), (0, THUMB_FLAT[1] * w + THUMB_RELAX[1] * (1 - w)), (0, 10))):
+            nm = f"thumb_{k}_{sd}"
+            if nm not in Dl: continue
+            Dl[nm] = prev @ (rot((0, 0, 1), sg * ab) @ rot((0, 1, 0), sg * cu)); prev = Dl[nm]
 
 for f in range(N):
     Dl = SOL[f][0]
