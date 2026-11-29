@@ -14,11 +14,13 @@ from mhr.mhr import MHR
 ap = argparse.ArgumentParser()
 ap.add_argument("clip"); ap.add_argument("sam"); ap.add_argument("out")
 ap.add_argument("--iters", type=int, default=400)
+ap.add_argument("--reuse-stage1", action="store_true")
 ap.add_argument("--pitch", type=float, default=9.0, help="camera pitch (deg, looking down); Seven uses one upright rig")
-ap.add_argument("--stride", type=int, default=2, help="optimise every n-th SAM frame, spline back to the clip fps")
+ap.add_argument("--stride", type=int, default=0, help="optimise every n-th SAM frame (0: auto, ~30 fps), spline back to the clip fps")
 a = ap.parse_args()
 torch.manual_seed(0)
 D = dict(np.load(a.sam))
+a.stride = a.stride or max(1, round(2 / (D["frame"][1] - D["frame"][0])))
 for k in [k for k, v in D.items() if v.ndim and len(v) == len(D["frame"]) and k != "size"]: D[k] = D[k][::a.stride]
 FR = D["frame"]; T = len(FR); H, W = [int(x) for x in D["size"]]; fps = float(D["fps"]); NF = int(D["n_frames"])
 F = float(np.median(D["focal_length"]))
@@ -38,12 +40,13 @@ P0 = median_filter(P0, size=(7 if FR[1] - FR[0] == 1 else 3, 1), mode="nearest")
 CAM_T0 = D["pred_cam_t"].astype(np.float64)
 FLIP = torch.tensor([1.0, -1.0, -1.0])
 
-def verts_cam(P, t):
-    """P (B,130) pose, t (B,3) camera translation -> (B,V,3) camera-space vertices (metres)."""
+def verts_cam(P, t, joints=False):
+    """P (B,130) pose, t (B,3) camera translation -> (B,V,3) camera-space vertices (metres) [, (B,127,3) joints]."""
     B = P.shape[0]
     mp = torch.cat([P, ID[None].expand(B, -1)], 1)
-    v, _ = mhr(SHAPE.expand(B, -1), mp, EXPR.expand(B, -1))
-    return v / 100 * FLIP + t[:, None]
+    v, sk = mhr(SHAPE.expand(B, -1), mp, EXPR.expand(B, -1))
+    v = v / 100 * FLIP + t[:, None]
+    return (v, sk[..., :3] / 100 * FLIP + t[:, None]) if joints else v
 
 def project(v): return torch.stack([F * v[..., 0] / v[..., 2] + W / 2, F * v[..., 1] / v[..., 2] + H / 2], -1)
 
@@ -86,14 +89,20 @@ def still_lowest(V, up, ix, k=0.015):
     hg = V[:, ix] @ up; low = hg.min(1)
     pts = [ix[hg[f] < low[f] + k] for f in range(len(V))]
     lp = V[np.arange(len(V)), ix[hg.argmin(1)]]
-    uv = np.stack([project(torch.tensor(V[f, p], dtype=torch.float32)).mean(0).numpy() for f, p in enumerate(pts)])
-    sp = np.r_[0, np.linalg.norm(np.diff(uv, axis=0), axis=1)] / (FR[1] - FR[0])
-    return pts, lp, np.convolve(np.pad(sp, 2, mode="edge"), np.ones(5) / 5, "valid")
+    def speed(uv):
+        sp = np.r_[0, np.linalg.norm(np.diff(uv, axis=0), axis=1)] / (FR[1] - FR[0])
+        return np.convolve(np.pad(sp, 2, mode="edge"), np.ones(5) / 5, "valid")
+    patch = np.stack([project(torch.tensor(V[f, p], dtype=torch.float32)).mean(0).numpy() for f, p in enumerate(pts)])
+    whole = project(torch.tensor(V[:, ix], dtype=torch.float32)).mean(1).numpy()
+    # planted hands roll, feet pivot on the toes: either is still. Returned in metres/second (image scale F / depth).
+    mps = np.minimum(speed(patch), speed(whole)) * np.median(V[:, ix, 2], 1) / F * fps
+    return pts, lp, mps
 
 # ---- floor plane from SAM's own vertices: the support plane under which the body's lowest point stays put
 with torch.no_grad():                                                        # SAM vertices re-posed from the cleaned params
-    VS = np.concatenate([verts_cam(torch.tensor(P0[s_:s_ + 40], dtype=torch.float32), torch.tensor(CAM_T0[s_:s_ + 40], dtype=torch.float32)).numpy()
-                         for s_ in range(0, T, 40)]).astype(np.float64)
+    _vj = [verts_cam(torch.tensor(P0[s_:s_ + 40], dtype=torch.float32), torch.tensor(CAM_T0[s_:s_ + 40], dtype=torch.float32), True)
+           for s_ in range(0, T, 40)]
+    VS = np.concatenate([x[0].numpy() for x in _vj]).astype(np.float64); JS = torch.cat([x[1] for x in _vj])
 sub = VS[:, ::7]
 def rotm(pitch, roll):
     cp, sp, cr, sr = np.cos(pitch), np.sin(pitch), np.cos(roll), np.sin(roll)
@@ -110,7 +119,8 @@ print("grid-search floor normal (diagnostic only)", NRM.round(3))
 # Side views put every contact on one line, so the data cannot fix camera pitch: use the rig's pitch (roll 0) and take only
 # the floor height from the lowest points of hands/feet while they are still in the image.
 NRM = rotm(np.radians(a.pitch), 0) @ np.array([0, -1.0, 0])
-cand = np.concatenate([lp[sp < 0.6] for g in ("l_hand", "r_hand", "l_foot", "r_foot")
+STILL = 0.12                                                                 # m/s: a planted hand/foot vs a moving one
+cand = np.concatenate([lp[sp < STILL] for g in ("l_hand", "r_hand", "l_foot", "r_foot")
                        for _, lp, sp in [still_lowest(VS, NRM, GROUPS[g])]])
 D0 = float(np.percentile(cand @ NRM, 25)) if len(cand) >= 10 else float(np.percentile((sub @ NRM).min(1), 50))
 print("floor normal (camera coords)", NRM.round(3), "offset", round(D0, 3))
@@ -133,16 +143,22 @@ P0_t = torch.tensor(P0, dtype=torch.float32); T0_t = torch.tensor(CAM_T0, dtype=
 dP = torch.zeros_like(P0_t, requires_grad=True); dT = torch.zeros_like(T0_t, requires_grad=True)
 VSAM = torch.tensor(VS, dtype=torch.float32)
 SUBV = torch.randperm(VS.shape[1])[:2500]
-UV_SAM = project(VSAM[:, SUBV]).detach()
+# 2D targets = SAM's own per-frame projections (its per-frame proportions put hands where the image has them; re-posing
+# with one shared identity moves them), with a temporal median against the 1-2 frame twist flips.
+_med = (7 if FR[1] - FR[0] == 1 else 3, 1, 1)
+UV_SAM = torch.tensor(median_filter(project(torch.tensor(D["pred_vertices"] + CAM_T0[:, None], dtype=torch.float32)[:, SUBV]).numpy(), size=_med, mode="nearest"))
+UV_J = torch.tensor(median_filter(project(torch.tensor(D["pred_joint_coords"] + CAM_T0[:, None], dtype=torch.float32)).numpy(), size=_med, mode="nearest"))
 def huber(x, d): ax = x.abs(); return torch.where(ax < d, 0.5 * x * x, d * (ax - 0.5 * d))
 def acc(x): return x[2:] - 2 * x[1:-1] + x[:-2]
 RUNS = []                                                                    # (vertex patch, first, last) per planted limb run
 
 
 def losses(P, t):
-    v = verts_cam(P, t); vs = v[:, SUBV]; uv = project(vs)
+    v, j = verts_cam(P, t, True); vs = v[:, SUBV]; uv = project(vs)
     L = {}
     L["sam2d"] = huber((uv - UV_SAM).norm(dim=-1), 4.0).mean() * 0.05
+    # joints (~1/3 of them in hands and feet) so small extremities are not traded away for smoothness
+    L["joint2d"] = huber((project(j) - UV_J).norm(dim=-1), 2.0).mean() * 0.5
     L["prior"] = ((P - P0_t)[:, 6:] ** 2).sum(1).mean() * 0.5
     L["sil_out"] = (sample_dist(uv).clamp(min=0) ** 2).mean() * 0.5
     d = torch.cdist(CONT, uv).min(-1).values                                 # mask contour -> nearest vertex (px)
@@ -172,7 +188,13 @@ def run(iters, lr):
         if i % 50 == 0 or i == iters - 1:
             print(i, f"{tot.item():.3f}", {k: round(v.item(), 4) for k, v in L.items()}, flush=True)
 
-run(a.iters // 2, 5e-3)
+import os
+os.makedirs(a.out, exist_ok=True)
+if os.path.exists(f"{a.out}/stage1.npz") and "--reuse-stage1" in sys.argv:    # dev: iterate on contacts without stage 1
+    z = np.load(f"{a.out}/stage1.npz"); dP.data[:] = torch.tensor(z["dP"]); dT.data[:] = torch.tensor(z["dT"])
+else:
+    run(a.iters // 2, 5e-3)
+    np.savez(f"{a.out}/stage1.npz", dP=dP.detach().numpy(), dT=dT.detach().numpy())
 
 # ---- contacts from the stage-1 motion. A limb is planted while its lowest patch is still IN THE IMAGE (SAM's 2D is
 # reliable, its depth is not) and roughly near the floor; each run then gets one fixed spot on the floor.
@@ -189,9 +211,45 @@ def runs_of(flag, k):
 with torch.no_grad():
     V1 = verts_cam(P0_t + dP, T0_t + dT)
     H1 = height(V1).numpy()
+    V1n = V1.numpy()
+    # visible fraction of each limb per frame (z-buffer splat at 1/3 resolution): the far-side limb is often hidden
+    VIS = {g: np.zeros(T) for g in GROUPS}
+    for f in range(T):
+        uvf = project(V1[f]).numpy(); ui = np.clip((uvf / 3).astype(int), 0, [W // 3, H // 3])
+        zb = np.full((H // 3 + 1, W // 3 + 1), np.inf); np.minimum.at(zb, (ui[:, 1], ui[:, 0]), V1n[f, :, 2])
+        seen = V1n[f, :, 2] < zb[ui[:, 1], ui[:, 0]] + 0.015
+        for g, ix in GROUPS.items(): VIS[g][f] = seen[ix].mean()
+    LOW = {}
     for g, ix in GROUPS.items():
-        pts, lp, sp = still_lowest(V1.numpy(), NRM, ix); low = lp @ NRM - D0
-        for i, e in runs_of((sp < 0.6) & (low < 0.04), 8):
+        pts, lp, sp = still_lowest(V1n, NRM, ix); LOW[g] = (pts, lp @ NRM - D0, sp, lp)
+    FLAG = {}
+    for g, (pts, low, sp, lp) in LOW.items():
+        if g.endswith(("hand", "foot")): ok = low < 0.08                           # end effectors: depth error allowed
+        else:                                                                     # knee/forearm: only if lowest of its limb
+            end = LOW[g[:2] + ("foot" if g.endswith("knee") else "hand")][1]
+            ok = (low < 0.04) & (low <= end)
+        FLAG[g] = (sp < STILL) & ok
+        print(f"  {g:10s} still {np.mean(sp < STILL):.2f} low-ok {np.mean(ok):.2f} visible {VIS[g].mean():.2f}")
+    for g in list(FLAG):                       # a hidden limb near the floor follows its visible twin (far hand / far foot)
+        twin = ("r_" if g.startswith("l_") else "l_") + g[2:]
+        hidden = VIS[g] < 0.4
+        FLAG[g] = np.where(hidden, FLAG[twin] & (LOW[g][1] < 0.15), FLAG[g])   # its own depth is a guess
+    for g, flag in FLAG.items():
+        pts, low, sp, lp = LOW[g]
+        for i in range(1, T - 1):                                                 # close 1-3 frame gaps
+            if not flag[i]:
+                j = i
+                while j < T and not flag[j] and j - i < 3: j += 1
+                if j < T and flag[j] and flag[i - 1]: flag[i:j] = True
+        rs = runs_of(flag, 8 if g.endswith(("hand", "foot")) else 30)            # kneeling/elbow planks last; pauses don't
+        merged = []
+        for i, e in rs:                        # same spot again after a short wobble (<1 s, stayed low, <8 cm away): one run
+            if merged:
+                pi, pe = merged[-1]
+                hop = V1n[i, GROUPS[g]].mean(0) - V1n[pe, GROUPS[g]].mean(0); hop = np.linalg.norm(hop - (hop @ NRM) * NRM)
+                if i - pe <= 30 and (low[pe:i + 1] < 0.15).all() and hop < 0.08: merged[-1] = (pi, e); continue
+            merged.append((i, e))
+        for i, e in merged:
             m = (i + e) // 2; RUNS.append((torch.tensor(pts[m]), i, e))
             print(f"contact {g:10s} frames {FR[i]}-{FR[e]} patch {len(pts[m])} verts, stage-1 height {low[i:e + 1].mean() * 100:.1f} cm")
 run(a.iters - a.iters // 2, 2e-3)

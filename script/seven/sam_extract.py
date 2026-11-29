@@ -8,7 +8,7 @@ from sam_3d_body import load_sam_3d_body, SAM3DBodyEstimator
 
 ap = argparse.ArgumentParser()
 ap.add_argument("clip"); ap.add_argument("out")
-ap.add_argument("--step", type=int, default=2)
+ap.add_argument("--step", type=int, default=2)   # fit.py optimises at 30 fps anyway
 ap.add_argument("--ckpt", default="tmp/sam3d/ckpt")
 a = ap.parse_args()
 
