@@ -153,6 +153,8 @@ def huber(x, d): ax = x.abs(); return torch.where(ax < d, 0.5 * x * x, d * (ax -
 def acc(x): return x[2:] - 2 * x[1:-1] + x[:-2]
 RUNS = []                                          # (vertex patch, first, last, surface normal, offset) per planted run
 BOXES_T = []                                       # solid props (world boxes) nothing may enter
+MIRROR = []                                        # (hidden patch, twin patch, first, last): equal lateral offsets
+HIPS = [JN.index("l_upleg"), JN.index("r_upleg")]
 RW_t, ORG_t = torch.tensor(RW, dtype=torch.float32), torch.tensor(ORG, dtype=torch.float32)
 
 
@@ -174,13 +176,21 @@ def losses(P, t):
     L["floor"] = ((-h).clamp(min=0) ** 2).sum(1).mean() * 1e5
     if RUNS:
         ch_, sl_, n_ = 0.0, 0.0, 0
-        for patch, i, j, n_s, d_s in RUNS:
-            pv = v[i:j + 1, patch]; ph = pv @ n_s - d_s
+        for patch, i, e, n_s, d_s in RUNS:
+            pv = v[i:e + 1, patch]; ph = pv @ n_s - d_s
             ch_ = ch_ + (ph ** 2).mean()
             c = pv.mean(1); c = c - (c @ n_s)[:, None] * n_s                        # in-plane part of the patch centre
             sl_ = sl_ + ((c - c.mean(0)) ** 2).sum(-1).mean(); n_ += 1
         L["contact_h"] = ch_ / n_ * 1e5
         L["contact_slide"] = sl_ / n_ * 1e6
+    if MIRROR:
+        mi = 0.0
+        for ph, pt, i, e in MIRROR:
+            hl, hr = j[i:e + 1, HIPS[0]], j[i:e + 1, HIPS[1]]; mid = (hl + hr) / 2
+            ax = hl - hr; ax = ax - (ax @ NRM_t)[:, None] * NRM_t; ax = ax / ax.norm(dim=-1, keepdim=True)
+            oh = ((v[i:e + 1, ph].mean(1) - mid) * ax).sum(-1); ot = ((v[i:e + 1, pt].mean(1) - mid) * ax).sum(-1)
+            mi = mi + ((oh + ot) ** 2).mean()
+        L["mirror"] = mi / len(MIRROR) * 1e4
     if BOXES_T: L["props"] = props.penetration((vs - ORG_t) @ RW_t.T, BOXES_T) * 1e5
     return L, v
 
@@ -240,7 +250,7 @@ with torch.no_grad():
         twin = ("r_" if g.startswith("l_") else "l_") + g[2:]
         hidden = VIS[g] < 0.6                  # mostly hidden: its depth (and so height/stillness) is a guess
         FLAG[g] = np.where(hidden, FLAG[twin] & (LOW[g][1] < 0.15), FLAG[g])   # its own depth is a guess
-    MERGED = {}
+    MERGED = {}; MIRROR.clear()
     for g, flag in FLAG.items():
         pts, low, sp, lp = LOW[g]
         for i in range(1, T - 1):                                                 # close 1-3 frame gaps
@@ -268,6 +278,10 @@ with torch.no_grad():
         pts, low = LOW[g][0], LOW[g][1]
         for i, e in out:
             m = (i + e) // 2; RUNS.append((torch.tensor(pts[m]), i, e, NRM_t, D0_t))
+            if VIS[g][i:e + 1].mean() < 0.4:  # hidden: keep its lateral offset symmetric to its planted twin's
+                for a_, b_ in MERGED.get(twin, []):
+                    lo_, hi_ = max(i, a_), min(e, b_)
+                    if hi_ - lo_ >= 8: MIRROR.append((torch.tensor(pts[m]), torch.tensor(LOW[twin][0][(a_ + b_) // 2]), lo_, hi_))
             print(f"contact {g:10s} frames {FR[i]}-{FR[e]} patch {len(pts[m])} verts, stage-1 height {low[i:e + 1].mean() * 100:.1f} cm")
 
     # ---- props: solid boxes placed from the video, then contacts on their surfaces
