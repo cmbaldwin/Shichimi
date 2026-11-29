@@ -117,7 +117,7 @@ masks = np.unpackbits(D["mask_bits"], axis=1)[:, :H * W].reshape(T, H, W)
 NAME = os.path.splitext(os.path.basename(a.clip))[0]; PROP = props.MANIFEST.get(NAME)
 if PROP:                                   # the chair/wall is in the figure mask: keep only what the body can explain
     PROPF, STATIC = props.static_prop_mask(masks, project(torch.tensor(VS[:, ::3], dtype=torch.float32)).numpy())
-    masks = masks & ~PROPF; PROPMASK = PROPF.any(0)
+    masks = masks & ~PROPF; PROPMASK = PROPF.any(0); FIGURE = masks.any(0)
     print("prop", PROP, "static prop pixels", int(PROPMASK.sum()))
 dist_out = np.stack([cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5) for m in masks])   # px to the figure
 def contour_pts(m, n=220):
@@ -263,16 +263,22 @@ with torch.no_grad():
         to_px = lambda pw: project(torch.tensor(pw @ RW + ORG, dtype=torch.float32)).numpy()
         SURF = []
         if PROP == "chair":                    # seat height = where still hands/feet/seat rest above the floor
-            c = []
-            for g in ("l_hand", "r_hand", "l_foot", "r_foot", "seat"):
-                _, lp, sp = still_lowest(V1n, NRM, GROUPS[g]); hh = lp @ NRM - D0
-                c.append(((lp - ORG) @ RW.T)[(sp < STILL) & (hh > 0.25) & (hh < 0.9)])
-            c = np.concatenate(c)
-            hs = float(np.median(c[:, 2])) if len(c) >= 5 else 0.45
+            near_prop = cv2.dilate(PROPMASK.astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
+            c = np.zeros((0, 3))               # ... and touch the visible chair in the image; sitting beats standing beats hands
+            for gs in (("seat",), ("l_foot", "r_foot"), ("l_hand", "r_hand")):
+                cg = []
+                for g in gs:
+                    _, lp, sp = still_lowest(V1n, NRM, GROUPS[g]); hh = lp @ NRM - D0
+                    px = np.clip(project(torch.tensor(lp, dtype=torch.float32)).numpy().astype(int), 0, [W - 1, H - 1])
+                    cg.append(((lp - ORG) @ RW.T)[(sp < 2 * STILL) & (hh > 0.25) & (hh < 0.75) & near_prop[px[:, 1], px[:, 0]]])
+                cg = np.concatenate(cg)
+                if len(cg) >= 5: c = cg; break
+            hs = float(np.clip(np.median(c[:, 2]), 0.35, 0.6)) if len(c) >= 5 else 0.46
             xy0 = np.median(c[:, :2], 0) if len(c) >= 5 else W1[..., :2].mean((0, 1))
-            iou, (x, y, yaw) = props.fit_chair(hs, xy0, PROPMASK, to_px)
+            iou, (hs, x, y, yaw) = props.fit_chair(np.clip(np.arange(hs - 0.06, hs + 0.061, 0.03), 0.35, 0.6), xy0, PROPMASK, to_px, FIGURE,
+                                                   body=W1[::4, ::25].reshape(-1, 3), support=c, person=W1[..., :2].mean((0, 1)))
             PROPS = props.chair(hs, x, y, yaw)
-            print(f"chair seat {hs:.2f} m at ({x:.2f}, {y:.2f}) yaw {np.degrees(yaw):.0f}, silhouette IoU {iou:.2f}, {len(c)} support samples")
+            print(f"chair seat {hs:.2f} m at ({x:.2f}, {y:.2f}) yaw {np.degrees(yaw):.0f}, score {iou:.2f}, {len(c)} support samples")
             co, si = np.cos(yaw), np.sin(yaw)
             def on_seat(pw, x=x, y=y, co=co, si=si):
                 d = pw[..., :2] - (x, y); lx = co * d[..., 0] + si * d[..., 1]; ly = -si * d[..., 0] + co * d[..., 1]
@@ -289,6 +295,13 @@ with torch.no_grad():
             print(f"wall normal {nw.round(2)} offset {dw:.2f}, silhouette IoU {best[0]:.2f}")
             nc = RW.T @ nw; SURF.append(("wall", nc, dw + nc @ ORG, None))
         BOXES_T[:] = props.to_tensors(PROPS)
+        cap = cv2.VideoCapture(a.clip); ok, img = cap.read()                    # QA: prop mask red, fitted prop green
+        img[PROPMASK] = (0.5 * img[PROPMASK] + (0, 0, 127)).astype(np.uint8)
+        cs, _ = cv2.findContours(props.silhouette(PROPS, to_px, PROPMASK.shape), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(img, cs, -1, (0, 255, 0), 1)
+        if PROP == "chair":
+            for q in to_px(c): cv2.circle(img, tuple(int(x) for x in q), 3, (255, 128, 0), -1)
+        cv2.imwrite(f"{a.out}/prop_qa.png", img)
         for sname, n_s, d_s, foot in SURF:      # contacts on prop surfaces: still, within 6 cm, on its footprint
             for g in ("l_hand", "r_hand", "l_foot", "r_foot", "seat", "back"):
                 pts, lp, sp = still_lowest(V1n, n_s, GROUPS[g]); dist = lp @ n_s - d_s
