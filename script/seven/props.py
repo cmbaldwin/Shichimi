@@ -33,6 +33,16 @@ def silhouette(boxes, to_px, shape):
         for f in FACES: cv2.fillConvexPoly(m, q[list(f)], 1)
     return m
 
+def depth_map(boxes, to_px, to_depth, shape, scale=0.5):
+    """nearest camera depth of the boxes per pixel (inf where empty), at `scale` resolution."""
+    h, w = int(shape[0] * scale), int(shape[1] * scale); z = np.full((h, w), np.inf, np.float32); m = np.zeros((h, w), np.uint8)
+    for b in boxes:
+        c = corners(b); q = (to_px(c) * scale).astype(np.int32); dz = to_depth(c)
+        for f in FACES:
+            m[:] = 0; cv2.fillConvexPoly(m, q[list(f)], 1); sel = m > 0
+            z[sel] = np.minimum(z[sel], dz[list(f)].mean())
+    return z
+
 def static_prop_mask(masks, body_px, near=16):
     """foreground that stays put (>= 90% of frames) minus the body: the prop. body_px (T,N,2) projected body vertices."""
     static = masks.mean(0) >= 0.9
@@ -55,11 +65,12 @@ def inside(boxes, pw, margin=0.0):
         r |= (np.abs(lx) < hx - margin) & (np.abs(ly) < hy - margin) & (np.abs(d[:, 2]) < hz - margin)
     return r
 
-def fit_chair(hs, xy0, prop_mask, to_px, hidden=None, body=None, support=None, person=None):
+def fit_chair(hs, xy0, prop_mask, to_px, hidden=None, body=None, support=None, person=None, seen=None, to_depth=None):
     """grid search seat height (from hs), centre and yaw so the chair's silhouette matches the static prop mask.
     Chair pixels inside `hidden` (where the body may cover it) are not counted against it; the chair may not contain
     `body` points (world, sampled over the clip) and `support` points should rest on its seat. With `person` (mean body
-    xy) the seat front faces the person and only +-15 deg is searched. Returns (score, (h, x, y, yaw))."""
+    xy) the seat front faces the person and only +-15 deg is searched. `seen` = (px, depth) of body samples that the
+    source shows unoccluded: the chair may not be in front of them. Returns (score, (h, x, y, yaw))."""
     def facing(x, y):                         # local +y (front) towards the person
         return np.arctan2(-(person[0] - x), person[1] - y)
     tgt = prop_mask.astype(bool); hid = np.zeros_like(tgt) if hidden is None else hidden.astype(bool); best = (-1, None)
@@ -67,6 +78,9 @@ def fit_chair(hs, xy0, prop_mask, to_px, hidden=None, body=None, support=None, p
         s = silhouette(b, to_px, tgt.shape).astype(bool)
         v = (s & tgt).sum() / max((tgt | (s & ~hid)).sum(), 1)
         if body is not None: v -= 5 * inside(b, body, 0.02).mean()
+        if seen is not None:
+            z = depth_map(b, to_px, to_depth, tgt.shape); q = np.clip((seen[0] * 0.5).astype(int), 0, [z.shape[1] - 1, z.shape[0] - 1])
+            v -= 3 * (z[q[:, 1], q[:, 0]] < seen[1] - 0.03).mean()
         if support is not None and len(support):
             top = b[0]; v -= 0.3 * (~inside([((top[0][0], top[0][1], top[0][2] + 0.03), (top[1][0] + 0.03, top[1][1] + 0.03, 0.06), top[2])], support)).mean()
         return v

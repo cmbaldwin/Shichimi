@@ -1,14 +1,23 @@
-"""Stage 3 (Blender): fit dir -> frames. usage: Blender -b -P render.py -- fit_dir out_dir [--eevee] [--size 512]
-Mesh = MHR lod1 driven by a PC2 point cache (exact fitted vertices incl. pose correctives), per-vertex colours,
-the source camera reproduced from the fit, a solid floor at z = 0."""
+"""Stage 3 (Blender): fit dir -> frames.
+usage: Blender -b -P render.py -- fit_dir out_dir [--final] [--outfit outfit.json] [--size 512] [--still N]
+Mesh = MHR lod1 driven by a PC2 point cache (exact fitted vertices incl. pose correctives), the source camera
+reproduced from the fit, solid props from props.json.
+Default: Workbench QA render (vertex colours). --final: Cycles, soft light, one material per outfit part (skin, shirt,
+shorts, hair from outfit.json) mixed by the painted masks, shadow-catcher floor composited over the source navy, so
+the backdrop is seamless and only the contact shadows show. Swap the outfit by passing another outfit.json."""
 import bpy, os, sys, json, math, numpy as np
 from mathutils import Matrix
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 fit, out = argv[0], argv[1]
-size = int(argv[argv.index("--size") + 1]) if "--size" in argv else 512
-V = np.load(f"{fit}/verts.npy"); Fc = np.load(f"{fit}/faces.npy"); C = np.load(f"{fit}/colors.npy")
+opt = lambda k, d: argv[argv.index(k) + 1] if k in argv else d
+size = int(opt("--size", 512)); FINAL = "--final" in argv
+OUTFIT = json.load(open(opt("--outfit", os.path.join(os.path.dirname(os.path.abspath(__file__)), "outfit.json"))))
+V = np.load(f"{fit}/verts.npy"); Fc = np.load(f"{fit}/faces.npy")
 cam = json.load(open(f"{fit}/cam.json")); N, NV = V.shape[:2]
+M = np.load(f"{fit}/masks.npy") if os.path.exists(f"{fit}/masks.npy") else None     # (NV, 3) shirt, shorts, hair
+PARTS = ("shirt", "shorts", "hair")
+BG = (0.0075, 0.0105, 0.018)                           # source navy (sRGB 21,27,37) in linear
 
 pc2 = os.path.abspath(f"{fit}/verts.pc2")
 with open(pc2, "wb") as fh:
@@ -17,27 +26,51 @@ with open(pc2, "wb") as fh:
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-me = bpy.data.meshes.new("body"); me.from_pydata(V[0].tolist(), [], Fc.tolist()); me.update()
-me.shade_smooth()
-ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-ca.data.foreach_set("color", np.concatenate([C, np.ones((NV, 1), np.float32)], 1).ravel())
+me = bpy.data.meshes.new("body"); me.from_pydata(V[0].tolist(), [], Fc.tolist()); me.update(); me.shade_smooth()
+if M is not None:                                      # per-part masks (shader) + their blended colour (Workbench)
+    col = np.tile(np.array(OUTFIT["skin"]["color"], np.float32), (NV, 1))
+    for k, p in enumerate(PARTS):
+        me.attributes.new("m_" + p, "FLOAT", "POINT").data.foreach_set("value", M[:, k])
+        w = (M[:, k:k + 1] > 0.5).astype(np.float32); col = col * (1 - w) + w * np.array(OUTFIT[p]["color"], np.float32)
+else:
+    col = np.load(f"{fit}/colors.npy")
+me.color_attributes.new("Col", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.concatenate([col, np.ones((NV, 1), np.float32)], 1).ravel())
 body = bpy.data.objects.new("body", me); sc.collection.objects.link(body)
 mc = body.modifiers.new("cache", "MESH_CACHE"); mc.cache_format = "PC2"; mc.filepath = pc2
 mc.frame_start = 1; mc.forward_axis = "POS_Y"; mc.up_axis = "POS_Z"
-mat = bpy.data.materials.new("skin"); mat.use_nodes = True
-bsdf = mat.node_tree.nodes["Principled BSDF"]; attr = mat.node_tree.nodes.new("ShaderNodeVertexColor"); attr.layer_name = "Col"
-mat.node_tree.links.new(attr.outputs["Color"], bsdf.inputs["Base Color"]); bsdf.inputs["Roughness"].default_value = 0.55
+
+def principled(nt, spec):
+    b = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    b.inputs["Base Color"].default_value = (*spec["color"], 1); b.inputs["Roughness"].default_value = spec.get("roughness", 0.6)
+    if spec.get("subsurface"):
+        b.inputs["Subsurface Weight"].default_value = spec["subsurface"]; b.inputs["Subsurface Radius"].default_value = (0.4, 0.2, 0.1)
+        b.inputs["Subsurface Scale"].default_value = 0.02
+    # ponytail: plain colours only; a user photo / garment texture becomes an Image Texture on `spec["image"]` here
+    return b.outputs[0]
+
+mat = bpy.data.materials.new("outfit"); mat.use_nodes = True; nt = mat.node_tree
+for n in list(nt.nodes):
+    if n.type != "OUTPUT_MATERIAL": nt.nodes.remove(n)
+shader = principled(nt, OUTFIT["skin"])
+if M is not None:
+    for p in ("shorts", "shirt", "hair"):              # layer order: skin < shorts < shirt < hair
+        at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_name = "m_" + p
+        mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 0.45; mr.inputs["From Max"].default_value = 0.55
+        nt.links.new(at.outputs["Fac"], mr.inputs["Value"])                           # sharpen: crisp border inside triangles
+        mx = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(mr.outputs["Result"], mx.inputs[0])
+        nt.links.new(shader, mx.inputs[1]); nt.links.new(principled(nt, OUTFIT[p]), mx.inputs[2]); shader = mx.outputs[0]
+nt.links.new(shader, nt.nodes["Material Output"].inputs["Surface"])
 me.materials.append(mat)
 
 bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); floor = bpy.context.object
 fm = bpy.data.materials.new("floor"); fm.use_nodes = True
-fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.012, 0.016, 0.03, 1); floor.data.materials.append(fm)
-floor.color = (0.06, 0.07, 0.1, 1)
+fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*BG, 1); floor.data.materials.append(fm)
 
 PR = json.load(open(f"{fit}/props.json")) if os.path.exists(f"{fit}/props.json") else {"boxes": []}
 pm = bpy.data.materials.new("prop"); pm.use_nodes = True
 pcol = (0.85, 0.87, 0.9, 1) if PR.get("kind") == "chair" else (0.25, 0.27, 0.3, 1)
 pm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = pcol
+pm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.5
 for i, (c, h, yaw) in enumerate(PR["boxes"]):          # solid props: same boxes the fit kept the body out of
     bpy.ops.mesh.primitive_cube_add(size=2, location=c, rotation=(0, 0, yaw)); o = bpy.context.object
     o.scale = h; o.name = f"prop{i}"; o.data.materials.append(pm)
@@ -52,27 +85,36 @@ co.matrix_world = Matrix.Translation(cam["cam_pos"]) @ R.to_4x4()
 sc.render.fps = int(round(cam["fps"])); sc.frame_start, sc.frame_end = 1, N
 sc.render.resolution_x = size; sc.render.resolution_y = int(round(size * cam["height"] / cam["width"]))
 sc.view_settings.view_transform = "Standard"
-BG = (0.0075, 0.0105, 0.018)                           # source navy (sRGB 21,27,37) in linear
 sc.world = bpy.data.worlds.new("w"); sc.world.color = BG
-fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*[c * 1.6 for c in BG], 1)   # lit floor ~ backdrop
-if "--eevee" in argv:
-    sc.render.engine = "BLENDER_EEVEE_NEXT"
-    sc.world.use_nodes = True; sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (*BG, 1)
-    sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 3.0      # soft ambient fill
-    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun)
-    sun.data.energy = 1.6; sun.data.angle = math.radians(12); sun.rotation_euler = (math.radians(35), math.radians(10), math.radians(-30))
-    fill = bpy.data.objects.new("fill", bpy.data.lights.new("fill", "AREA")); sc.collection.objects.link(fill)
-    fill.data.energy = 120; fill.data.size = 4; fill.location = (cam["cam_pos"][0], cam["cam_pos"][1], 3.0)
-    fill.rotation_euler = (math.radians(55), 0, 0)
-    sc.eevee.taa_render_samples = 32
+if FINAL:
+    sc.render.engine = "CYCLES"
+    pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "METAL"; pr.get_devices()
+    for d in pr.devices: d.use = True
+    sc.cycles.device = "GPU"; sc.cycles.samples = 48; sc.cycles.use_denoising = True
+    sc.render.film_transparent = True; floor.is_shadow_catcher = True
+    body.modifiers.new("smooth", "SUBSURF").render_levels = 1
+    sc.world.use_nodes = True
+    bgn = sc.world.node_tree.nodes["Background"]; bgn.inputs["Color"].default_value = (0.35, 0.38, 0.45, 1); bgn.inputs["Strength"].default_value = 0.35
+    def area(name, energy, size_, loc, rot):
+        o = bpy.data.objects.new(name, bpy.data.lights.new(name, "AREA")); sc.collection.objects.link(o)
+        o.data.energy = energy; o.data.size = size_; o.location = loc; o.rotation_euler = [math.radians(r) for r in rot]
+    cx, cy = cam["cam_pos"][0], cam["cam_pos"][1]
+    area("key", 420, 3.0, (cx - 2.0, cy + 0.5, 3.5), (40, -25, 0))                      # big soft key, camera left, high
+    area("fill", 110, 4.0, (cx + 2.5, cy, 1.6), (70, 35, 0))                            # wraps the shadow side
+    area("rim", 220, 2.0, (cx, cy + 6.0, 3.0), (-50, 0, 180))                           # separates the figure from navy
+    sc.use_nodes = True; ct = sc.node_tree
+    for n in list(ct.nodes): ct.nodes.remove(n)
+    rl = ct.nodes.new("CompositorNodeRLayers"); rgb = ct.nodes.new("CompositorNodeRGB"); rgb.outputs[0].default_value = (*BG, 1)
+    ov = ct.nodes.new("CompositorNodeAlphaOver"); comp = ct.nodes.new("CompositorNodeComposite")
+    ct.links.new(rgb.outputs[0], ov.inputs[1]); ct.links.new(rl.outputs["Image"], ov.inputs[2]); ct.links.new(ov.outputs[0], comp.inputs[0])
 else:
     sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading
     sh.light = "STUDIO"; sh.color_type = "VERTEX"; sh.show_shadows = True; sh.shadow_intensity = 0.6
     sh.show_cavity = False
     floor.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT").data.foreach_set("color", [*BG, 1] * 4)
-sc.render.image_settings.file_format = "PNG"; sc.render.filepath = f"{out}/f_"
+sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"; sc.render.filepath = f"{out}/f_"
 bpy.ops.wm.save_as_mainfile(filepath=f"{out}/scene.blend")
 if "--still" in argv:                                   # one frame, for look development
-    sc.frame_set(int(argv[argv.index("--still") + 1])); sc.render.filepath = f"{out}/still.png"; bpy.ops.render.render(write_still=True)
+    sc.frame_set(int(opt("--still", 1))); sc.render.filepath = f"{out}/still.png"; bpy.ops.render.render(write_still=True)
 else:
     bpy.ops.render.render(animation=True)

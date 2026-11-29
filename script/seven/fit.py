@@ -238,8 +238,9 @@ with torch.no_grad():
         print(f"  {g:10s} still {np.mean(sp < STILL):.2f} low-ok {np.mean(ok):.2f} visible {VIS[g].mean():.2f}")
     for g in [g for g in FLAG if g[:2] in ("l_", "r_")]:   # a hidden limb near the floor follows its visible twin
         twin = ("r_" if g.startswith("l_") else "l_") + g[2:]
-        hidden = VIS[g] < 0.4
+        hidden = VIS[g] < 0.6                  # mostly hidden: its depth (and so height/stillness) is a guess
         FLAG[g] = np.where(hidden, FLAG[twin] & (LOW[g][1] < 0.15), FLAG[g])   # its own depth is a guess
+    MERGED = {}
     for g, flag in FLAG.items():
         pts, low, sp, lp = LOW[g]
         for i in range(1, T - 1):                                                 # close 1-3 frame gaps
@@ -255,7 +256,17 @@ with torch.no_grad():
                 hop = V1n[i, GROUPS[g]].mean(0) - V1n[pe, GROUPS[g]].mean(0); hop = np.linalg.norm(hop - (hop @ NRM) * NRM)
                 if i - pe <= 30 and (low[pe:i + 1] < 0.15).all() and hop < 0.08: merged[-1] = (pi, e); continue
             merged.append((i, e))
+        MERGED[g] = merged
+    for g, merged in MERGED.items():           # a hidden limb also bridges gaps its planted twin bridges (its depth drifts)
+        twin = ("r_" if g.startswith("l_") else "l_") + g[2:]
+        cover = lambda i, e: any(a_ <= i and e <= b_ for a_, b_ in MERGED.get(twin, []))
+        out = []
         for i, e in merged:
+            if out and VIS[g][out[-1][1]:i + 1].mean() < 0.6 and cover(out[-1][1], i) and (LOW[g][1][out[-1][1]:i + 1] < 0.15).all():
+                out[-1] = (out[-1][0], e); continue
+            out.append((i, e))
+        pts, low = LOW[g][0], LOW[g][1]
+        for i, e in out:
             m = (i + e) // 2; RUNS.append((torch.tensor(pts[m]), i, e, NRM_t, D0_t))
             print(f"contact {g:10s} frames {FR[i]}-{FR[e]} patch {len(pts[m])} verts, stage-1 height {low[i:e + 1].mean() * 100:.1f} cm")
 
@@ -265,6 +276,12 @@ with torch.no_grad():
         W1 = (V1n - ORG) @ RW.T
         to_px = lambda pw: project(torch.tensor(pw @ RW + ORG, dtype=torch.float32)).numpy()
         SURF = []
+        _px, _z = [], []                       # body front surface (nearest depth per pixel): the source shows it unoccluded
+        for f in range(0, T, 8):
+            uvf = project(V1[f, ::3]).numpy() / 2; ui = np.clip(uvf.astype(int), 0, [W // 2, H // 2])
+            zb = np.full((H // 2 + 1, W // 2 + 1), np.inf); np.minimum.at(zb, (ui[:, 1], ui[:, 0]), V1n[f, ::3, 2])
+            yy, xx = np.nonzero(np.isfinite(zb)); _px.append(np.stack([xx, yy], 1) * 2.0); _z.append(zb[yy, xx])
+        SEEN = (np.concatenate(_px), np.concatenate(_z))
         if PROP == "chair":                    # seat height = where still hands/feet/seat rest above the floor
             near_prop = cv2.dilate(PROPMASK.astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
             c = np.zeros((0, 3))               # ... and touch the visible chair in the image; sitting beats standing beats hands
@@ -279,7 +296,8 @@ with torch.no_grad():
             hs = float(np.clip(np.median(c[:, 2]), 0.35, 0.6)) if len(c) >= 5 else 0.46
             xy0 = np.median(c[:, :2], 0) if len(c) >= 5 else W1[..., :2].mean((0, 1))
             iou, (hs, x, y, yaw) = props.fit_chair(np.clip(np.arange(hs - 0.06, hs + 0.061, 0.03), 0.35, 0.6), xy0, PROPMASK, to_px, FIGURE,
-                                                   body=W1[::4, ::25].reshape(-1, 3), support=c, person=W1[..., :2].mean((0, 1)))
+                                                   body=W1[::4, ::25].reshape(-1, 3), support=c, person=W1[..., :2].mean((0, 1)),
+                                                   seen=SEEN, to_depth=lambda pw: (pw @ RW + ORG)[:, 2])
             PROPS = props.chair(hs, x, y, yaw)
             print(f"chair seat {hs:.2f} m at ({x:.2f}, {y:.2f}) yaw {np.degrees(yaw):.0f}, score {iou:.2f}, {len(c)} support samples")
             co, si = np.cos(yaw), np.sin(yaw)
@@ -315,13 +333,32 @@ with torch.no_grad():
                     print(f"contact {g:10s} on {sname} frames {FR[i]}-{FR[e]}, stage-1 distance {np.abs(dist[i:e + 1]).mean() * 100:.1f} cm")
 run(a.iters - a.iters // 2, 2e-3)
 
-# ---- resample to every source frame (cubic in parameter space), export world-space vertices
+# ---- resample to every source frame (cubic in parameter space), close the loop, export world-space vertices
+def find_loop(X, min_len=60, overlap=30):
+    """period L and start s of the best repeat in X (frames x features), or (0, len) when the motion does not repeat."""
+    n = len(X); lags = np.arange(min_len, n - overlap)
+    if len(lags) == 0: return 0, n
+    d = np.array([np.abs(X[L:] - X[:-L]).mean() for L in lags])
+    L = int(lags[np.argmin(d)])
+    if d.min() > 0.35 * np.median(d): return 0, n                       # nothing repeats closely enough
+    K = min(20, L // 4); dX = np.gradient(X, axis=0)
+    cost = [np.abs(X[s] - X[s + L]).mean() + 3 * np.abs(dX[s] - dX[s + L]).mean() for s in range(K, n - L)]
+    return K + int(np.argmin(cost)), L
+
 with torch.no_grad():
     P = (P0_t + dP).numpy(); t = (T0_t + dT).numpy()
     fo = np.arange(NF)
     Pf = CubicSpline(FR, P, axis=0)(np.clip(fo, FR[0], FR[-1])); tf = CubicSpline(FR, t, axis=0)(np.clip(fo, FR[0], FR[-1]))
+    S0, LOOP = find_loop(np.concatenate([Pf[:, 3:], tf * 3], 1))
+    if LOOP < NF:                              # blend the last K frames toward the same phase one period earlier
+        K = min(20, LOOP // 4)
+        for i in range(K):
+            e = S0 + LOOP - K + i; w = 3 * ((i + 1) / K) ** 2 - 2 * ((i + 1) / K) ** 3
+            Pf[e] += w * (Pf[e - LOOP] - Pf[e]); tf[e] += w * (tf[e - LOOP] - tf[e])
+    Pf, tf = Pf[S0:S0 + LOOP], tf[S0:S0 + LOOP]
+    print(f"loop: frames {S0}-{S0 + LOOP - 1} ({LOOP / fps:.2f} s)" if LOOP < NF else "loop: none found, full clip")
     V = []
-    for s in range(0, NF, 40):
+    for s in range(0, LOOP, 40):
         V.append(verts_cam(torch.tensor(Pf[s:s + 40], dtype=torch.float32), torch.tensor(tf[s:s + 40], dtype=torch.float32)).numpy())
     V = np.concatenate(V)
     Vw = (V - ORG) @ RW.T
@@ -331,9 +368,9 @@ with torch.no_grad():
 faces = np.asarray(ch.mesh.faces)
 np.save(f"{a.out}/verts.npy", Vw.astype(np.float32)); np.save(f"{a.out}/faces.npy", faces.astype(np.int32))
 cam_pos = RW @ (np.zeros(3) - ORG)
-json.dump({"focal_px": F, "width": W, "height": H, "fps": fps, "cam_pos": cam_pos.tolist(),
+json.dump({"focal_px": F, "width": W, "height": H, "fps": fps, "cam_pos": cam_pos.tolist(), "start": int(S0),
            "cam_rot_world_from_cv": RW.tolist()}, open(f"{a.out}/cam.json", "w"))
-np.savez(f"{a.out}/fit.npz", pose=Pf, cam_t=tf, identity=ID.numpy(), shape=SHAPE.numpy(), RW=RW, ORG=ORG,
+np.savez(f"{a.out}/fit.npz", pose=Pf, cam_t=tf, loop_start=S0, identity=ID.numpy(), shape=SHAPE.numpy(), RW=RW, ORG=ORG,
          contact_runs=np.array([(FR[r[1]], FR[r[2]]) for r in RUNS]), sam_frames=FR)
 json.dump({"kind": PROP, "boxes": [[list(map(float, c)), list(map(float, h)), float(y)] for c, h, y in PROPS]}, open(f"{a.out}/props.json", "w"))
 print("wrote", a.out)

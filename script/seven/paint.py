@@ -21,7 +21,8 @@ while True:
     if not ok: break
     frames.append(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
 samples = [[] for _ in range(NV)]
-for fi in range(0, min(len(frames), len(Vw)), 4):
+ST = cam.get("start", 0)                                     # verts frame 0 = source frame ST (loop start)
+for fi in range(0, min(len(frames) - ST, len(Vw)), 4):
     v = (Vw[fi] @ RW) + ORG                                   # back to camera (OpenCV) coords
     uv = np.stack([F * v[:, 0] / v[:, 2] + W / 2, F * v[:, 1] / v[:, 2] + H / 2], -1)
     fn = np.cross(v[faces[:, 1]] - v[faces[:, 0]], v[faces[:, 2]] - v[faces[:, 0]])
@@ -30,7 +31,7 @@ for fi in range(0, min(len(frames), len(Vw)), 4):
     ui = np.clip(uv.astype(int), 0, [W - 1, H - 1]); zb = np.full((H // 3 + 1, W // 3 + 1), np.inf)
     np.minimum.at(zb, (ui[:, 1] // 3, ui[:, 0] // 3), v[:, 2])
     vis = np.flatnonzero(facing & (v[:, 2] < zb[ui[:, 1] // 3, ui[:, 0] // 3] + 0.015))
-    px = frames[fi][ui[vis, 1], ui[vis, 0]]
+    px = frames[ST + fi][ui[vis, 1], ui[vis, 0]]
     for i, p in zip(vis, px): samples[i].append(p)
 ref = np.array([REF[n] for n in names], float)
 lab = np.full(NV, -1)
@@ -67,6 +68,33 @@ region[(region == "head") & (_v[0, :, 1].numpy() / 100 < eye_y)] = "face"       
 allowed["face"] = ("skin",)
 for r, ok in allowed.items():
     bad = (region == r) & ~np.isin(lab, [names.index(n) for n in ok]); lab[bad] = names.index("skin")
+
+# ---- clean garment masks on the rest mesh: straight waistband and hem (heights learned from the projected labels),
+# tank-top neckline/armholes from mesh-smoothed labels, hair = scalp above the eye line. Soft 0..1 per vertex; the
+# shader sharpens them, so borders run straight through triangles instead of stepping along mesh edges.
+VR = _v[0].numpy() / 100                                       # rest pose, y up, z forward
+y = VR[:, 1]; I = {n: names.index(n) for n in names}
+def cut(sel, above, below):
+    """height that best separates label `above` (higher) from `below` among vertices `sel`."""
+    ys = np.sort(np.unique(np.round(y[sel], 3))); best = (1e9, None)
+    for t in ys[::3]:
+        err = ((y[sel] < t) & (lab[sel] == I[above])).sum() + ((y[sel] >= t) & (lab[sel] == I[below])).sum()
+        if err < best[0]: best = (err, t)
+    return best[1]
+trunk = np.isin(region, ["torso", "hips"]); thigh = np.char.startswith(dom, "l_upleg") | np.char.startswith(dom, "r_upleg") | (dom == "root")
+waist = cut(trunk & np.isin(lab, [I["shirt"], I["shorts"]]), "shirt", "shorts")
+hem = cut(thigh & np.isin(lab, [I["shorts"], I["skin"]]), "shorts", "skin")
+print(f"waistband at {waist:.3f} m, shorts hem at {hem:.3f} m (rest pose)")
+ss = lambda x, w=0.006: np.clip(0.5 + x / (2 * w), 0, 1)       # soft step across a few mm
+shorts = ss(waist - y) * ss(y - hem) * (trunk | thigh)
+top = (lab == I["shirt"]).astype(float) * np.isin(region, ["torso", "hips"])
+for _ in range(25):                                            # smooth the neckline/armholes along the surface
+    top = np.array([top[i] * 0.4 + top[adj[i]].mean() * 0.6 for i in range(NV)]) * np.isin(region, ["torso", "hips"])
+shirt = np.clip(top, 0, 1) * ss(y - waist)
+hz = float(_sk[0, JN.index("c_head"), 2]) / 100
+hair = (region == "head") * np.maximum(ss(y - (eye_y + 0.035), 0.008), ss(hz - 0.03 - VR[:, 2], 0.01) * ss(y - (eye_y - 0.04), 0.008))
+np.save(f"{fit}/masks.npy", np.stack([shirt, shorts, hair], 1).astype(np.float32))      # order: shirt, shorts, hair
+lab = np.full(NV, I["skin"]); lab[shorts > 0.5] = I["shorts"]; lab[shirt > 0.5] = I["shirt"]; lab[hair > 0.5] = I["hair"]
 print({n: int((lab == k).sum()) for k, n in enumerate(names)})
 np.save(f"{fit}/labels.npy", lab.astype(np.int8))
 col = np.array([PAL[n] for n in names], np.float32)[lab]
