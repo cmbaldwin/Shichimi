@@ -1,5 +1,5 @@
 """Stage 3 (Blender): fit dir -> frames.
-usage: Blender -b -P render.py -- fit_dir out_dir [--final] [--outfit outfit.json] [--size 512] [--still N]
+usage: Blender -b -P render.py -- fit_dir out_dir [--final] [--samples 32] [--outfit outfit.json] [--size 512] [--still N]
 Mesh = MHR lod1 driven by a PC2 point cache (exact fitted vertices incl. pose correctives), the source camera
 reproduced from the fit, solid props from props.json.
 Default: Workbench QA render (vertex colours). --final: Cycles, soft light, one material per outfit part (skin, shirt,
@@ -90,7 +90,7 @@ if FINAL:
     sc.render.engine = "CYCLES"
     pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "METAL"; pr.get_devices()
     for d in pr.devices: d.use = True
-    sc.cycles.device = "GPU"; sc.cycles.samples = 48; sc.cycles.use_denoising = True
+    sc.cycles.device = "GPU"; sc.cycles.samples = int(opt("--samples", 32)); sc.cycles.adaptive_threshold = 0.02; sc.cycles.use_denoising = True
     sc.render.film_transparent = True; floor.is_shadow_catcher = True
     body.modifiers.new("smooth", "SUBSURF").render_levels = 1
     sc.world.use_nodes = True
