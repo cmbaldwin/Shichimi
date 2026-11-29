@@ -51,6 +51,18 @@ for it in range(60):                                          # fill unknowns, t
         if lab[i] < 0 or (it >= 40 and cnt.max() > len(nb) * 0.6): new[i] = int(np.argmax(cnt))
     lab = new
 lab[lab < 0] = names.index("skin")
+# region priors (dominant skinning joint): hair only on the head, the tank top on the torso, shorts on pelvis/thighs
+import torch
+from mhr.mhr import MHR
+ch = MHR.from_files(device=torch.device("cpu"), lod=1).character; JN = ch.skeleton.joint_names
+ix_, w_ = np.asarray(ch.skin_weights.index), np.asarray(ch.skin_weights.weight)
+dom = np.array([JN[i] for i in ix_[np.arange(NV), w_.argmax(1)]])
+region = np.where(np.char.startswith(dom, "c_head") | np.char.startswith(dom, "c_jaw") | np.char.startswith(dom, "c_neck") | np.char.endswith(dom, "eye"), "head",
+         np.where(np.char.startswith(dom, "c_spine") | np.char.endswith(dom, "clavicle"), "torso",
+         np.where((dom == "root") | np.char.startswith(dom, "l_upleg") | np.char.startswith(dom, "r_upleg"), "hips", "limb")))
+allowed = {"head": ("hair", "skin"), "torso": ("shirt", "skin", "shorts"), "hips": ("shorts", "skin", "shirt"), "limb": ("skin",)}
+for r, ok in allowed.items():
+    bad = (region == r) & ~np.isin(lab, [names.index(n) for n in ok]); lab[bad] = names.index("skin")
 print({n: int((lab == k).sum()) for k, n in enumerate(names)})
 np.save(f"{fit}/labels.npy", lab.astype(np.int8))
 col = np.array([PAL[n] for n in names], np.float32)[lab]

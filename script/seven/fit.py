@@ -7,7 +7,8 @@ Camera coords are OpenCV (x right, y down, z forward), focal = SAM's default (im
 all frames: SAM's projected vertices (prior), source silhouette (vertices outside the mask + mask contour coverage),
 joint limits, acceleration of every DOF and of the root, floor (nothing below z=0) and contacts (vertices that rest on
 the floor sit exactly on it and do not slide)."""
-import sys, re, json, argparse, numpy as np, torch, cv2
+import os, sys, re, json, argparse, numpy as np, torch, cv2
+import props
 from scipy.interpolate import CubicSpline
 from mhr.mhr import MHR
 
@@ -57,19 +58,6 @@ with torch.no_grad():
     err = (v0[0] / 100 * FLIP - torch.tensor(D["pred_vertices"][0])).abs().max().item()
     assert err < 0.02, f"MHR forward does not match SAM output ({err:.3f} m)"
 
-# ---- source silhouettes
-masks = np.unpackbits(D["mask_bits"], axis=1)[:, :H * W].reshape(T, H, W)
-dist_out = np.stack([cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5) for m in masks])   # px to the figure
-def contour_pts(m, n=220):
-    cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    c = np.concatenate([x[:, 0] for x in cs]).astype(np.float32)
-    return c[np.linspace(0, len(c) - 1, n).astype(int)]
-CONT = torch.tensor(np.stack([contour_pts(m) for m in masks]))
-DIST = torch.tensor(dist_out)[:, None]                                      # (T,1,H,W) for grid_sample
-def sample_dist(uv):                                                         # uv (T,K,2) px -> (T,K)
-    g = torch.stack([uv[..., 0] / (W - 1) * 2 - 1, uv[..., 1] / (H - 1) * 2 - 1], -1)[:, :, None]
-    return torch.nn.functional.grid_sample(DIST, g, align_corners=True, padding_mode="border")[:, 0, :, 0]
-
 # ---- limb groups for contacts, from skin weights (dominant joint) and the rest skeleton
 JN = ch.skeleton.joint_names
 _ix, _w = np.asarray(ch.skin_weights.index), np.asarray(ch.skin_weights.weight)
@@ -83,6 +71,9 @@ for s_ in ("l_", "r_"):
     near = lambda j, r: np.linalg.norm(VREST - JREST[JN.index(j)], axis=1) < r
     GROUPS[s_ + "knee"] = np.flatnonzero(near(s_ + "lowleg", 0.07))
     GROUPS[s_ + "forearm"] = np.flatnonzero(np.char.startswith(DOM, s_ + "lowarm") & ~near(s_ + "lowarm", 0.06))
+_root = JREST[JN.index("root")]                                                 # MHR rest: y up, z forward
+GROUPS["seat"] = np.flatnonzero(np.isin(DOM, ["root", "l_upleg", "r_upleg"]) & (VREST[:, 2] < _root[2] - 0.03) & (np.abs(VREST[:, 1] - _root[1]) < 0.15))
+GROUPS["back"] = np.flatnonzero(np.char.startswith(DOM, "c_spine") & (VREST[:, 2] < _root[2] - 0.03))
 
 def still_lowest(V, up, ix, k=0.015):
     """per frame: lowest patch of group ix along `up`, its lowest point, and the patch's smoothed image speed (px/frame)."""
@@ -107,15 +98,6 @@ sub = VS[:, ::7]
 def rotm(pitch, roll):
     cp, sp, cr, sr = np.cos(pitch), np.sin(pitch), np.cos(roll), np.sin(roll)
     return np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]]) @ np.array([[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]])
-best = None
-for pitch in np.radians(np.arange(-40, 40.1, 0.5)):
-    for roll in np.radians(np.arange(-8, 8.1, 1)):
-        n = rotm(pitch, roll) @ np.array([0, -1.0, 0])
-        h = sub @ n; m = h.min(1); med = np.median(m)
-        score = np.minimum(np.abs(m - med), 0.05).mean() - 0.0005 * np.mean((h < med + 0.01).sum(1))
-        if best is None or score < best[0]: best = (score, n, med)
-_, NRM, D0 = best
-print("grid-search floor normal (diagnostic only)", NRM.round(3))
 # Side views put every contact on one line, so the data cannot fix camera pitch: use the rig's pitch (roll 0) and take only
 # the floor height from the lowest points of hands/feet while they are still in the image.
 NRM = rotm(np.radians(a.pitch), 0) @ np.array([0, -1.0, 0])
@@ -129,6 +111,24 @@ RW = np.stack([xw, yw, zw])                                                  # w
 c = VS.reshape(-1, 3).mean(0); ORG = c - zw * (c @ zw - D0)
 NRM_t, D0_t = torch.tensor(NRM, dtype=torch.float32), float(D0)
 def height(v): return v @ NRM_t - D0_t
+
+# ---- source silhouettes
+masks = np.unpackbits(D["mask_bits"], axis=1)[:, :H * W].reshape(T, H, W)
+NAME = os.path.splitext(os.path.basename(a.clip))[0]; PROP = props.MANIFEST.get(NAME)
+if PROP:                                   # the chair/wall is in the figure mask: keep only what the body can explain
+    PROPF, STATIC = props.static_prop_mask(masks, project(torch.tensor(VS[:, ::3], dtype=torch.float32)).numpy())
+    masks = masks & ~PROPF; PROPMASK = PROPF.any(0)
+    print("prop", PROP, "static prop pixels", int(PROPMASK.sum()))
+dist_out = np.stack([cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5) for m in masks])   # px to the figure
+def contour_pts(m, n=220):
+    cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    c = np.concatenate([x[:, 0] for x in cs]).astype(np.float32)
+    return c[np.linspace(0, len(c) - 1, n).astype(int)]
+CONT = torch.tensor(np.stack([contour_pts(m) for m in masks]))
+DIST = torch.tensor(dist_out)[:, None]                                      # (T,1,H,W) for grid_sample
+def sample_dist(uv):                                                         # uv (T,K,2) px -> (T,K)
+    g = torch.stack([uv[..., 0] / (W - 1) * 2 - 1, uv[..., 1] / (H - 1) * 2 - 1], -1)[:, :, None]
+    return torch.nn.functional.grid_sample(DIST, g, align_corners=True, padding_mode="border")[:, 0, :, 0]
 
 # ---- limits from the MHR model definition
 LIM = []
@@ -150,7 +150,9 @@ UV_SAM = torch.tensor(median_filter(project(torch.tensor(D["pred_vertices"] + CA
 UV_J = torch.tensor(median_filter(project(torch.tensor(D["pred_joint_coords"] + CAM_T0[:, None], dtype=torch.float32)).numpy(), size=_med, mode="nearest"))
 def huber(x, d): ax = x.abs(); return torch.where(ax < d, 0.5 * x * x, d * (ax - 0.5 * d))
 def acc(x): return x[2:] - 2 * x[1:-1] + x[:-2]
-RUNS = []                                                                    # (vertex patch, first, last) per planted limb run
+RUNS = []                                          # (vertex patch, first, last, surface normal, offset) per planted run
+BOXES_T = []                                       # solid props (world boxes) nothing may enter
+RW_t, ORG_t = torch.tensor(RW, dtype=torch.float32), torch.tensor(ORG, dtype=torch.float32)
 
 
 def losses(P, t):
@@ -170,13 +172,14 @@ def losses(P, t):
     L["floor"] = ((-h).clamp(min=0) ** 2).sum(1).mean() * 1e5
     if RUNS:
         ch_, sl_, n_ = 0.0, 0.0, 0
-        for patch, i, j in RUNS:
-            pv = v[i:j + 1, patch]; ph = height(pv)
+        for patch, i, j, n_s, d_s in RUNS:
+            pv = v[i:j + 1, patch]; ph = pv @ n_s - d_s
             ch_ = ch_ + (ph ** 2).mean()
-            c = pv.mean(1); c = c - (c @ NRM_t)[:, None] * NRM_t                    # horizontal part of the patch centre
+            c = pv.mean(1); c = c - (c @ n_s)[:, None] * n_s                        # in-plane part of the patch centre
             sl_ = sl_ + ((c - c.mean(0)) ** 2).sum(-1).mean(); n_ += 1
         L["contact_h"] = ch_ / n_ * 1e5
         L["contact_slide"] = sl_ / n_ * 1e6
+    if BOXES_T: L["props"] = props.penetration((vs - ORG_t) @ RW_t.T, BOXES_T) * 1e5
     return L, v
 
 def run(iters, lr):
@@ -188,7 +191,6 @@ def run(iters, lr):
         if i % 50 == 0 or i == iters - 1:
             print(i, f"{tot.item():.3f}", {k: round(v.item(), 4) for k, v in L.items()}, flush=True)
 
-import os
 os.makedirs(a.out, exist_ok=True)
 if os.path.exists(f"{a.out}/stage1.npz") and "--reuse-stage1" in sys.argv:    # dev: iterate on contacts without stage 1
     z = np.load(f"{a.out}/stage1.npz"); dP.data[:] = torch.tensor(z["dP"]); dT.data[:] = torch.tensor(z["dT"])
@@ -225,12 +227,13 @@ with torch.no_grad():
     FLAG = {}
     for g, (pts, low, sp, lp) in LOW.items():
         if g.endswith(("hand", "foot")): ok = low < 0.08                           # end effectors: depth error allowed
+        elif g in ("seat", "back"): ok = low < 0.04                               # sitting / lying on the floor
         else:                                                                     # knee/forearm: only if lowest of its limb
             end = LOW[g[:2] + ("foot" if g.endswith("knee") else "hand")][1]
             ok = (low < 0.04) & (low <= end)
         FLAG[g] = (sp < STILL) & ok
         print(f"  {g:10s} still {np.mean(sp < STILL):.2f} low-ok {np.mean(ok):.2f} visible {VIS[g].mean():.2f}")
-    for g in list(FLAG):                       # a hidden limb near the floor follows its visible twin (far hand / far foot)
+    for g in [g for g in FLAG if g[:2] in ("l_", "r_")]:   # a hidden limb near the floor follows its visible twin
         twin = ("r_" if g.startswith("l_") else "l_") + g[2:]
         hidden = VIS[g] < 0.4
         FLAG[g] = np.where(hidden, FLAG[twin] & (LOW[g][1] < 0.15), FLAG[g])   # its own depth is a guess
@@ -250,8 +253,49 @@ with torch.no_grad():
                 if i - pe <= 30 and (low[pe:i + 1] < 0.15).all() and hop < 0.08: merged[-1] = (pi, e); continue
             merged.append((i, e))
         for i, e in merged:
-            m = (i + e) // 2; RUNS.append((torch.tensor(pts[m]), i, e))
+            m = (i + e) // 2; RUNS.append((torch.tensor(pts[m]), i, e, NRM_t, D0_t))
             print(f"contact {g:10s} frames {FR[i]}-{FR[e]} patch {len(pts[m])} verts, stage-1 height {low[i:e + 1].mean() * 100:.1f} cm")
+
+    # ---- props: solid boxes placed from the video, then contacts on their surfaces
+    PROPS = []
+    if PROP:
+        W1 = (V1n - ORG) @ RW.T
+        to_px = lambda pw: project(torch.tensor(pw @ RW + ORG, dtype=torch.float32)).numpy()
+        SURF = []
+        if PROP == "chair":                    # seat height = where still hands/feet/seat rest above the floor
+            c = []
+            for g in ("l_hand", "r_hand", "l_foot", "r_foot", "seat"):
+                _, lp, sp = still_lowest(V1n, NRM, GROUPS[g]); hh = lp @ NRM - D0
+                c.append(((lp - ORG) @ RW.T)[(sp < STILL) & (hh > 0.25) & (hh < 0.9)])
+            c = np.concatenate(c)
+            hs = float(np.median(c[:, 2])) if len(c) >= 5 else 0.45
+            xy0 = np.median(c[:, :2], 0) if len(c) >= 5 else W1[..., :2].mean((0, 1))
+            iou, (x, y, yaw) = props.fit_chair(hs, xy0, PROPMASK, to_px)
+            PROPS = props.chair(hs, x, y, yaw)
+            print(f"chair seat {hs:.2f} m at ({x:.2f}, {y:.2f}) yaw {np.degrees(yaw):.0f}, silhouette IoU {iou:.2f}, {len(c)} support samples")
+            co, si = np.cos(yaw), np.sin(yaw)
+            def on_seat(pw, x=x, y=y, co=co, si=si):
+                d = pw[..., :2] - (x, y); lx = co * d[..., 0] + si * d[..., 1]; ly = -si * d[..., 0] + co * d[..., 1]
+                return (np.abs(lx) < 0.27) & (np.abs(ly) < 0.27)
+            SURF.append(("seat", NRM, D0 + hs, on_seat))
+        else:                                  # wall: orientation from the image, touching the body's nearest point
+            best = (-1, None)
+            for th in np.radians(np.arange(0, 360, 5)):
+                nw = np.array([np.cos(th), np.sin(th), 0.0]); dw = float((W1[:, ::5] @ nw).min())
+                m_ = props.silhouette(props.wall(nw[0], nw[1], dw), to_px, PROPMASK.shape).astype(bool)
+                iou = (m_ & PROPMASK).sum() / max((m_ | PROPMASK).sum(), 1)
+                if iou > best[0]: best = (iou, (nw, dw))
+            nw, dw = best[1]; PROPS = props.wall(nw[0], nw[1], dw)
+            print(f"wall normal {nw.round(2)} offset {dw:.2f}, silhouette IoU {best[0]:.2f}")
+            nc = RW.T @ nw; SURF.append(("wall", nc, dw + nc @ ORG, None))
+        BOXES_T[:] = props.to_tensors(PROPS)
+        for sname, n_s, d_s, foot in SURF:      # contacts on prop surfaces: still, within 6 cm, on its footprint
+            for g in ("l_hand", "r_hand", "l_foot", "r_foot", "seat", "back"):
+                pts, lp, sp = still_lowest(V1n, n_s, GROUPS[g]); dist = lp @ n_s - d_s
+                if foot is not None: dist = np.where(foot((lp - ORG) @ RW.T), dist, np.inf)
+                for i, e in runs_of((sp < STILL) & (np.abs(dist) < 0.06), 8):
+                    m = (i + e) // 2; RUNS.append((torch.tensor(pts[m]), i, e, torch.tensor(n_s, dtype=torch.float32), float(d_s)))
+                    print(f"contact {g:10s} on {sname} frames {FR[i]}-{FR[e]}, stage-1 distance {np.abs(dist[i:e + 1]).mean() * 100:.1f} cm")
 run(a.iters - a.iters // 2, 2e-3)
 
 # ---- resample to every source frame (cubic in parameter space), export world-space vertices
@@ -268,12 +312,11 @@ with torch.no_grad():
     Vw[..., 2] -= np.minimum(lo, 0)[:, None]                                 # last guard: never below the floor
 
 faces = np.asarray(ch.mesh.faces)
-import os
-os.makedirs(a.out, exist_ok=True)
 np.save(f"{a.out}/verts.npy", Vw.astype(np.float32)); np.save(f"{a.out}/faces.npy", faces.astype(np.int32))
 cam_pos = RW @ (np.zeros(3) - ORG)
 json.dump({"focal_px": F, "width": W, "height": H, "fps": fps, "cam_pos": cam_pos.tolist(),
            "cam_rot_world_from_cv": RW.tolist()}, open(f"{a.out}/cam.json", "w"))
 np.savez(f"{a.out}/fit.npz", pose=Pf, cam_t=tf, identity=ID.numpy(), shape=SHAPE.numpy(), RW=RW, ORG=ORG,
-         contact_runs=np.array([(FR[i], FR[e]) for _, i, e in RUNS]), sam_frames=FR)
+         contact_runs=np.array([(FR[r[1]], FR[r[2]]) for r in RUNS]), sam_frames=FR)
+json.dump({"kind": PROP, "boxes": [[list(map(float, c)), list(map(float, h)), float(y)] for c, h, y in PROPS]}, open(f"{a.out}/props.json", "w"))
 print("wrote", a.out)

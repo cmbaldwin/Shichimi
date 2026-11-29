@@ -34,6 +34,15 @@ fm = bpy.data.materials.new("floor"); fm.use_nodes = True
 fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.012, 0.016, 0.03, 1); floor.data.materials.append(fm)
 floor.color = (0.06, 0.07, 0.1, 1)
 
+PR = json.load(open(f"{fit}/props.json")) if os.path.exists(f"{fit}/props.json") else {"boxes": []}
+pm = bpy.data.materials.new("prop"); pm.use_nodes = True
+pcol = (0.85, 0.87, 0.9, 1) if PR.get("kind") == "chair" else (0.25, 0.27, 0.3, 1)
+pm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = pcol
+for i, (c, h, yaw) in enumerate(PR["boxes"]):          # solid props: same boxes the fit kept the body out of
+    bpy.ops.mesh.primitive_cube_add(size=2, location=c, rotation=(0, 0, yaw)); o = bpy.context.object
+    o.scale = h; o.name = f"prop{i}"; o.data.materials.append(pm)
+    o.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT").data.foreach_set("color", list(pcol) * 8)
+
 cd = bpy.data.cameras.new("cam"); cd.sensor_fit = "HORIZONTAL"; cd.sensor_width = 36
 cd.lens = cam["focal_px"] / cam["width"] * 36; cd.clip_start = 0.05; cd.clip_end = 100
 co = bpy.data.objects.new("cam", cd); sc.collection.objects.link(co); sc.camera = co
@@ -45,13 +54,15 @@ sc.render.resolution_x = size; sc.render.resolution_y = int(round(size * cam["he
 sc.view_settings.view_transform = "Standard"
 BG = (0.0075, 0.0105, 0.018)                           # source navy (sRGB 21,27,37) in linear
 sc.world = bpy.data.worlds.new("w"); sc.world.color = BG
+fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*[c * 1.6 for c in BG], 1)   # lit floor ~ backdrop
 if "--eevee" in argv:
     sc.render.engine = "BLENDER_EEVEE_NEXT"
-    sc.world.use_nodes = True; sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.03, 0.035, 0.05, 1)
+    sc.world.use_nodes = True; sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (*BG, 1)
+    sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 3.0      # soft ambient fill
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun)
-    sun.data.energy = 3.0; sun.data.angle = math.radians(25); sun.rotation_euler = (math.radians(35), math.radians(10), math.radians(-30))
+    sun.data.energy = 1.6; sun.data.angle = math.radians(12); sun.rotation_euler = (math.radians(35), math.radians(10), math.radians(-30))
     fill = bpy.data.objects.new("fill", bpy.data.lights.new("fill", "AREA")); sc.collection.objects.link(fill)
-    fill.data.energy = 400; fill.data.size = 4; fill.location = (cam["cam_pos"][0], cam["cam_pos"][1], 3.0)
+    fill.data.energy = 120; fill.data.size = 4; fill.location = (cam["cam_pos"][0], cam["cam_pos"][1], 3.0)
     fill.rotation_euler = (math.radians(55), 0, 0)
     sc.eevee.taa_render_samples = 32
 else:
@@ -61,4 +72,7 @@ else:
     floor.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT").data.foreach_set("color", [*BG, 1] * 4)
 sc.render.image_settings.file_format = "PNG"; sc.render.filepath = f"{out}/f_"
 bpy.ops.wm.save_as_mainfile(filepath=f"{out}/scene.blend")
-bpy.ops.render.render(animation=True)
+if "--still" in argv:                                   # one frame, for look development
+    sc.frame_set(int(argv[argv.index("--still") + 1])); sc.render.filepath = f"{out}/still.png"; bpy.ops.render.render(write_still=True)
+else:
+    bpy.ops.render.render(animation=True)
