@@ -183,34 +183,42 @@ def two_bone(root, target, l1, l2, pole):
 LIMB = {"foot_l": ("thigh_l", "calf_l", "foot_l"), "foot_r": ("thigh_r", "calf_r", "foot_r"),
         "hand_l": ("upperarm_l", "lowerarm_l", "hand_l"), "hand_r": ("upperarm_r", "lowerarm_r", "hand_r")}
 slide_before = slide_after = 0.0
+def heel_raised(f, side):                                  # heel clearly above the toe in the video -> foot is on its toes
+    return (I2[f, LM["he" + side], 1] - I2[f, LM["to" + side], 1]) * -mpu > 0.04
 for key, (ub, lb, eb) in LIMB.items():
+    foot = key.startswith("foot"); sd = key[-1]; side = sd.upper()
     for (i, j) in runs(CONTACT[key]):
-        eff = [fk(SOL[f][0], Hs[f])[0][eb] for f in range(i, j + 1)]
+        pt = (lambda f: fk(SOL[f][0], Hs[f])[1][eb]) if foot else (lambda f: fk(SOL[f][0], Hs[f])[0][eb])   # ball joint / wrist
+        eff = [pt(f) for f in range(i, j + 1)]
         tgt = Vector((np.median([e.x for e in eff]), np.median([e.y for e in eff]), 0))
         slide_before += float(np.ptp([e.x for e in eff]))
         for f in range(i, j + 1):
             Dl, info = SOL[f]; hd, tl = fk(Dl, Hs[f])
-            ed = hd[eb]; T = Vector((tgt.x, tgt.y, ed.z))                 # keep the height the floor pass chose
+            cur = tl[eb] if foot else hd[eb]
             w = min(1.0, (f - i + 1) / 3, (j - f + 1) / 3)
-            T = ed.lerp(T, w)
-            mid = two_bone(hd[ub], T, length[ub], length[lb], hd[lb] - hd[ub])
-            u, l = mid - hd[ub], T - mid
+            T = cur.lerp(Vector((tgt.x, tgt.y, cur.z)), w)
+            if foot:
+                if not heel_raised(f, side):                                # flat foot: sole on the floor, toes along the heading
+                    h = Vector((info[sd]["foot"][0], info[sd]["foot"][1], 0))
+                    h = h.normalized() if h.length > 1e-6 else Vector((0, -1, 0))
+                    q = aim(eb, Vector((h.x, h.y, -0.5)).normalized(), (1, 0, 0), None)
+                    Dl[eb] = q
+                    for nm in ("ball_", "ball_leaf_"): Dl[nm + sd] = q
+                ankle_T = T - Dl[eb] @ (dir0[eb] * length[eb])
+            else:
+                ankle_T = T
+            mid = two_bone(hd[ub], ankle_T, length[ub], length[lb], hd[lb] - hd[ub])
+            u, l = mid - hd[ub], ankle_T - mid
             n = Vector(np.cross(np.array(u), np.array(l)));  n = n if n.length > 1e-6 else None
-            hinge0 = (1, 0, 0) if key.startswith("foot") else (0, 0, 1)
+            hinge0 = (1, 0, 0) if foot else (0, 0, 1)
             Dl[ub] = aim(ub, u, hinge0, n); Dl[lb] = aim(lb, l, hinge0, n)
-            if key.startswith("foot"):                                     # sole flat, toes along the original heading
-                h = Vector((info[key[-1]]["foot"][0], info[key[-1]]["foot"][1], 0))
+            if not foot:                                                    # palm flat, fingers along the original heading
+                fg = info[sd]["fing"]; h = Vector((fg[0], fg[1], 0))
                 h = h.normalized() if h.length > 1e-6 else Vector((0, -1, 0))
-                Dl["foot_" + key[-1]] = aim("foot_" + key[-1], Vector((h.x, h.y, -0.5 * 1.0)).normalized(), (1, 0, 0), None)
-                for nm in ("ball_", "ball_leaf_"): Dl[nm + key[-1]] = Dl["foot_" + key[-1]]
-            else:                                                          # palm flat, fingers along the original heading
-                fg = info[key[-1]]["fing"]; h = Vector((fg[0], fg[1], 0))
-                h = h.normalized() if h.length > 1e-6 else Vector((0, -1, 0))
-                Dl["hand_" + key[-1]] = aim("hand_" + key[-1], h, (0, 0, 1), None)
-            # children of the limb (fingers) follow
+                Dl[eb] = aim(eb, h, (0, 0, 1), None)
             for b in ORDER:
-                if b not in LIMB[key] and PARENT[b] in (eb,): Dl[b] = Dl[eb]
-        eff2 = [fk(SOL[f][0], Hs[f])[0][eb] for f in range(i, j + 1)]
+                if b not in LIMB[key] and PARENT[b] == eb and not b.startswith("ball"): Dl[b] = Dl[eb]
+        eff2 = [pt(f) for f in range(i, j + 1)]
         slide_after += float(np.ptp([e.x for e in eff2]))
 print("planted-effector x travel (m): before", round(slide_before, 3), "after", round(slide_after, 3))
 

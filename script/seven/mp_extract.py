@@ -4,7 +4,7 @@ import sys, cv2, numpy as np, mediapipe as mp
 from mediapipe.tasks import python as mpt
 from mediapipe.tasks.python import vision
 
-def smooth(a, sigma=2.0):                       # zero-phase gaussian along axis 0, reflect-padded
+def smooth(a, sigma=4.0):                       # zero-phase gaussian along axis 0, reflect-padded
     r = int(sigma * 3); k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); k /= k.sum()
     p = np.pad(a, [(r, r)] + [(0, 0)] * (a.ndim - 1), mode="reflect")
     return np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 0, p)
