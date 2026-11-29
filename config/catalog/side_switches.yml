@@ -1,0 +1,76 @@
+# Station switch. The player sets switch_at to half the work interval, says
+# "Switch sides", and mirrors the figure. Set sides: true only when the demo
+# shows one side for the whole loop.
+#
+# Motions with mirror: true already swap sides inside the loop. Do not also
+# set sides, or the halfway mirror flips a two-sided loop. When a Seven name
+# below is mapped onto one of those slugs, drop the station switch.
+ours:
+  - side_plank
+  - shadow_boxing
+ours_already_alternating:
+  - high_knees
+  - mountain_climbers
+  - skater_hops
+  - step_up
+  - lunge
+  - lateral_lunge
+  - dead_bug
+  - bird_dog
+  - standing_knee_crunch
+  - shoulder_taps
+  - bicycle_crunch
+  - push_up_rotation
+# Seven dump names whose clip is one side, then the other. Adopt them with
+# sides: true unless they map onto ours_already_alternating.
+seven:
+  - Adductor Stretch
+  - Biceps Stretch
+  - Bulgarian Split-Squat
+  - Calf Stretch
+  - Chest Stretch
+  - Clamshells
+  - Curtsy Lunges
+  - Curtsy Lunges With Jump
+  - Donkey Kicks
+  - Fire Hydrants
+  - Glute Stretch
+  - Hamstring Stretch
+  - Inner Thigh Lifts
+  - Knee Tap Reverse Lunges
+  - Lateral Lunges
+  - Leg Swings
+  - One Armed Burpees
+  - One Armed Plank Frog Jumps
+  - One Armed Push-Ups
+  - One Legged Bridge Pose
+  - Pistol Squats
+  - Quadriceps Stretch
+  - Rear Lunge To High Knee
+  - Rear Lunge To Kick
+  - Rear Lunges
+  - Rear Lunges With Rotation
+  - Seated Leg Stretch
+  - Shadow Boxing
+  - Shoulder Pull
+  - Shoulder Stretch
+  - Side Bridges
+  - Side Knee Lifts
+  - Side Knee Tucks
+  - Side Leg Lifts
+  - Side Leg Raises
+  - Side Leg Swings
+  - Side Plank
+  - Side Plank Crunches
+  - Side Plank With Knee Pulls
+  - Side Plank With Leg Lifts
+  - Side Plank With Reach Under
+  - Side Push-Ups
+  - Side Stretch
+  - Single Legged Burpees
+  - Single Legged Deadlifts
+  - Single Legged Hip Raises
+  - Single Legged Jump Deadlifts
+  - Single Legged Push-Ups
+  - Single Legged Wall-Sit
+  - Triceps Stretch

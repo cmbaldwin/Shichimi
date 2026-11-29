@@ -166,28 +166,50 @@ def main():
     dur = 4
     n = 2 if length < 2.6 else 4
     prop = ""
-    motion = (ROOT / "config/catalog/motions" / f"{slug}.yml").read_text()
+    motion_path = ROOT / "config/catalog/motions" / f"{slug}.yml"
+    motion = motion_path.read_text() if motion_path.exists() else ""
     for line in motion.splitlines():
         if line.startswith("prop:"):
             prop = line.split(":", 1)[1].strip()
     floor = subprocess.check_output([
         "ruby", "-ryaml", "-e",
-        'e=YAML.load_file(ARGV[0]); e=e.values.first if e.is_a?(Hash); x=e.find{|h| h["slug"]==ARGV[1]}; print(x["floor"] ? "1" : "")',
-        str(ROOT / "config/catalog/exercises.yml"), slug,
-    ], text=True).strip()
+        "\n".join([
+            "rows=[]",
+            'ARGV[0..-2].each{|p| next unless File.exist?(p); e=YAML.load_file(p); e=e.values.first if e.is_a?(Hash); rows.concat(e)}',
+            'x=rows.find{|h| h["slug"]==ARGV[-1]} or abort("missing #{ARGV[-1]}")',
+            'print(x["floor"] ? "floor" : "")',
+            'print(" chair") if x["equipment"].to_s.include?("chair")',
+            'print(" wall") if x["equipment"].to_s.include?("wall")',
+        ]),
+        str(ROOT / "config/catalog/exercises.yml"),
+        str(ROOT / "config/catalog/exercises_seven.yml"),
+        slug,
+    ], text=True).strip().split()
+    if "chair" in floor and not prop:
+        prop = "chair"
+    if "wall" in floor and not prop:
+        prop = "wall"
+    floor = "floor" in floor
     proptxt = {
         "chair": "He or she uses a plain sturdy light-wood stool (no back) standing on the floor; hands and feet rest ON its top surface and never pass through it.",
         "wall": "A plain flat cream wall stands behind; the back presses flat against it and never passes through it.",
     }.get(prop, "")
+    real = Path("real_source").exists()
+    pose_src = (
+        "Image 2 is a different person in a fitness demo and is only a pose reference. "
+        "Do not copy image 2's face, hair, skin, clothing, or background."
+        if real else
+        "Image 2 is a featureless mannequin used only for joint angles. "
+        "Do not copy image 2's face, beard, hair, skin, or clothing."
+    )
     pose = (
         "Photograph the exact person from image 1 only: same face, same hair, same skin, and the same clothes "
-        "(grey t-shirt, black shorts or leggings, white shoes). Image 2 is a featureless mannequin used only "
-        f"for joint angles. Do not copy image 2's face, beard, hair, skin, or clothing. Match image 2's body pose "
+        f"(grey t-shirt, black shorts or leggings, white shoes). {pose_src} Match image 2's body pose "
         f"for {slug}. Keep image 1's camera angle, framing, cream cyclorama and light. {proptxt} "
         "Correct anatomy, natural hands."
     )
     base = ID / f"{fig}_base.jpg"
-    subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-frames:v", "1", "src0.png"])
+    subprocess.check_call(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(src), "-frames:v", "1", "src0.png"])
     start = base
     if prop or floor:
         start = Path("pose0.jpg")
@@ -203,7 +225,7 @@ def main():
     for i, _t in enumerate(times, start=1):
         at = round(length * i / (n + 1), 2)
         frame = Path(f"src{i}.png")
-        subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", str(src), "-frames:v", "1", str(frame)])
+        subprocess.check_call(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", str(at), "-i", str(src), "-frames:v", "1", str(frame)])
         dest = Path(f"pose{i}.jpg")
         if dest.exists() and dest.stat().st_size > 1000:
             print(f"reuse pose {i}")
@@ -217,6 +239,9 @@ def main():
         f"camera never flips or mirrors. {proptxt} Starts in the exact first frame, moves smoothly through the keyframe "
         "poses with natural realistic motion and hands, and ends in the exact starting pose."
     )
+    mt = Path("motion.txt")
+    if mt.exists() and mt.stat().st_size > 20:
+        prompt += " Exact motion to reproduce, with timing (ignore any person details): " + " ".join(mt.read_text().split())
     body = {
         "model": "grok-imagine-video-1.5",
         "prompt": prompt,

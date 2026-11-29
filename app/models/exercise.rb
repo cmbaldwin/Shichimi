@@ -17,7 +17,10 @@ Exercise = Data.define(:slug, :name, :ja, :category, :impact, :level, :equipment
 
   def self.load_catalog
     dir = Rails.root.join("config/catalog")
-    YAML.load_file(dir.join("exercises.yml")).map do |h|
+    rows = YAML.load_file(dir.join("exercises.yml"))
+    extra = dir.join("exercises_seven.yml")
+    rows += YAML.load_file(extra) if extra.exist?
+    rows.map do |h|
       motion_file = dir.join("motions/#{h["slug"]}.yml")
       motion = motion_file.exist? ? YAML.load_file(motion_file) : { "tempo" => 2, "keys" => [ {} ] }
       new(**members.to_h { [ it, nil ] }.merge(h.symbolize_keys.slice(*members)), motion: motion)

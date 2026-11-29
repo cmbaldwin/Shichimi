@@ -128,3 +128,54 @@
 2026-11-18 burpees female OK 232594B
 2026-11-18 mountain_climbers male OK 109914B
 2026-11-18 push_up_rotation female OK 196191B
+2026-11-18 shoulder_stretch female OK 95024B
+2026-11-18 shoulder_stretch male OK 102660B
+2026-11-18 180_degree_jump_squats female OK 207355B
+2026-11-18 180_degree_jump_squats male OK 204888B
+2026-11-18 360_degree_jump_squats female OK 224551B
+2026-11-18 360_degree_jump_squats male OK 191515B
+2026-11-18 bdominal_stretch female FAIL imagine exit 1 chair")\nprint(" wall") if x["equipment"].to_s.include?("wall")', '/Users/cody/Dev/shichimi/config/catalog/exercises.yml', '/Users/cody/Dev/shichimi/config/catalog/exercises_seven.yml', 'bdominal_stretch']' returned non-zero exit status 1. 
+2026-11-18 bdominal_stretch male FAIL imagine exit 1 chair")\nprint(" wall") if x["equipment"].to_s.include?("wall")', '/Users/cody/Dev/shichimi/config/catalog/exercises.yml', '/Users/cody/Dev/shichimi/config/catalog/exercises_seven.yml', 'bdominal_stretch']' returned non-zero exit status 1. 
+2026-11-18 adductor_stretch female OK 115899B
+2026-11-18 adductor_stretch male OK 121193B
+2026-11-18 abdominal_stretch female OK 171271B
+2026-11-18 abdominal_stretch male OK 155417B
+2026-11-18 alternate_heel_touches female OK 209143B
+2026-11-18 alternate_heel_touches male OK 134082B
+2026-11-18 alternating_pike_push_ups female OK 173814B
+2026-11-18 alternating_pike_push_ups male OK 167745B
+2026-11-18 arm_circles female OK 122899B
+2026-11-18 arm_circles male OK 122997B
+2026-11-18 arm_haulers female OK 181236B
+2026-11-18 arm_haulers male OK 214535B
+2026-11-18 back_rotations female OK 184455B
+2026-11-18 back_rotations male OK 207483B
+2026-11-18 bear_crawls female OK 152593B
+2026-11-18 bear_crawls male OK 189991B
+2026-11-18 beetle female OK 164871B
+2026-11-18 beetle male OK 153075B
+2026-11-18 bend_and_reach female OK 177937B
+2026-11-18 bend_and_reach male OK 148449B
+2026-11-18 bent_leg_twists female OK 123673B
+2026-11-18 bent_leg_twists male OK 174125B
+2026-11-18 biceps_curls female OK 154367B
+2026-11-18 biceps_curls male OK 150731B
+2026-11-18 biceps_stretch female OK 98362B
+2026-11-18 biceps_stretch male OK 112989B
+2026-11-18 boat female OK 124613B
+2026-11-18 boat male OK 169938B
+2026-11-18 bulgarian_split_squat female OK 126407B
+2026-11-18 bulgarian_split_squat male OK 146156B
+2026-11-18 burpee_with_side_plank_rotation female OK 181980B
+2026-11-18 burpee_with_side_plank_rotation male OK 201040B
+2026-11-18 butt_kickers female OK 177366B
+2026-11-18 butt_kickers male FAIL imagine exit 2 s [0.667, 1.667, 2.333, 3.333] QUOTA 403 {"code":"personal-team-blocked:spending-limit","error":"You have run out of credits or need a Grok subscription. Add credits at https://grok.com/?_s=usage or upgrade at https://grok.com/supergrok."} 
+2026-11-28 180_degree_jump_squats female FAIL imagine exit 1 ation: Bearer {token()}",                                    ~~~~~^^   File "/Users/cody/dev/shichimi/script/grok/imagine.py", line 18, in token     return next(iter(auth.values()))["key"]            ~~~~^^^^^^^^^^^^^^^^^^^^^ StopIteration 
+2026-11-28 plank_jacks female FAIL imagine exit 1 ation: Bearer {token()}",                                    ~~~~~^^   File "/Users/cody/dev/shichimi/script/grok/imagine.py", line 18, in token     return next(iter(auth.values()))["key"]            ~~~~^^^^^^^^^^^^^^^^^^^^^ StopIteration 
+2026-11-28 abdominal_stretch female FAIL imagine exit 1 ation: Bearer {token()}",                                    ~~~~~^^   File "/Users/cody/dev/shichimi/script/grok/imagine.py", line 18, in token     return next(iter(auth.values()))["key"]            ~~~~^^^^^^^^^^^^^^^^^^^^^ StopIteration 
+2026-11-28 180_degree_jump_squats female OK 212823B
+2026-11-28 plank_jacks female OK 157206B
+2026-11-28 abdominal_stretch female OK 134871B
+2026-11-29 180_degree_jump_squats female OK 211343B
+2026-11-29 plank_jacks female OK 145004B
+2026-11-29 abdominal_stretch female OK 114889B

@@ -216,7 +216,7 @@
   level: 1
   equipment:
   floor: false
-  sides: false
+  sides: true
   ja: シャドーボクシング
   muscles:
   - shoulders
@@ -227,7 +227,7 @@
   - Knees soft, weight on the balls of your feet
   - Rotate hips with every punch
   - Guard up, chin tucked
-  - Stay light and keep moving
+  - Switch stance at the halfway cue
   easier: Throw slower punches with feet planted.
   harder: Add quick footwork and fast combinations (or try High Knees).
   met: 5.0

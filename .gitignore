@@ -33,3 +33,9 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+
+# third-party reference footage and licensed assets: never commit
+/seven-minute-workout-excercise-catalog/
+/shichimi-assets/
+.DS_Store
+__pycache__/

@@ -1,0 +1,3358 @@
+---
+- slug: abs-of-steel
+  name: Abs Of Steel
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - plank_with_arm_and_leg_raises
+  - in_and_outs
+  - reverse_plank_with_leg_raises
+  - buzz_saw_planks
+  - six_inch_hold
+  - side_v_s
+  - butt_ups
+  - rainbow_plank
+  - flutter_kicks
+  - beetle
+  - side_plank_crunches
+  - v_sit_ups
+  about: Squeeze your six-pack with these concentrated movements. Engaging all muscles
+    in the mid-line and the deep stabilizing core. Seven routine, played in our classic
+    timing.
+- slug: active-recovery
+  name: Active Recovery
+  format: fifty_ten
+  level: 2
+  focus: full
+  exercises:
+  - lateral_lunge
+  - bird_dog
+  - bent_leg_twists
+  - side_leg_raises
+  - supine_plank_reaches
+  - skater_slides
+  about: A gentle routine to soothe sore muscles and help you recover from heavy sessions.
+    Seven routine, played in our fifty ten timing. The original listing was 6:50.
+- slug: active-stretch
+  name: Active Stretch
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - wind_mill
+  - lateral_lunge
+  - rear_lunges_with_rotation
+  - leg_swings
+  - single_legged_deadlifts
+  - back_rotations
+  - cat_and_cows
+  - bird_dog
+  - divebomber_push_ups
+  - windshield_wipers
+  - glute_bridge
+  - glute_stretch
+  about: Prepare your body for its daily challenges with these dynamic stretching
+    exercises. Seven routine, played in our classic timing.
+- slug: aerobics
+  name: Aerobics
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - criss_cross_jumps
+  - toe_touch_jacks
+  - split_jumps
+  - jumping_jacks
+  - high_knees
+  - pop_squats
+  - skater_slides
+  - skipping_scissor_kicks
+  - toe_tap_hops
+  - stutter_steps
+  - pulse_and_jump_squats
+  - step_up
+  about: Get your heartrate up and increase blood circulation throughout your body
+    for a stronger heart, lungs and improved endurance. Seven routine, played in our
+    classic timing.
+- slug: after-run
+  name: After Run
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - push_up
+  - twisting_crunches
+  - commando_plank
+  - star_push_ups
+  - plank
+  - push_ups_with_rotation
+  - quadriceps_stretch
+  - adductor_stretch
+  - side_stretch
+  - calf_stretch
+  - hamstring_stretch
+  - glute_stretch
+  about: Complement your run with some strength training with a second half of stretches.
+    Seven routine, played in our classic timing.
+- slug: all-systems-go
+  name: All Systems Go
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - good_mornings
+  - step_up
+  - hand_walkouts
+  - push_up
+  - split_jumps
+  - side_knee_tucks
+  - single_legged_hip_raises
+  - knee_to_chest_burpees
+  - six_inch_hold
+  - pike_push_up
+  - power_skips
+  - beetle
+  about: A full-body routine that keeps every muscle online and no system on standby.
+    Seven routine, played in our classic timing.
+- slug: animalistic
+  name: Animalistic
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - chest_squeeze
+  - wind_mill
+  - curtsy_lunges
+  - cat_and_cows
+  - shoulder_taps
+  - bear_crawls
+  - donkey_kicks
+  - rainbow_plank
+  - clamshells
+  - genie_sit
+  - beetle
+  - windshield_wipers
+  about: We don't believe in "All work and no play". Workout with a smile on your
+    face with these funny named exercises. Seven routine, played in our classic timing.
+- slug: apple-butt
+  name: Apple Butt
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - squat
+  - curtsy_lunges
+  - side_leg_raises
+  - pendulum_swings
+  - lateral_skaters
+  - narrow_squats
+  - donkey_kicks
+  - fire_hydrants
+  - glute_bridge
+  - glute_bridge
+  - one_legged_bridge_pose
+  - glute_stretch
+  about: Get your buttocks in shape by training your glutes from all angles. Seven
+    routine, played in our classic timing.
+- slug: arms
+  name: Arms
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - arm_circles
+  - spiderman_push_ups
+  - star_push_ups
+  - triceps_lifts
+  - pike_push_up
+  - hand_walkouts
+  - single_legged_push_ups
+  - renegade_rows
+  - biceps_curls
+  - cross_body_push_ups
+  - divebomber_push_ups
+  - triceps_extensions
+  about: Use your own body weight to sculpt your arms. Seven routine, played in our
+    classic timing.
+- slug: seven-arms-and-abs
+  name: Arms and Abs
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - plank_walkouts
+  - triceps_lifts
+  - commando_plank
+  - arm_haulers
+  - biceps_curls
+  - reverse_plank
+  - knee_pull_ins
+  - crunch
+  - reverse_curls
+  - twisting_crunches
+  - elevated_crunches
+  - six_inch_hold
+  about: Target the top two pain points in the body with one easy workout. Get ready
+    to feel your best with jacked arms and shredded abs. Seven routine, played in
+    our classic timing.
+- slug: athletic
+  name: Athletic
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - burpees
+  - swipers
+  - 180_degree_jump_squats
+  - single_legged_jump_deadlifts
+  - plank_with_side_jumps
+  - plank_with_arm_and_leg_raises
+  - one_armed_plank_frog_jumps
+  - jump_tucks
+  - side_plank_with_leg_lifts
+  - jump_tuck_burpees
+  - plie_squat_jumps
+  - table_top_toe_grabs
+  about: Techniques from sports training programs to give you that well needed edge
+    of fitness. Seven routine, played in our classic timing.
+- slug: back
+  name: Back
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - bird_dog
+  - plank
+  - superman
+  - swimmer
+  - renegade_rows
+  - arm_haulers
+  - back_rotations
+  - plank_with_arm_and_leg_raises
+  - wind_mill
+  - buzz_saw_planks
+  - bent_leg_twists
+  - t_raises
+  about: Focus on your lower and upper back with this workout that engages and strengthens
+    from every angle. Seven routine, played in our classic timing.
+- slug: back-flex
+  name: Back Flex
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - good_mornings
+  - bend_and_reach
+  - wind_mill
+  - side_stretch
+  - cat_and_cows
+  - back_rotations
+  - seated_oblique_bends
+  - seated_spine_stretches
+  - hamstring_stretch
+  - bent_leg_twists
+  - bird_dog
+  - plank
+  about: Back pain? Not anymore! These exercises will strengthen both your spine and
+    back muscles. Seven routine, played in our classic timing.
+- slug: back-and-core
+  name: Back and Core
+  format: forty_twenty
+  level: 2
+  focus: quiet
+  exercises:
+  - good_mornings
+  - plank
+  - bird_dog
+  - butt_ups
+  - superman_hold
+  - crunch_kicks
+  - arm_haulers
+  - side_plank_crunches
+  about: Back and core exercises boosted with a little longer time per exercise to
+    strengthen your mid section. Seven routine, played in our forty twenty timing.
+- slug: back-and-front
+  name: Back and Front
+  format: classic
+  level: 1
+  focus: full
+  exercises:
+  - narrow_squats
+  - single_legged_deadlifts
+  - single_legged_wall_sit
+  - triceps_extensions
+  - mountain_climbers
+  - single_legged_hip_raises
+  - star_push_ups
+  - plank_with_leg_lifts
+  - jump_tucks
+  - butterfly_hip_raises
+  - knee_to_nose
+  - t_raises
+  about: Resting one half of your body a time helps you recover faster between exercises.
+    Enabling you to push even harder. Seven routine, played in our classic timing.
+- slug: beach-body
+  name: Beach Body
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - pulse_and_jump_squats
+  - pike_push_up
+  - spiderman_push_ups
+  - jump_tuck_burpees
+  - plank_with_arm_and_leg_raises
+  - crunch_kicks
+  - diamond_push_ups
+  - buzz_saw_planks
+  - side_plank_with_reach_under
+  - plank_with_side_jumps
+  - side_v_s
+  - side_knee_tucks
+  about: Work through this set of exercises to get ripped and ready for the beach.
+    Seven routine, played in our classic timing.
+- slug: beast-mode
+  name: Beast Mode
+  format: fifty_ten
+  level: 2
+  focus: quiet
+  exercises:
+  - squat
+  - push_up
+  - lunge
+  - crunch
+  - glute_bridge
+  - plank
+  about: Need a challenge? Do as many reps as you can in one minute... Ready? Let's
+    Go! Seven routine, played in our fifty ten timing. The original listing was 7:40.
+- slug: belly-burn
+  name: Belly Burn
+  format: classic
+  level: 3
+  focus: quiet
+  exercises:
+  - crunch
+  - alternate_heel_touches
+  - six_inch_hold
+  - elevated_crunches
+  - reverse_curls
+  - plank
+  - side_push_ups
+  - leg_spreaders
+  - bent_leg_twists
+  - buzz_saw_planks
+  - twisting_crunches
+  - flutter_kicks
+  about: Feel the burn of continuous tension training. This program focuses on your
+    stomach. Seven routine, played in our classic timing.
+- slug: bikini-body
+  name: Bikini Body
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - plie_overhead_squats
+  - curtsy_lunges
+  - rainbow_plank
+  - fire_hydrants
+  - bicycle_crunch
+  - split_jumps
+  - flutter_kicks
+  - donkey_kicks
+  - six_inch_hold
+  - plank_with_leg_lifts
+  - plie_calf_squats
+  - reverse_plank_with_leg_raises
+  about: Shape the midsection and legs with deep sculpting moves for a well toned
+    body. Seven routine, played in our classic timing.
+- slug: body-burn
+  name: Body Burn
+  format: classic
+  level: 3
+  focus: quiet
+  exercises:
+  - side_knee_lifts
+  - pulsing_squats
+  - shadow_boxing
+  - lunge
+  - wall_sit
+  - mountain_climbers
+  - push_up
+  - knee_pull_ins
+  - squat
+  - side_bridges
+  - step_up
+  - tricep_dip
+  about: Light up your whole body leaving you sweaty and strong. Seven routine, played
+    in our classic timing.
+- slug: body-flex
+  name: Body Flex
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - quadriceps_stretch
+  - chest_stretch
+  - adductor_stretch
+  - curtsy_lunges
+  - plie_squats
+  - skater_slides
+  - squats_to_overheads
+  - seated_leg_stretch
+  - bird_dog
+  - inner_thigh_twists
+  - glute_stretch
+  - abdominal_stretch
+  about: Get your body in workout mode with this full body stretching program to increase
+    flexibility. Seven routine, played in our classic timing.
+- slug: body-shape
+  name: Body Shape
+  format: fifty_ten
+  level: 3
+  focus: full
+  exercises:
+  - diamond_push_ups
+  - elevated_crunches
+  - alternate_heel_touches
+  - leg_lifts
+  - inner_thigh_lifts
+  - side_plank_with_reach_under
+  - power_skips
+  about: Simple and effective. When you want to shape your body - this workout will
+    do the trick. Seven routine, played in our fifty ten timing. The original listing
+    was 6:40.
+- slug: bootcamp
+  name: Bootcamp
+  format: classic
+  level: 1
+  focus: full
+  exercises:
+  - bend_and_reach
+  - mountain_climbers
+  - push_up
+  - v_sit_ups
+  - wall_sit
+  - commando_plank
+  - flutter_kicks
+  - pulsing_squats
+  - spiderman_push_ups
+  - bicycle_crunch
+  - split_jumps
+  - jump_tucks
+  about: Target your major muscle groups. Experience high-intensity, full-body workout
+    made to make you sweat! Seven routine, played in our classic timing.
+- slug: booty-boost
+  name: Booty Boost
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - glute_bridge
+  - glute_bridge
+  - donkey_kicks
+  - fire_hydrants
+  - side_leg_raises
+  - clamshells
+  - glute_bridge
+  - glute_bridge
+  - donkey_kicks
+  - fire_hydrants
+  - side_leg_raises
+  - clamshells
+  about: Keep your glutes lifted and firm with a booty-boostin' regimen. Seven routine,
+    played in our classic timing.
+- slug: booty-bootcamp
+  name: Booty Bootcamp
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - bulgarian_split_squat
+  - lunges_to_squat_jumps
+  - fire_hydrants
+  - single_legged_hip_raises
+  - bulgarian_split_squat
+  - lunges_to_squat_jumps
+  - fire_hydrants
+  - single_legged_hip_raises
+  - bulgarian_split_squat
+  - lunges_to_squat_jumps
+  - fire_hydrants
+  - single_legged_hip_raises
+  about: Tighten your butt muscles and start a fire in your glutes with these explosive
+    exercises. Seven routine, played in our classic timing.
+- slug: brain-break
+  name: Brain Break
+  format: easy
+  level: 3
+  focus: full
+  exercises:
+  - jumping_jacks
+  - high_knees_and_hold
+  - knee_to_nose
+  - divebomber_push_ups
+  - squat_cross_steps
+  - rear_lunges_with_rotation
+  - rainbow_plank
+  - sunrise_burpees
+  - bicycle_crunch
+  - superman_hold
+  - knee_tap_reverse_lunges
+  about: Take a mental break with exercises that boost energy, focus and mood. Seven
+    routine, played in our easy timing.
+- slug: burpee-boss
+  name: Burpee Boss
+  format: classic
+  level: 2
+  focus: cardio
+  exercises:
+  - burpees
+  - pistol_squat_burpees
+  - walking_burpees
+  - grasshopper_burpees
+  - burpee_with_side_plank_rotation
+  - side_to_side_burpees
+  - single_legged_burpees
+  - knee_to_chest_burpees
+  - jump_tuck_burpees
+  - sunrise_burpees
+  - one_armed_burpees
+  - jump_split_burpees
+  about: 12 different burpees in a row. A killer workout for a killer body. Seven
+    routine, played in our classic timing.
+- slug: butt-lift
+  name: Butt Lift
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - squats_to_overheads
+  - split_jumps
+  - single_legged_hip_raises
+  - pulsing_squats
+  - lateral_skaters
+  - glute_bridge
+  - curtsy_lunges
+  - fire_hydrants
+  - lunges_to_squat_jumps
+  - donkey_kicks
+  - plie_squat_jumps
+  - glute_bridge
+  about: Focus on your biggest muscles and lift the butt with these sizzling moves.
+    Seven routine, played in our classic timing.
+- slug: butt-and-core
+  name: Butt and Core
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - bend_and_reach
+  - lateral_lunge
+  - crunch_kicks
+  - frog_jumps
+  - reverse_curls
+  - donkey_kicks
+  - chair_knee_pull_ins
+  - pulsing_squats
+  - beetle
+  - bulgarian_split_squat
+  - plank_with_leg_lifts
+  - side_plank_with_leg_lifts
+  about: A strong butt and core will improve your posture, alleviate lower back, hip
+    and knee pain and enhance athletic performance. Seven routine, played in our classic
+    timing.
+- slug: calisthenics
+  name: Calisthenics
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - bear_crawls
+  - hand_walkouts
+  - buzz_saw_planks
+  - commando_plank
+  - diamond_push_ups
+  - pike_push_up
+  - pistol_squat_burpees
+  - triceps_extensions
+  - v_sit_ups
+  - superman
+  - six_inch_hold
+  - chair_knee_pull_ins
+  about: The foundation of bodyweight exercises. Increase your strength, fitness and
+    flexibility, balance, agility and coordination. Seven routine, played in our classic
+    timing.
+- slug: calorie-burn
+  name: Calorie Burn
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - plie_overhead_squats
+  - toe_touch_jacks
+  - rear_lunge_to_kick
+  - commando_plank
+  - power_skips
+  - side_jackknives
+  - one_legged_bridge_pose
+  - switch_kicks
+  - lateral_lunge
+  - side_plank_with_reach_under
+  - star_push_ups
+  - stutter_steps
+  about: This cardiovascular workout gets your calorie rate elevated. Get a calorie
+    burning sensation as you're shaping your muscles. Seven routine, played in our
+    classic timing.
+- slug: cardio
+  name: Cardio
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - toe_touch_jacks
+  - lateral_skaters
+  - high_knees
+  - frog_jumps
+  - mountain_climbers
+  - butt_kickers
+  - plank_with_side_jumps
+  - plank_jacks
+  - pop_squats
+  - rear_lunge_to_kick
+  - split_jumps
+  - jumping_jacks
+  about: Sweat it out for a stronger and healthier heart! This cardio workout raises
+    your pulse and tests your endurance. How many circuits do you last? Seven routine,
+    played in our classic timing.
+- slug: cardio-all-the-way
+  name: Cardio All The Way
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - jumping_jacks
+  - lateral_skaters
+  - lunge
+  - mountain_climbers
+  - pendulum_swings
+  - plank_jacks
+  - jumping_jacks
+  - lateral_skaters
+  - lunge
+  - mountain_climbers
+  - pendulum_swings
+  - plank_jacks
+  about: Multi-directional movements that help improve your agility, stamina and coordination.
+    Seven routine, played in our classic timing.
+- slug: cardio-boost
+  name: Cardio Boost
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - bend_and_reach
+  - arm_circles
+  - 180_degree_jump_squats
+  - burpee_with_side_plank_rotation
+  - butt_kickers
+  - criss_cross_jumps
+  - bend_and_reach
+  - arm_circles
+  - 180_degree_jump_squats
+  - burpee_with_side_plank_rotation
+  - butt_kickers
+  - criss_cross_jumps
+  about: Get ready to strengthen your heart, increase your stamina and take your cardio
+    to the next level. Seven routine, played in our classic timing.
+- slug: cardio-kick
+  name: Cardio Kick
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - jumping_jacks
+  - butt_kickers
+  - high_knees
+  - shadow_boxing
+  - step_up
+  - tricep_dip
+  - curtsy_lunges
+  - mountain_climbers
+  - twisting_crunches
+  - burpees
+  - alternate_heel_touches
+  - abdominal_stretch
+  about: A quick serving of cardio that gets your heart rate up before you've realized
+    you were craving it. Seven routine, played in our classic timing.
+- slug: cardio-and-abs
+  name: Cardio and Abs
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - wind_mill
+  - toe_touch_jacks
+  - bicycle_crunch
+  - fly_jacks
+  - butt_ups
+  - up_downs
+  - knee_pull_ins
+  - criss_cross_jumps
+  - crunch
+  - side_knee_lifts
+  - beetle
+  - split_jumps
+  about: The perfect combination of cardio and ab workout to tone your body. Lose
+    fat and build up muscles. Seven routine, played in our classic timing.
+- slug: check-engine
+  name: Check Engine
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - butt_kickers
+  - lateral_lunge
+  - bear_crawls
+  - commando_plank
+  - rear_lunges_with_rotation
+  - single_legged_deadlifts
+  - push_ups_with_leg_lifts
+  - superman
+  - glute_bridge
+  - in_and_outs
+  - bicycle_crunch
+  - crunch
+  about: Need an overhaul? These exercises are bound to get your engine pumping and
+    the service you deserve. Seven routine, played in our classic timing.
+- slug: chest
+  name: Chest
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - chest_expanders
+  - divebomber_push_ups
+  - diamond_push_ups
+  - chest_squeeze
+  - star_push_ups
+  - cross_body_push_ups
+  - wall_push_ups
+  - toe_touch_push_ups
+  - push_up
+  - push_ups_with_rotation
+  - downward_dog_push_ups
+  - chest_stretch
+  about: Pump up your chest in no time with this workout. The stretch at the end will
+    come as a relief. Seven routine, played in our classic timing.
+- slug: core
+  name: Core
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - steam_engine
+  - leg_spreaders
+  - plank
+  - crunch
+  - reverse_plank
+  - bird_dog
+  - side_bridges
+  - side_plank
+  - leg_lifts
+  - superman
+  - scissor_kicks
+  - six_inch_hold
+  about: Abs and lower back were made for each other. Get introduced to the wonderful
+    burn of core training with this popular workout. Seven routine, played in our
+    classic timing.
+- slug: core-components
+  name: Core Components
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - steam_engine
+  - bend_and_reach
+  - side_knee_lifts
+  - knee_pull_ins
+  - cat_and_cows
+  - bear_crawls
+  - bird_dog
+  - bicycle_crunch
+  - bent_leg_twists
+  - leg_lifts
+  - windshield_wipers
+  - abdominal_stretch
+  about: Build strength from the inside out with core exercises designed to improve
+    stability, support movement, and power everything you do. Seven routine, played
+    in our classic timing.
+- slug: core-control
+  name: Core Control
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - steam_engine
+  - rear_lunge_to_high_knee
+  - single_legged_deadlifts
+  - knee_to_nose
+  - swimmer
+  - twisting_crunches
+  - lunge
+  - bird_dog
+  - plank
+  - bear_crawls
+  - scissor_kicks
+  - windshield_wipers
+  about: Lock in and keep that core engaged throughout the whole workout. Seven routine,
+    played in our classic timing.
+- slug: crazy-legs
+  name: Crazy Legs
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - pendulum_swings
+  - squat_step_ups
+  - pendulum_swings
+  - squat_step_ups
+  - plie_squats
+  - front_kicks
+  - plie_squats
+  - front_kicks
+  - table_top_toe_grabs
+  - scissor_kicks
+  - table_top_toe_grabs
+  - scissor_kicks
+  about: Pairs of exercises focusing on your legs. Moving them in every direction
+    shapes them from all sides. Seven routine, played in our classic timing.
+- slug: double-stretch
+  name: Double Stretch
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - chest_stretch
+  - shoulder_stretch
+  - calf_stretch
+  - shoulder_pull
+  - quadriceps_stretch
+  - hamstring_stretch
+  - chest_stretch
+  - shoulder_stretch
+  - calf_stretch
+  - shoulder_pull
+  - quadriceps_stretch
+  - hamstring_stretch
+  about: Feeling extra tense? Two rounds of full body stretching will do the trick!
+    Seven routine, played in our classic timing.
+- slug: down-low
+  name: Down Low
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - leg_swings
+  - calf_raise
+  - squat
+  - lunge
+  - lateral_lunge
+  - squat_step_ups
+  - glute_bridge
+  - fire_hydrants
+  - inner_thigh_lifts
+  - donkey_kicks
+  - hamstring_stretch
+  - quadriceps_stretch
+  about: Rumor has it your glutes and thighs will be writing us an angry letter tomorrow.
+    You're welcome. Seven routine, played in our classic timing.
+- slug: down-to-earth
+  name: Down to Earth
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - six_inch_hold
+  - superman_hold
+  - supine_plank_reaches
+  - table_tops
+  - twisting_crunches
+  - back_rotations
+  - triceps_extensions
+  - superman
+  - swipers
+  - arm_haulers
+  - t_raises
+  - boat
+  about: Find a spot on the ground and work against gravity. Seven routine, played
+    in our classic timing.
+- slug: dynamic
+  name: Dynamic
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - jumping_oblique_twists
+  - front_kicks
+  - plie_overhead_squats
+  - side_leg_swings
+  - donkey_kicks
+  - butterfly_hip_raises
+  - jumping_oblique_twists
+  - front_kicks
+  - plie_overhead_squats
+  - side_leg_swings
+  - donkey_kicks
+  - butterfly_hip_raises
+  about: A multi-dimensional workout designed to improve various aspects of your performance.
+    Seven routine, played in our classic timing.
+- slug: easy-bodywork
+  name: Easy Bodywork
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - steam_engine
+  - pulsing_squats
+  - overhead_presses
+  - crunch
+  - glute_bridge
+  - squat
+  - triceps_lifts
+  - bird_dog
+  - butt_kickers
+  - donkey_kicks
+  - chest_expanders
+  - side_stretch
+  about: Looking for the perfect start to your fitness journey? Don´t look any further.
+    Seven routine, played in our classic timing.
+- slug: easy-fit
+  name: Easy Fit
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - chair_squats
+  - leg_extensions
+  - calf_raise
+  - wall_push_ups
+  - overhead_presses
+  - cat_and_cows
+  - back_rotations
+  - bird_dog
+  - plank
+  - triceps_lifts
+  - side_leg_raises
+  - glute_bridge
+  about: Achieve an overall fitness by sticking to this easy workout that suits everyone.
+    Seven routine, played in our classic timing.
+- slug: easy-sculpt
+  name: Easy Sculpt
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - overhead_presses
+  - tricep_dip
+  - wall_push_ups
+  - seated_oblique_bends
+  - chest_squeeze
+  - table_tops
+  - bear_crawls
+  - back_rotations
+  - plank
+  - side_jackknives
+  - glute_bridge
+  - butterfly_hip_raises
+  about: Strengthen your body and mind with an easy flow to help you improve your
+    overall strength. Seven routine, played in our classic timing.
+- slug: electric-surge
+  name: Electric Surge
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - bend_and_reach
+  - jumping_jacks
+  - lateral_skaters
+  - pulse_and_jump_squats
+  - squat_cross_steps
+  - 180_degree_jump_squats
+  - jump_split_burpees
+  - up_downs
+  - tricep_dip
+  - plank_with_side_jumps
+  - mountain_climbers
+  - flutter_kicks
+  about: Infuse your routine with a jolt of energy with these electrifying exercises.
+    Seven routine, played in our classic timing.
+- slug: endurance
+  name: Endurance
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - steam_engine
+  - rear_lunge_to_high_knee
+  - standing_mountain_climbers
+  - up_downs
+  - single_legged_jump_deadlifts
+  - shoulder_taps
+  - stutter_step_pulls
+  - high_knees
+  - plank_frog_jumps
+  - flutter_kicks
+  - commando_plank
+  - fly_jacks
+  about: Train your ability to last and endure. The pressure will not end until the
+    workout does. Seven routine, played in our classic timing.
+- slug: explosive
+  name: Explosive
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - toe_touch_jacks
+  - toe_touch_push_ups
+  - rear_lunge_to_kick
+  - burpees
+  - steam_engine
+  - pop_squats
+  - front_kicks
+  - plank_with_side_jumps
+  - plank_frog_jumps
+  - push_ups_with_rotation
+  - mountain_climbers
+  - split_jumps
+  about: Workout like an athlete! Explosive full body exercises are great for building
+    practical speed and power. Useful for any occasion. Seven routine, played in our
+    classic timing.
+- slug: extreme-cardio
+  name: Extreme Cardio
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - fly_jacks
+  - lateral_skaters
+  - side_knee_tucks
+  - curtsy_lunges_with_jump
+  - side_to_side_burpees
+  - stutter_step_pulls
+  - 180_degree_jump_squats
+  - renegade_rows
+  - mountain_climbers
+  - plank_with_side_jumps
+  - jump_tucks
+  - jumping_jacks
+  about: This workout will increase your heart rate and blood circulation. Side effects?
+    Boosted metabolism and well-being. Seven routine, played in our classic timing.
+- slug: family-matters
+  name: Family Matters
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - butt_kickers
+  - chest_expanders
+  - hand_walkouts
+  - jumping_oblique_twists
+  - wall_sit
+  - plank
+  - superman_hold
+  - side_leg_raises
+  - shoulder_taps
+  - bird_dog
+  - narrow_squats
+  - wall_push_ups
+  about: Fun for the whole family, get everyone involved! An easy workout that will
+    get everyone moving. Seven routine, played in our classic timing.
+- slug: fast-forward
+  name: Fast Forward
+  format: sprint
+  level: 2
+  focus: quiet
+  exercises:
+  - high_knees_and_hold
+  - tricep_dip
+  - arm_haulers
+  - lunge
+  - crunch
+  - bird_dog
+  - commando_plank
+  - high_knees_and_hold
+  - tricep_dip
+  - arm_haulers
+  - lunge
+  - crunch
+  - bird_dog
+  - commando_plank
+  about: What's faster and more intense than HIIT? Tabata! If you're looking to push
+    yourself even harder, this is the workout for you. Seven routine, played in our
+    sprint timing.
+- slug: fat-burn
+  name: Fat Burn
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - jumping_jacks
+  - rear_lunge_to_high_knee
+  - butt_kickers
+  - criss_cross_jumps
+  - mountain_climbers
+  - pendulum_swings
+  - lateral_skaters
+  - high_knees
+  - stutter_step_pulls
+  - plank_jacks
+  - squat
+  - jumping_oblique_twists
+  about: The Fat Burn workout blasts calories without exhausting you too fast. Put
+    this on and see how many circuits you can do! Seven routine, played in our classic
+    timing.
+- slug: fighter-fit
+  name: Fighter Fit
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - front_kicks
+  - rear_lunge_to_high_knee
+  - high_knees
+  - lateral_lunge
+  - plank_frog_jumps
+  - commando_plank
+  - jump_rope_hops
+  - pulse_and_jump_squats
+  - knee_to_chest_burpees
+  - plank_jacks
+  - divebomber_push_ups
+  - up_downs
+  about: Train like a fighter. These exercises will improve your strength, explosiveness
+    and body coordination. Seven routine, played in our classic timing.
+- slug: figure-fitness
+  name: Figure Fitness
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - wall_push_ups
+  - split_jumps
+  - rainbow_plank
+  - swimmer
+  - mountain_climbers
+  - high_knees
+  - wall_push_ups
+  - split_jumps
+  - rainbow_plank
+  - swimmer
+  - mountain_climbers
+  - high_knees
+  about: This set of body sculpting exercises will give you the perfect headstart
+    to your ideal figure. Seven routine, played in our classic timing.
+- slug: fire-breath
+  name: Fire Breath
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - pulsing_squats
+  - skipping_scissor_kicks
+  - stutter_step_pulls
+  - side_to_side_jumps
+  - power_skips
+  - mountain_climbers
+  - pulsing_squats
+  - skipping_scissor_kicks
+  - stutter_step_pulls
+  - side_to_side_jumps
+  - power_skips
+  - mountain_climbers
+  about: Feel the burn with this cardio workout that gives you breathless results.
+    Seven routine, played in our classic timing.
+- slug: first-timer
+  name: First Timer
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - chair_squats
+  - wall_push_ups
+  - triceps_lifts
+  - t_raises
+  - glute_bridge
+  - crunch
+  - chair_squats
+  - wall_push_ups
+  - triceps_lifts
+  - t_raises
+  - glute_bridge
+  - crunch
+  about: New to Seven? These simple exercises will kick off a new lifelong habit!
+    Seven routine, played in our classic timing.
+- slug: flamingo
+  name: Flamingo
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - side_leg_swings
+  - single_legged_burpees
+  - side_knee_lifts
+  - single_legged_deadlifts
+  - side_plank
+  - single_legged_jump_deadlifts
+  - side_plank_with_reach_under
+  - single_legged_push_ups
+  - plank_with_leg_lifts
+  - single_legged_hip_raises
+  - side_bridges
+  - side_leg_raises
+  about: Workout that focuses on one leg at a time but keeps your strength balanced
+    by switching sides. Seven routine, played in our classic timing.
+- slug: form-tastic
+  name: Form-tastic
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - push_ups_with_rotation
+  - renegade_rows
+  - boat
+  - lateral_lunge
+  - plank_with_leg_lifts
+  - hand_walkouts
+  - twisting_crunches
+  - t_raises
+  - squat_step_ups
+  - butt_ups
+  - donkey_kicks
+  - burpees
+  about: Form your physique with this calorie burning workout. Finishing with burpees
+    keeps the fire going. Seven routine, played in our classic timing.
+- slug: full-body
+  name: Full Body
+  format: classic
+  level: 1
+  focus: full
+  exercises:
+  - jumping_jacks
+  - steam_engine
+  - push_up
+  - crunch
+  - glute_bridge
+  - squat
+  - triceps_lifts
+  - plank
+  - high_knees
+  - lunge
+  - push_ups_with_rotation
+  - side_plank
+  about: Scientifically proven to provide the best results in the shortest possible
+    time. This HIIT classic has everything you need to achieve your goals. Seven routine,
+    played in our classic timing.
+- slug: full-body-pro
+  name: Full Body Pro
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - criss_cross_jumps
+  - wall_sit
+  - cross_body_push_ups
+  - elevated_crunches
+  - power_skips
+  - plie_squats
+  - triceps_lifts
+  - plank_with_arm_and_leg_raises
+  - standing_mountain_climbers
+  - lateral_lunge
+  - renegade_rows
+  - side_plank_with_reach_under
+  about: The Full Body workout we all love, now on a new level with this fresh take.
+    Seven routine, played in our classic timing.
+- slug: full-body-wake-up
+  name: Full Body Wake-Up
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - steam_engine
+  - bend_and_reach
+  - squat_with_side_lifts
+  - high_knees
+  - arm_haulers
+  - back_rotations
+  - leg_lifts
+  - bird_dog
+  - side_bridges
+  - bent_leg_twists
+  - seated_spine_stretches
+  - glute_stretch
+  about: Loosen up and bring everything back into balance with this full-body flow.
+    Seven routine, played in our classic timing.
+- slug: functional-expert
+  name: Functional (Expert)
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - hand_walkouts
+  - bear_crawls
+  - push_up
+  - tricep_dip
+  - pike_push_up
+  - burpees
+  - hand_walkouts
+  - bear_crawls
+  - push_up
+  - tricep_dip
+  - pike_push_up
+  - burpees
+  about: More stamina, strength, coordination, flexibility, power, speed, agility,
+    balance, accuracy, endurance - all at once. Seven routine, played in our classic
+    timing.
+- slug: functional-novice
+  name: Functional (Novice)
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - squat
+  - lunge
+  - step_up
+  - tricep_dip
+  - superman_hold
+  - v_sit_ups
+  - squat
+  - lunge
+  - step_up
+  - tricep_dip
+  - superman_hold
+  - v_sit_ups
+  about: Push every part of your body to its limits with these varying functional
+    movements. Seven routine, played in our classic timing.
+- slug: gladiator
+  name: Gladiator
+  format: forty_twenty
+  level: 3
+  focus: full
+  exercises:
+  - burpees
+  - push_up
+  - pulsing_squats
+  - plank
+  - rear_lunges_with_rotation
+  - mountain_climbers
+  - steam_engine
+  - bicycle_crunch
+  - side_plank
+  about: Step into the arena and unleash your inner warrior with a challenging high-intesity
+    full body workout. Seven routine, played in our forty twenty timing. The original
+    listing was 8:05.
+- slug: glute-activation
+  name: Glute Activation
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - leg_swings
+  - single_legged_deadlifts
+  - side_leg_swings
+  - squat_with_side_lifts
+  - fire_hydrants
+  - donkey_kicks
+  - inner_thigh_twists
+  - glute_bridge
+  - side_leg_raises
+  - clamshells
+  - one_legged_bridge_pose
+  - glute_stretch
+  about: It's time to switch on those glutes and supercharge your lower body workouts!
+    Seven routine, played in our classic timing.
+- slug: ground-control
+  name: Ground Control
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - steam_engine
+  - pulsing_squats
+  - lateral_lunge
+  - rear_lunges
+  - pop_squats
+  - calf_raise
+  - fire_hydrants
+  - donkey_kicks
+  - wall_sit
+  - glute_bridge
+  - inner_thigh_lifts
+  - hamstring_stretch
+  about: We are staying close to the earth today to build legs that will have you
+    leaping into space. Seven routine, played in our classic timing.
+- slug: gymnast
+  name: Gymnast
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - alternating_pike_push_ups
+  - ninja_tuck_jumps
+  - boat
+  - flutter_kicks
+  - plank_walkouts
+  - knee_to_nose
+  - superman
+  - pike_jumps
+  - reverse_plank_with_leg_raises
+  - side_jackknives
+  - six_inch_hold
+  - v_sit_ups
+  about: Train like an Olympian and get the strength of a gymnast throughout your
+    entire body. Seven routine, played in our classic timing.
+- slug: hiit-strength
+  name: HIIT Strength
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - curtsy_lunges
+  - squat_step_ups
+  - tricep_dip
+  - toe_touch_push_ups
+  - arm_haulers
+  - commando_plank
+  - curtsy_lunges
+  - squat_step_ups
+  - tricep_dip
+  - toe_touch_push_ups
+  - arm_haulers
+  - commando_plank
+  about: Maximum results in minimum time. Build strength in fast bursts with this
+    superpowered session. Seven routine, played in our classic timing.
+- slug: hiit-yoga
+  name: HIIT Yoga
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - high_knees
+  - bend_and_reach
+  - pulse_and_jump_squats
+  - rear_lunges_with_rotation
+  - pulsing_squats
+  - single_legged_deadlifts
+  - power_skips
+  - divebomber_push_ups
+  - jumping_oblique_twists
+  - cat_and_cows
+  - mountain_climbers
+  - glute_bridge
+  about: Intense exercises followed by Yoga moves. This active recovery between HIIT
+    moves will have you feeling balanced. Seven routine, played in our classic timing.
+- slug: hiit-and-unwind
+  name: HIIT and Unwind
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - stutter_steps
+  - high_knees
+  - steam_engine
+  - power_skips
+  - jump_rope_hops
+  - butt_kickers
+  - dolphin_push_ups
+  - reverse_plank
+  - abdominal_stretch
+  - glute_bridge
+  - cat_and_cows
+  - hamstring_stretch
+  about: Hit it fast and efficiently with this combo of HIIT exercises followed by
+    mobility moves - a 50/50 solution. Seven routine, played in our classic timing.
+- slug: hamstrings
+  name: Hamstrings
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - butt_kickers
+  - good_mornings
+  - split_jumps
+  - single_legged_deadlifts
+  - rear_lunges
+  - calf_raise
+  - donkey_kicks
+  - glute_bridge
+  - table_top_toe_grabs
+  - single_legged_hip_raises
+  - scissor_kicks
+  - hamstring_stretch
+  about: Achieve speed, power and agility by working out the back of your legs. It
+    will benefit you in any situation. Seven routine, played in our classic timing.
+- slug: happy-hiit
+  name: Happy HIIT
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - butt_kickers
+  - squat_cross_steps
+  - lunges_to_squat_jumps
+  - lateral_skaters
+  - switch_kicks
+  - toe_tap_hops
+  - pendulum_swings
+  - jump_rope_hops
+  - power_skips
+  - steam_engine
+  - high_knees
+  - hand_walkouts
+  about: Hop, skip and jump into a better mood with this endorphin-boosting round
+    of HIIT! Seven routine, played in our classic timing.
+- slug: hard-core
+  name: Hard Core
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - scissor_kicks
+  - reverse_curls
+  - v_sit_ups
+  - knee_to_nose
+  - side_v_s
+  - six_inch_hold
+  - in_and_outs
+  - flutter_kicks
+  - butt_ups
+  - buzz_saw_planks
+  - alternate_heel_touches
+  - beetle
+  about: These core exercises are not messing around, but what did you expect from
+    the Hard Core workout? Seven routine, played in our classic timing.
+- slug: heart-and-lungs
+  name: Heart and lungs
+  format: classic
+  level: 3
+  focus: cardio
+  exercises:
+  - jumping_oblique_twists
+  - skipping_scissor_kicks
+  - shadow_boxing
+  - butt_kickers
+  - high_knees
+  - jump_rope_hops
+  - jumping_oblique_twists
+  - skipping_scissor_kicks
+  - shadow_boxing
+  - butt_kickers
+  - high_knees
+  - jump_rope_hops
+  about: Looking for high-intensity cardio? This is 7 minutes of pure cardio exercises.
+    Seven routine, played in our classic timing.
+- slug: heated
+  name: Heated
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - jumping_jacks
+  - high_knees
+  - jump_rope_hops
+  - split_jumps
+  - bulgarian_split_squat
+  - tricep_dip
+  - shadow_boxing
+  - mountain_climbers
+  - lateral_skaters
+  - burpees
+  - pulsing_squats
+  - power_skips
+  about: It's spicy, it's sweaty, and it's over before you can talk yourself out of
+    it. Seven routine, played in our classic timing.
+- slug: high-impact
+  name: High Impact
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - jumping_jacks
+  - narrow_squats
+  - bulgarian_split_squat
+  - high_knees
+  - shadow_boxing
+  - hand_walkouts
+  - tricep_dip
+  - push_up
+  - t_raises
+  - leg_lifts
+  - superman_hold
+  - crunch
+  about: A circuit designed for maximum impact, leaving no area lacking for developement.
+    Seven routine, played in our classic timing.
+- slug: high-and-higher
+  name: High and Higher
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - fly_jacks
+  - frog_jumps
+  - high_knees_and_hold
+  - jump_rope_hops
+  - jumping_oblique_twists
+  - knee_tap_reverse_lunges
+  - fly_jacks
+  - frog_jumps
+  - high_knees_and_hold
+  - jump_rope_hops
+  - jumping_oblique_twists
+  - knee_tap_reverse_lunges
+  about: You'll be mentally engaged and physically challenged, all while improving
+    your athleticism with each jumping session. Seven routine, played in our classic
+    timing.
+- slug: homework
+  name: Homework
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - chest_expanders
+  - calf_raise
+  - squat
+  - wall_push_ups
+  - jump_rope_hops
+  - lunge
+  - tricep_dip
+  - side_to_side_jumps
+  - rear_lunge_to_high_knee
+  - overhead_presses
+  - side_knee_lifts
+  - bend_and_reach
+  about: Homework that only takes 7 minutes! A mix of triplets that will release all
+    the good hormones for your body and mind. Seven routine, played in our classic
+    timing.
+- slug: in-control
+  name: In Control
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - lateral_lunge
+  - rear_lunges
+  - good_mornings
+  - t_raises
+  - plank_with_arm_and_leg_raises
+  - triceps_extensions
+  - arm_haulers
+  - side_leg_raises
+  - glute_bridge
+  - knee_pull_ins
+  - twisting_crunches
+  - reverse_curls
+  about: Stay in control of this strength training. Do each movement as slowly as
+    possible to get the most out of it. Seven routine, played in our classic timing.
+- slug: in-motion
+  name: In Motion
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - jumping_jacks
+  - plie_squat_jumps
+  - split_jumps
+  - rear_lunge_to_high_knee
+  - mountain_climbers
+  - knee_to_chest_burpees
+  - elbow_plank_jacks
+  - cross_body_push_ups
+  - plank_with_side_jumps
+  - single_legged_hip_raises
+  - bicycle_crunch
+  - flutter_kicks
+  about: Move fast, burn hard, and keep your body in constant motion for a total full-body
+    challenge. Seven routine, played in our classic timing.
+- slug: inner-thighs
+  name: Inner Thighs
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - plie_overhead_squats
+  - lateral_lunge
+  - inner_thigh_twists
+  - clamshells
+  - side_leg_raises
+  - plank_with_side_jumps
+  - glute_bridge
+  - inner_thigh_lifts
+  - glute_bridge
+  - plie_squat_jumps
+  - side_leg_swings
+  - skater_slides
+  about: Target the inner-thigh muscles effectively and shape your legs in no time.
+    Seven routine, played in our classic timing.
+- slug: insane
+  name: Insane
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - star_jumps
+  - one_armed_plank_frog_jumps
+  - pistol_squats
+  - clapping_push_ups
+  - 360_degree_jump_squats
+  - split_jumps
+  - v_sit_ups
+  - side_plank_crunches
+  - ninja_tuck_jumps
+  - reverse_plank_with_leg_raises
+  - one_armed_push_ups
+  - pike_jumps
+  about: Get crazy-good results with this crazily insane workout. Not for the faint
+    hearted. Seven routine, played in our classic timing.
+- slug: insane-abs
+  name: Insane Abs
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - beetle
+  - in_and_outs
+  - flutter_kicks
+  - side_leg_lifts
+  - v_sit_ups
+  - rainbow_plank
+  - knee_pull_ins
+  - side_plank_with_reach_under
+  - side_jackknives
+  - supine_plank_reaches
+  - table_top_crunches
+  - side_plank_with_knee_pulls
+  about: The insanest ab workout. Your abs will hate you today, thank you tomorrow.
+    Seven routine, played in our classic timing.
+- slug: lean-legs
+  name: Lean Legs
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - bend_and_reach
+  - rear_lunge_to_kick
+  - jump_rope_hops
+  - bulgarian_split_squat
+  - jump_tucks
+  - plie_calf_squats
+  - inner_thigh_lifts
+  - wall_sit
+  - high_knees_and_hold
+  - squat_with_side_lifts
+  - glute_bridge
+  - lunges_to_squat_jumps
+  about: Sculpt lean legs with these exercises that hit leg muscles from every angle.
+    Seven routine, played in our classic timing.
+- slug: lean-and-sweaty
+  name: Lean and Sweaty
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - jumping_oblique_twists
+  - rear_lunges
+  - leg_lifts
+  - push_ups_with_rotation
+  - burpees
+  - lateral_lunge
+  - jump_rope_hops
+  - plank
+  - pulsing_squats
+  - glute_bridge
+  - bird_dog
+  - high_knees
+  about: Cardio exercises to get your heart rate up, burn calories and improve your
+    endurance. Seven routine, played in our classic timing.
+- slug: legs
+  name: Legs
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - toe_touch_jacks
+  - narrow_squats
+  - squat_step_ups
+  - curtsy_lunges_with_jump
+  - wall_sit
+  - split_jumps
+  - pop_squats
+  - clamshells
+  - squat_with_side_lifts
+  - lateral_skaters
+  - knee_tap_reverse_lunges
+  - plie_calf_squats
+  about: Strengthen and shape your legs with these isometric and dynamic exercises
+    for a fantastic lower body. Seven routine, played in our classic timing.
+- slug: legs-and-core
+  name: Legs and Core
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - wall_sit
+  - lunge
+  - step_up
+  - plank
+  - squat
+  - rear_lunges
+  - lateral_lunge
+  - side_plank
+  - pulsing_squats
+  - chair_knee_pull_ins
+  - bulgarian_split_squat
+  - mountain_climbers
+  about: Strengthen and shape every muscle from your core and down. Great for improved
+    performance, or just for the look. Seven routine, played in our classic timing.
+- slug: light
+  name: Light
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - arm_circles
+  - jumping_oblique_twists
+  - plie_squats
+  - standing_mountain_climbers
+  - squats_to_overheads
+  - wall_push_ups
+  - side_knee_lifts
+  - lunge
+  - triceps_lifts
+  - alternate_heel_touches
+  - glute_bridge
+  - arm_haulers
+  about: Easy and soft exercises for the beginner or for recovering from injury. Seven
+    routine, played in our classic timing.
+- slug: low-impact
+  name: Low Impact
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - bend_and_reach
+  - leg_swings
+  - squat_step_ups
+  - front_kicks
+  - rear_lunge_to_kick
+  - hand_walkouts
+  - curtsy_lunges
+  - squat_with_side_lifts
+  - rear_lunge_to_high_knee
+  - knee_tap_reverse_lunges
+  - step_up
+  - push_up
+  about: Get your blood pumping and strengthen those muscles with this joint-friendly
+    routine. Seven routine, played in our classic timing.
+- slug: lower-body
+  name: Lower Body
+  format: classic
+  level: 1
+  focus: full
+  exercises:
+  - side_knee_lifts
+  - butt_kickers
+  - rear_lunges
+  - squat
+  - side_leg_raises
+  - calf_raise
+  - wall_sit
+  - high_knees
+  - front_kicks
+  - genie_sit
+  - lunge
+  - mountain_climbers
+  about: Time to shape up those legs! Work out your butt, thighs and calves the way
+    they deserve. it will leave them shaky, not stirred... Seven routine, played in
+    our classic timing.
+- slug: lower-body-flex
+  name: Lower Body Flex
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - narrow_squats
+  - pendulum_swings
+  - leg_swings
+  - side_leg_swings
+  - adductor_stretch
+  - front_kicks
+  - single_legged_hip_raises
+  - inner_thigh_twists
+  - seated_leg_stretch
+  - glute_stretch
+  - bent_leg_twists
+  - clamshells
+  about: By focusing on your lower body flexibility you will be able to walk, run
+    and sit more smoothly. Seven routine, played in our classic timing.
+- slug: martial-arts
+  name: Martial Arts
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - shadow_boxing
+  - switch_kicks
+  - ninja_tuck_jumps
+  - rear_lunge_to_high_knee
+  - knee_to_chest_burpees
+  - twisting_crunches
+  - shadow_boxing
+  - switch_kicks
+  - ninja_tuck_jumps
+  - rear_lunge_to_high_knee
+  - knee_to_chest_burpees
+  - twisting_crunches
+  about: These Martial Arts inspired exercises will increase your strength, stamina,
+    flexibility and movement coordination by activating your entire body. Seven routine,
+    played in our classic timing.
+- slug: mindful-movement
+  name: Mindful Movement
+  format: fifty_ten
+  level: 2
+  focus: full
+  exercises:
+  - sunrise_burpees
+  - arm_circles
+  - squats_to_overheads
+  - single_legged_deadlifts
+  - divebomber_push_ups
+  - knee_to_nose
+  about: Need some zen? Connect with your body and reduce stress with these focusing
+    moves. Seven routine, played in our fifty ten timing. The original listing was
+    6:50.
+- slug: morning-wakeup
+  name: Morning Wakeup
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - bend_and_reach
+  - walking_burpees
+  - dolphin_push_ups
+  - plie_overhead_squats
+  - bicycle_crunch
+  - single_legged_jump_deadlifts
+  - fire_hydrants
+  - glute_bridge
+  - rainbow_plank
+  - rear_lunges_with_rotation
+  - squats_to_overheads
+  - divebomber_push_ups
+  about: This workout wakes up your whole body, from sleep to ready to take on the
+    world. Seven routine, played in our classic timing.
+- slug: muscle-definer
+  name: Muscle Definer
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - high_knees_and_hold
+  - fly_jacks
+  - squat
+  - rear_lunges_with_rotation
+  - curtsy_lunges
+  - plank_with_leg_lifts
+  - single_legged_deadlifts
+  - side_plank_with_leg_lifts
+  - push_up
+  - rear_lunges
+  - v_sit_ups
+  - reverse_curls
+  about: Focus on muscle tone and definition. Attack all muscle groups to give you
+    the defined look you deserve. Seven routine, played in our classic timing.
+- slug: no-jumps
+  name: No Jumps
+  format: forty_twenty
+  level: 2
+  focus: quiet
+  exercises:
+  - bend_and_reach
+  - calf_raise
+  - narrow_squats
+  - plie_squats
+  - squat_with_side_lifts
+  - single_legged_deadlifts
+  - glute_bridge
+  - one_legged_bridge_pose
+  - plank_with_leg_lifts
+  about: If you're looking for the perfect leg workout that doesn't hurt your knees,
+    you've found it! Seven routine, played in our forty twenty timing.
+- slug: no-limits
+  name: No Limits
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - biceps_curls
+  - clapping_push_ups
+  - jump_split_burpees
+  - 360_degree_jump_squats
+  - pike_jumps
+  - pistol_squats
+  - single_legged_burpees
+  - table_top_toe_grabs
+  - toe_touch_push_ups
+  - v_sit_ups
+  - ninja_tuck_jumps
+  - one_armed_push_ups
+  about: Accept this challenge and prove you have a strong mind and a strong body.
+    Seven routine, played in our classic timing.
+- slug: office
+  name: Office
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - steam_engine
+  - squats_to_overheads
+  - chest_expanders
+  - lunge
+  - overhead_presses
+  - arm_circles
+  - wind_mill
+  - side_knee_lifts
+  - curtsy_lunges
+  - calf_raise
+  - narrow_squats
+  - lateral_lunge
+  about: Take a break and clear your mind. This workout gets the blood flowing and
+    is suitable in an office environment. Seven routine, played in our classic timing.
+- slug: office-chair
+  name: Office Chair
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - chest_expanders
+  - triceps_stretch
+  - tricep_dip
+  - chair_knee_pull_ins
+  - seated_leg_stretch
+  - chair_squats
+  - seated_oblique_bends
+  - chest_squeeze
+  - seated_shoulder_blade_squeezes
+  - arm_circles
+  - leg_extensions
+  - seated_spine_stretches
+  about: You're already on your chair, use it for this workout! Seven routine, played
+    in our classic timing.
+- slug: on-the-go
+  name: On The Go
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - good_mornings
+  - bend_and_reach
+  - butt_kickers
+  - rear_lunges
+  - skater_slides
+  - steam_engine
+  - narrow_squats
+  - overhead_presses
+  - shadow_boxing
+  - quadriceps_stretch
+  - triceps_stretch
+  - side_stretch
+  about: No time to stop? Squeeze in this standing routine for a dose of fitness no
+    matter where you are. Seven routine, played in our classic timing.
+- slug: on-all-fours
+  name: On all fours
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - hand_walkouts
+  - cat_and_cows
+  - back_rotations
+  - fire_hydrants
+  - knee_to_nose
+  - abdominal_stretch
+  - hand_walkouts
+  - cat_and_cows
+  - back_rotations
+  - fire_hydrants
+  - knee_to_nose
+  - abdominal_stretch
+  about: This set of floor exercises reduces the risk of injuries and help you maintain
+    a proper form by building up a strong body. Seven routine, played in our classic
+    timing.
+- slug: one-at-a-time
+  name: One at a time
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - quadriceps_stretch
+  - adductor_stretch
+  - one_legged_bridge_pose
+  - inner_thigh_twists
+  - clamshells
+  - side_leg_raises
+  - quadriceps_stretch
+  - adductor_stretch
+  - one_legged_bridge_pose
+  - inner_thigh_twists
+  - clamshells
+  - side_leg_raises
+  about: Activate and stretch all sides – one by one. Taking turns with movement and
+    stretching exercises will help you maintain a proper form. Seven routine, played
+    in our classic timing.
+- slug: pt-s-choice
+  name: PT's Choice
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - squat
+  - lunge
+  - single_legged_deadlifts
+  - arm_haulers
+  - renegade_rows
+  - push_up
+  - overhead_presses
+  - tricep_dip
+  - superman
+  - crunch
+  - plank
+  - side_plank
+  about: The allround workout designed by our PT that gives you all the benefits of
+    a full body workout. Seven routine, played in our classic timing.
+- slug: pilates
+  name: Pilates
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - arm_circles
+  - hand_walkouts
+  - push_up
+  - clamshells
+  - glute_bridge
+  - inner_thigh_lifts
+  - swimmer
+  - plank_walkouts
+  - table_tops
+  - crunch_kicks
+  - boat
+  - flutter_kicks
+  about: Increase balanced strength, muscle flexibility and range of motion with this
+    Pilates workout. Seven routine, played in our classic timing.
+- slug: plank-pirate
+  name: Plank Pirate
+  format: classic
+  level: 2
+  focus: core
+  exercises:
+  - plank
+  - reverse_plank
+  - rainbow_plank
+  - buzz_saw_planks
+  - side_plank_with_leg_lifts
+  - plank_with_arm_and_leg_raises
+  - plank_jacks
+  - side_plank_crunches
+  - commando_plank
+  - side_plank_with_knee_pulls
+  - plank_with_leg_lifts
+  - side_plank_with_reach_under
+  about: Challenge your core with these 12 plank variations. We love them. Seven routine,
+    played in our classic timing.
+- slug: plyometric
+  name: Plyometric
+  format: classic
+  level: 2
+  focus: standing
+  exercises:
+  - jump_rope_hops
+  - jump_tucks
+  - pike_jumps
+  - plie_squat_jumps
+  - star_jumps
+  - 180_degree_jump_squats
+  - jump_rope_hops
+  - jump_tucks
+  - pike_jumps
+  - plie_squat_jumps
+  - star_jumps
+  - 180_degree_jump_squats
+  about: Exert rapid, explosive movements in short interval times to improve your
+    speed-strength and performance. Seven routine, played in our classic timing.
+- slug: power-boost
+  name: Power Boost
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - push_up
+  - plank
+  - glute_bridge
+  - rear_lunges_with_rotation
+  - shoulder_taps
+  - squat
+  - lateral_lunge
+  - pulse_and_jump_squats
+  - split_jumps
+  - single_legged_deadlifts
+  - rear_lunges
+  - hand_walkouts
+  about: Build strength and improve your mobility with this functional and dynamic
+    workout. Seven routine, played in our classic timing.
+- slug: power-cardio
+  name: Power Cardio
+  format: classic
+  level: 2
+  focus: standing
+  exercises:
+  - pop_squats
+  - power_skips
+  - pulse_and_jump_squats
+  - rear_lunge_to_high_knee
+  - squat_cross_steps
+  - standing_mountain_climbers
+  - pop_squats
+  - power_skips
+  - pulse_and_jump_squats
+  - rear_lunge_to_high_knee
+  - squat_cross_steps
+  - standing_mountain_climbers
+  about: Provides an element of skill-driven movements. The results are greater and
+    the fun is amplified. Seven routine, played in our classic timing.
+- slug: power-mobility
+  name: Power Mobility
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - side_stretch
+  - plank
+  - table_top_toe_grabs
+  - supine_plank_reaches
+  - side_leg_lifts
+  - side_plank_with_reach_under
+  - side_stretch
+  - plank
+  - table_top_toe_grabs
+  - supine_plank_reaches
+  - side_leg_lifts
+  - side_plank_with_reach_under
+  about: This workout combines strength with flexibilty to ensure your training is
+    improved from head to toe, front to back and side to side. Seven routine, played
+    in our classic timing.
+- slug: power-pilates
+  name: Power Pilates
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - cat_and_cows
+  - beetle
+  - leg_lifts
+  - butt_ups
+  - crunch_kicks
+  - in_and_outs
+  - scissor_kicks
+  - glute_bridge
+  - side_leg_raises
+  - inner_thigh_lifts
+  - clamshells
+  - swimmer
+  about: Light a fire in your core and legs with this slow-burning pilates routine.
+    Seven routine, played in our classic timing.
+- slug: pre-run
+  name: Pre Run
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - jumping_jacks
+  - bend_and_reach
+  - high_knees
+  - lunge
+  - power_skips
+  - butt_kickers
+  - leg_swings
+  - rear_lunges
+  - jumping_oblique_twists
+  - side_leg_swings
+  - lateral_lunge
+  - standing_mountain_climbers
+  about: Warm up and work on your running technique. This workout helps you run faster
+    and longer. Seven routine, played in our classic timing.
+- slug: pregnancy
+  name: Pregnancy
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - back_rotations
+  - calf_raise
+  - chair_squats
+  - glute_bridge
+  - leg_extensions
+  - bird_dog
+  - seated_shoulder_blade_squeezes
+  - side_leg_raises
+  - wall_push_ups
+  - donkey_kicks
+  - fire_hydrants
+  - inner_thigh_lifts
+  about: This specialized workout will help you stay healthy before and after your
+    pregnancy. Seven routine, played in our classic timing.
+- slug: prenatal-cardio
+  name: Prenatal Cardio
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - arm_circles
+  - shadow_boxing
+  - stutter_step_pulls
+  - standing_mountain_climbers
+  - side_knee_lifts
+  - stutter_steps
+  - arm_circles
+  - shadow_boxing
+  - stutter_step_pulls
+  - standing_mountain_climbers
+  - side_knee_lifts
+  - stutter_steps
+  about: Simple cardio to get your heart beating and blood flowing for you and your
+    baby. Seven routine, played in our classic timing.
+- slug: prenatal-lower-body
+  name: Prenatal Lower Body
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - wall_sit
+  - squat
+  - leg_extensions
+  - side_leg_swings
+  - step_up
+  - clamshells
+  - butterfly_hip_raises
+  - side_leg_raises
+  - inner_thigh_lifts
+  - calf_raise
+  - narrow_squats
+  - quadriceps_stretch
+  about: A leg workout to help with blood circulation and reduce swelling. Seven routine,
+    played in our classic timing.
+- slug: prenatal-posture
+  name: Prenatal Posture
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - seated_shoulder_blade_squeezes
+  - calf_raise
+  - seated_shoulder_blade_squeezes
+  - calf_raise
+  - bird_dog
+  - plank
+  - bird_dog
+  - plank
+  - glute_bridge
+  - table_tops
+  - glute_bridge
+  - table_tops
+  about: Reduce potential pain in your lower back and hips with this prenatal posture
+    routine. Seven routine, played in our classic timing.
+- slug: prenatal-stretch
+  name: Prenatal Stretch
+  format: fifty_ten
+  level: 2
+  focus: quiet
+  exercises:
+  - shoulder_stretch
+  - triceps_stretch
+  - chest_stretch
+  - calf_stretch
+  - cat_and_cows
+  - glute_stretch
+  about: Reduce joint and back pain throughout your pregnancy with this workout. Seven
+    routine, played in our fifty ten timing. The original listing was 6:50.
+- slug: push-up-pusher
+  name: Push-up Pusher
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - push_up
+  - cross_body_push_ups
+  - diamond_push_ups
+  - single_legged_push_ups
+  - push_ups_with_rotation
+  - star_push_ups
+  - knee_to_nose
+  - toe_touch_push_ups
+  - wall_push_ups
+  - divebomber_push_ups
+  - pike_push_up
+  - spiderman_push_ups
+  about: 12 different push-ups to get your upper body in shape in no time. This workout
+    is not messing around. Seven routine, played in our classic timing.
+- slug: quick-bursts
+  name: Quick Bursts
+  format: sprint
+  level: 2
+  focus: full
+  exercises:
+  - high_knees_and_hold
+  - criss_cross_jumps
+  - side_to_side_jumps
+  - knee_tap_reverse_lunges
+  - burpees
+  - plank_jacks
+  - mountain_climbers
+  - one_armed_plank_frog_jumps
+  - high_knees_and_hold
+  - criss_cross_jumps
+  - side_to_side_jumps
+  - knee_tap_reverse_lunges
+  - burpees
+  - plank_jacks
+  - mountain_climbers
+  - one_armed_plank_frog_jumps
+  about: Quick Bursts is perfect for burning fat, gaining muscles and improving your
+    aerobic capacity. Seven routine, played in our sprint timing.
+- slug: rep-racer
+  name: Rep Racer
+  format: fifty_ten
+  level: 2
+  focus: full
+  exercises:
+  - squat
+  - wall_push_ups
+  - lunge
+  - push_up
+  - bulgarian_split_squat
+  - push_ups_with_rotation
+  - walking_burpees
+  about: Every Minute On the Minute! Do as many reps possible during one minute and
+    rest the remaining time before the next minute and exercise starts. Seven routine,
+    played in our fifty ten timing. The original listing was 6:55.
+- slug: reset-rebuild
+  name: Reset & Rebuild
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - arm_circles
+  - squat
+  - lunge
+  - standing_mountain_climbers
+  - shadow_boxing
+  - calf_raise
+  - glute_bridge
+  - plank
+  - bent_leg_twists
+  - leg_lifts
+  - superman_hold
+  - bicycle_crunch
+  about: A smooth full-body sequence that loosens joints and gently rebuilds strength.
+    Seven routine, played in our classic timing.
+- slug: rock-solid
+  name: Rock Solid
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - step_up
+  - rear_lunges
+  - wall_sit
+  - bird_dog
+  - bear_crawls
+  - fire_hydrants
+  - swimmer
+  - superman_hold
+  - t_raises
+  - side_bridges
+  - single_legged_hip_raises
+  - bicycle_crunch
+  about: Build a body that's as steady as it is strong. Seven routine, played in our
+    classic timing.
+- slug: rooted
+  name: Rooted
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - steam_engine
+  - squat
+  - lunge
+  - wall_sit
+  - good_mornings
+  - rear_lunges
+  - leg_lifts
+  - glute_bridge
+  - crunch
+  - flutter_kicks
+  - bird_dog
+  - plank
+  about: Build strength from the ground up with a workout that targets your core and
+    legs. Seven routine, played in our classic timing.
+- slug: runners-choice
+  name: Runners Choice
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - calf_raise
+  - butt_kickers
+  - pendulum_swings
+  - leg_swings
+  - jump_rope_hops
+  - high_knees_and_hold
+  - power_skips
+  - side_leg_swings
+  - high_knees
+  - donkey_kicks
+  - plank
+  - mountain_climbers
+  about: Boost your strength and endurance for a better running performance. Seven
+    routine, played in our classic timing.
+- slug: sculpt-and-tone
+  name: Sculpt and Tone
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - high_knees_and_hold
+  - tricep_dip
+  - arm_haulers
+  - lunges_to_squat_jumps
+  - crunch_kicks
+  - bird_dog
+  - commando_plank
+  - superman
+  - squat_cross_steps
+  - single_legged_hip_raises
+  - swimmer
+  - fire_hydrants
+  about: Tone your muscles and burn more calories with this total body workout. Seven
+    routine, played in our classic timing.
+- slug: seated-mobility
+  name: Seated Mobility
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - bulgarian_split_squat
+  - seated_spine_stretches
+  - seated_leg_stretch
+  - seated_oblique_bends
+  - tricep_dip
+  - triceps_stretch
+  - bulgarian_split_squat
+  - seated_spine_stretches
+  - seated_leg_stretch
+  - seated_oblique_bends
+  - tricep_dip
+  - triceps_stretch
+  about: These seated exercises prevent stiffness and pain by increasing your flexibility
+    and range of motion. Seven routine, played in our classic timing.
+- slug: senior
+  name: Senior
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - arm_circles
+  - chair_squats
+  - wall_push_ups
+  - calf_raise
+  - leg_extensions
+  - back_rotations
+  - bird_dog
+  - swimmer
+  - triceps_lifts
+  - plank
+  - clamshells
+  - glute_bridge
+  about: It's never too late for strength training. This workout suits every newcomer
+    and especially designed for those 65+. Seven routine, played in our classic timing.
+- slug: shape-it
+  name: Shape It
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - bend_and_reach
+  - plie_overhead_squats
+  - pulsing_squats
+  - rear_lunges
+  - hamstring_stretch
+  - divebomber_push_ups
+  - bird_dog
+  - inner_thigh_lifts
+  - glute_bridge
+  - donkey_kicks
+  - glute_bridge
+  - glute_stretch
+  about: The perfect combination of exercises to make you strong, flexible and fit.
+    Seven routine, played in our classic timing.
+- slug: shoulders
+  name: Shoulders
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - jumping_jacks
+  - single_legged_push_ups
+  - reverse_plank_with_leg_raises
+  - chest_expanders
+  - pike_push_up
+  - table_top_toe_grabs
+  - triceps_lifts
+  - plank_with_arm_and_leg_raises
+  - side_plank_with_reach_under
+  - overhead_presses
+  - standing_mountain_climbers
+  - arm_circles
+  about: Compound shoulder exercises that involve multiple muscles will shape and
+    tone your shoulders in no time. Seven routine, played in our classic timing.
+- slug: shoulders-and-abs
+  name: Shoulders and Abs
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - plank_walkouts
+  - divebomber_push_ups
+  - side_plank
+  - table_top_crunches
+  - pike_push_up
+  - overhead_presses
+  - bicycle_crunch
+  - side_knee_tucks
+  - single_legged_push_ups
+  - shoulder_taps
+  - side_plank_with_reach_under
+  - crunch
+  about: Improved posture and well shaped upper body, what else could you ask for
+    from a workout? Seven routine, played in our classic timing.
+- slug: side-to-side
+  name: Side to Side
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - wind_mill
+  - lateral_lunge
+  - pendulum_swings
+  - side_to_side_jumps
+  - lateral_skaters
+  - side_to_side_burpees
+  - side_bridges
+  - side_leg_lifts
+  - seated_oblique_bends
+  - skater_slides
+  - bent_leg_twists
+  - adductor_stretch
+  about: Twist, bend and swing. Lateral movements to get you in shape one side at
+    a time. Seven routine, played in our classic timing.
+- slug: silent
+  name: Silent
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - squats_to_overheads
+  - knee_pull_ins
+  - single_legged_hip_raises
+  - buzz_saw_planks
+  - pike_push_up
+  - walking_burpees
+  - plie_overhead_squats
+  - star_push_ups
+  - bear_crawls
+  - side_plank_crunches
+  - plie_calf_squats
+  - swipers
+  about: Do not disturb! This workout is designed for when you need to be really quiet.
+    Happy neighbours guaranteed. Seven routine, played in our classic timing.
+- slug: skater-butt
+  name: Skater Butt
+  format: classic
+  level: 2
+  focus: standing
+  exercises:
+  - lateral_skaters
+  - skater_slides
+  - inner_thigh_lifts
+  - lateral_lunge
+  - curtsy_lunges
+  - side_leg_raises
+  - lateral_skaters
+  - skater_slides
+  - inner_thigh_lifts
+  - lateral_lunge
+  - curtsy_lunges
+  - side_leg_raises
+  about: While this workout may not turn you into a figure skater, it will tighten
+    your glutes and thighs so you can feel like a pro! Seven routine, played in our
+    classic timing.
+- slug: seven-slow-burn
+  name: Slow Burn
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - steam_engine
+  - crunch
+  - alternate_heel_touches
+  - bird_dog
+  - plank
+  - reverse_curls
+  - bent_leg_twists
+  - scissor_kicks
+  - twisting_crunches
+  - swimmer
+  - side_plank
+  - abdominal_stretch
+  about: Feel the sizzle as you sculpt your abs with steady, smoldering intensity.
+    Seven routine, played in our classic timing.
+- slug: sore-core
+  name: Sore Core
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - seated_spine_stretches
+  - seated_oblique_bends
+  - alternate_heel_touches
+  - twisting_crunches
+  - buzz_saw_planks
+  - side_plank_crunches
+  - reverse_curls
+  - knee_to_nose
+  - butt_ups
+  - crunch
+  - plank
+  - six_inch_hold
+  about: Burn fat and strengthen your abs. This workout gives fast results, and a
+    sore core. Seven routine, played in our classic timing.
+- slug: spiral
+  name: Spiral
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - wind_mill
+  - jumping_oblique_twists
+  - side_knee_lifts
+  - steam_engine
+  - stutter_step_pulls
+  - frog_jumps
+  - side_plank_crunches
+  - knee_pull_ins
+  - twisting_crunches
+  - windshield_wipers
+  - v_sit_ups
+  - knee_to_nose
+  about: Twists, turns, and controlled rotation that challenge your midsection from
+    every angle. Seven routine, played in our classic timing.
+- slug: sport-flex
+  name: Sport Flex
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - divebomber_push_ups
+  - fire_hydrants
+  - glute_stretch
+  - hamstring_stretch
+  - hand_walkouts
+  - rear_lunges_with_rotation
+  - divebomber_push_ups
+  - fire_hydrants
+  - glute_stretch
+  - hamstring_stretch
+  - hand_walkouts
+  - rear_lunges_with_rotation
+  about: Prepare your body for excellent performance. This workout provides skill-driven
+    movements whether you're a recreational sport-enthusiast or elite competitor.
+    Seven routine, played in our classic timing.
+- slug: squat-squeezer
+  name: Squat Squeezer
+  format: classic
+  level: 2
+  focus: standing
+  exercises:
+  - squat
+  - squats_to_overheads
+  - pistol_squats
+  - pop_squats
+  - kneeling_squats
+  - 180_degree_jump_squats
+  - squat_cross_steps
+  - plie_squats
+  - narrow_squats
+  - squat_with_side_lifts
+  - lunges_to_squat_jumps
+  - pulsing_squats
+  about: These 12 squat variations will work you out in every single angle. Amazing
+    if you can endure. Seven routine, played in our classic timing.
+- slug: starter-spark
+  name: Starter Spark
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - side_knee_lifts
+  - steam_engine
+  - pulsing_squats
+  - standing_mountain_climbers
+  - stutter_steps
+  - lateral_lunge
+  - crunch
+  - flutter_kicks
+  - glute_bridge
+  - glute_bridge
+  - donkey_kicks
+  - bird_dog
+  about: Gentle on the joints, big on energy — get moving and feel the burn begin.
+    Seven routine, played in our classic timing.
+- slug: static
+  name: Static
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - wall_sit
+  - chest_squeeze
+  - boat
+  - glute_bridge
+  - plank
+  - superman_hold
+  - wall_sit
+  - chest_squeeze
+  - boat
+  - glute_bridge
+  - plank
+  - superman_hold
+  about: Challenge yourself with static muscle work and see the benefits of not moving
+    at all. Seven routine, played in our classic timing.
+- slug: staying-hip
+  name: Staying Hip
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - pendulum_swings
+  - curtsy_lunges
+  - donkey_kicks
+  - fire_hydrants
+  - glute_bridge
+  - butterfly_hip_raises
+  - side_leg_lifts
+  - side_bridges
+  - inner_thigh_twists
+  - bent_leg_twists
+  - single_legged_hip_raises
+  - plank_with_leg_lifts
+  about: Tight hip muscles, be gone! Strengthen and lengthen your hips and inner thighs
+    with these targeted exercises. Seven routine, played in our classic timing.
+- slug: steady-steps
+  name: Steady Steps
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - leg_swings
+  - side_leg_swings
+  - chair_squats
+  - rear_lunges
+  - side_knee_lifts
+  - lateral_lunge
+  - squat_step_ups
+  - stutter_steps
+  - lunge
+  - narrow_squats
+  - quadriceps_stretch
+  - glute_stretch
+  about: Step right up and strengthen those legs. You might be shaky now but you'll
+    be taking strides with confidence later. Seven routine, played in our classic
+    timing.
+- slug: strength
+  name: Strength
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - squat
+  - downward_dog_push_ups
+  - push_up
+  - crunch
+  - arm_haulers
+  - side_knee_tucks
+  - wall_sit
+  - six_inch_hold
+  - diamond_push_ups
+  - lateral_lunge
+  - hand_walkouts
+  - knee_to_nose
+  about: This bodyweight workout will strengthen your whole body. Cardio can wait,
+    it's time to get pumped! Seven routine, played in our classic timing.
+- slug: stretch
+  name: Stretch
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - chest_stretch
+  - shoulder_stretch
+  - triceps_stretch
+  - biceps_stretch
+  - shoulder_pull
+  - side_stretch
+  - quadriceps_stretch
+  - calf_stretch
+  - adductor_stretch
+  - hamstring_stretch
+  - glute_stretch
+  - abdominal_stretch
+  about: Stretch from head to toe with this stretch routine. Before, during or after
+    a workout. There's never a bad time to improve your flexibility. Seven routine,
+    played in our classic timing.
+- slug: stronger-together
+  name: Stronger Together
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - bend_and_reach
+  - butt_kickers
+  - pulsing_squats
+  - plank_with_arm_and_leg_raises
+  - mountain_climbers
+  - shoulder_taps
+  - knee_tap_reverse_lunges
+  - standing_mountain_climbers
+  - up_downs
+  - bird_dog
+  - plank_with_side_jumps
+  - crunch
+  about: This HIIT-based strength and cardio workout is a great workout to do alone
+    or with an accountability partner. Virtual high-fives all around. Seven routine,
+    played in our classic timing.
+- slug: superhero
+  name: Superhero
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - reverse_curls
+  - superman_hold
+  - single_legged_wall_sit
+  - narrow_squats
+  - reverse_plank_with_leg_raises
+  - star_push_ups
+  - diamond_push_ups
+  - rainbow_plank
+  - side_plank
+  - windshield_wipers
+  - side_v_s
+  - star_jumps
+  about: Reveal your hidden powers and show those planks and push-ups who's boss.
+    Seven routine, played in our classic timing.
+- slug: sweat-equity
+  name: Sweat Equity
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - jump_rope_hops
+  - burpees
+  - squat_cross_steps
+  - high_knees
+  - jumping_oblique_twists
+  - skater_slides
+  - mountain_climbers
+  - plank_jacks
+  - butt_ups
+  - bicycle_crunch
+  - side_plank
+  - leg_spreaders
+  about: High effort, even higher yield. Think of this breathless workout as a long-term
+    investment. Seven routine, played in our classic timing.
+- slug: swimmer
+  name: Swimmer
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - arm_circles
+  - frog_jumps
+  - bird_dog
+  - side_plank_with_reach_under
+  - side_bridges
+  - flutter_kicks
+  - windshield_wipers
+  - swimmer
+  - arm_haulers
+  - superman
+  - butterfly_hip_raises
+  - bicycle_crunch
+  about: Make a splash with this workout that'll have you feeling as fast as a fish
+    in water. Seven routine, played in our classic timing.
+- slug: tabata
+  name: Tabata
+  format: sprint
+  level: 2
+  focus: full
+  exercises:
+  - wall_sit
+  - side_to_side_jumps
+  - spiderman_push_ups
+  - mountain_climbers
+  - wall_sit
+  - side_to_side_jumps
+  - spiderman_push_ups
+  - mountain_climbers
+  - wall_sit
+  - side_to_side_jumps
+  - spiderman_push_ups
+  - mountain_climbers
+  - wall_sit
+  - side_to_side_jumps
+  - spiderman_push_ups
+  - mountain_climbers
+  about: Boost your aerobic and anaerobic fitness levels by raising your metabolism
+    and heart rate within seconds. Enjoy the post exercise fatburn effect. Seven routine,
+    played in our sprint timing.
+- slug: tabata-core
+  name: Tabata Core
+  format: sprint
+  level: 2
+  focus: full
+  exercises:
+  - side_knee_tucks
+  - plank_frog_jumps
+  - in_and_outs
+  - flutter_kicks
+  - side_knee_tucks
+  - plank_frog_jumps
+  - in_and_outs
+  - flutter_kicks
+  - side_knee_tucks
+  - plank_frog_jumps
+  - in_and_outs
+  - flutter_kicks
+  - side_knee_tucks
+  - plank_frog_jumps
+  - in_and_outs
+  - flutter_kicks
+  about: Get an intense workout for your core and abs within seconds and enjoy the
+    post exercise feeling of a focused core workout. Seven routine, played in our
+    sprint timing.
+- slug: the-equalizer
+  name: The Equalizer
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - leg_swings
+  - single_legged_deadlifts
+  - rear_lunge_to_high_knee
+  - calf_raise
+  - stutter_step_pulls
+  - side_leg_raises
+  - single_legged_hip_raises
+  - side_jackknives
+  - bird_dog
+  - glute_bridge
+  - twisting_crunches
+  - glute_stretch
+  about: One side works, then the other reminds you it exists — balance finds a way.
+    Seven routine, played in our classic timing.
+- slug: the-olympian
+  name: The Olympian
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - hand_walkouts
+  - shadow_boxing
+  - high_knees_and_hold
+  - split_jumps
+  - front_kicks
+  - narrow_squats
+  - step_up
+  - bulgarian_split_squat
+  - wall_sit
+  - pike_push_up
+  - v_sit_ups
+  - plank
+  about: Go for the gold with this workout designed to keep you as fit as an olympian.
+    Seven routine, played in our classic timing.
+- slug: the-upper-hand
+  name: The Upper Hand
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - arm_circles
+  - chest_expanders
+  - wall_push_ups
+  - pike_push_up
+  - side_push_ups
+  - triceps_lifts
+  - shoulder_taps
+  - renegade_rows
+  - superman_hold
+  - chest_squeeze
+  - arm_haulers
+  - triceps_stretch
+  about: Get a better grip on your upper-body strength with this strength circuit.
+    Seven routine, played in our classic timing.
+- slug: tone-up
+  name: Tone Up
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - squat_cross_steps
+  - lunge
+  - wall_sit
+  - frog_jumps
+  - buzz_saw_planks
+  - arm_circles
+  - scissor_kicks
+  - pop_squats
+  - reverse_plank
+  - split_jumps
+  - elevated_crunches
+  - pulsing_squats
+  about: Develop toned, lean muscles without lifting heavy weights. Work with muscle
+    fatigue that tones and strengthens. Seven routine, played in our classic timing.
+- slug: triathlete
+  name: Triathlete
+  format: classic
+  level: 3
+  focus: full
+  exercises:
+  - arm_haulers
+  - swimmer
+  - plank
+  - plank_with_arm_and_leg_raises
+  - knee_pull_ins
+  - scissor_kicks
+  - calf_raise
+  - leg_swings
+  - single_legged_deadlifts
+  - mountain_climbers
+  - high_knees
+  - jump_rope_hops
+  about: Swimming, biking and running - a full body workout that gives you tools to
+    make you cross the finish line. Seven routine, played in our classic timing.
+- slug: triceps
+  name: Triceps
+  format: forty_twenty
+  level: 2
+  focus: quiet
+  exercises:
+  - commando_plank
+  - triceps_lifts
+  - diamond_push_ups
+  - reverse_plank
+  - tricep_dip
+  - triceps_extensions
+  - table_tops
+  - side_push_ups
+  about: Shape and strengthen your triceps with these targeted exercises. Seven routine,
+    played in our forty twenty timing.
+- slug: twister
+  name: Twister
+  format: classic
+  level: 2
+  focus: full
+  exercises:
+  - jumping_oblique_twists
+  - rear_lunges_with_rotation
+  - push_ups_with_rotation
+  - side_plank_with_reach_under
+  - twisting_crunches
+  - bent_leg_twists
+  - jumping_oblique_twists
+  - rear_lunges_with_rotation
+  - push_ups_with_rotation
+  - side_plank_with_reach_under
+  - twisting_crunches
+  - bent_leg_twists
+  about: Twists and rotations for a flexible spine. A strong back benefits your whole
+    body. Seven routine, played in our classic timing.
+- slug: up-top
+  name: Up Top
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - arm_circles
+  - chest_expanders
+  - wall_push_ups
+  - tricep_dip
+  - divebomber_push_ups
+  - shoulder_taps
+  - arm_haulers
+  - push_up
+  - chest_squeeze
+  - overhead_presses
+  - chest_stretch
+  - triceps_stretch
+  about: Building the kind of upper-body strength that makes carrying all the groceries
+    in one trip look easy. Seven routine, played in our classic timing.
+- slug: upper-body
+  name: Upper Body
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - chest_expanders
+  - overhead_presses
+  - tricep_dip
+  - wind_mill
+  - side_push_ups
+  - shoulder_taps
+  - push_up
+  - diamond_push_ups
+  - triceps_lifts
+  - push_ups_with_rotation
+  - t_raises
+  - arm_circles
+  about: Focus on your chest, shoulders, arms, and upper back with this workout. Did
+    someone call a super hero? Seven routine, played in our classic timing.
+- slug: upper-body-flex
+  name: Upper Body Flex
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - chest_expanders
+  - hand_walkouts
+  - shoulder_pull
+  - shoulder_stretch
+  - triceps_stretch
+  - biceps_stretch
+  - chest_expanders
+  - hand_walkouts
+  - shoulder_pull
+  - shoulder_stretch
+  - triceps_stretch
+  - biceps_stretch
+  about: Loosen up your upper body muscles to help improve your posture. Seven routine,
+    played in our classic timing.
+- slug: upper-and-lower
+  name: Upper and Lower
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - bend_and_reach
+  - downward_dog_push_ups
+  - kneeling_squats
+  - hand_walkouts
+  - plie_overhead_squats
+  - cross_body_push_ups
+  - lunge
+  - tricep_dip
+  - lateral_lunge
+  - arm_haulers
+  - glute_bridge
+  - plank
+  about: Resting one half of your body a time helps you recover faster between exercises.
+    Enabling you to push even harder. Seven routine, played in our classic timing.
+- slug: warm-up
+  name: Warm Up
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - arm_circles
+  - cat_and_cows
+  - squats_to_overheads
+  - side_knee_lifts
+  - arm_circles
+  - cat_and_cows
+  - squats_to_overheads
+  - side_knee_lifts
+  - arm_circles
+  - cat_and_cows
+  - squats_to_overheads
+  - side_knee_lifts
+  about: A great way to start your day. Warm up your muscles and joints for better
+    performance. Seven routine, played in our classic timing.
+- slug: wind-down
+  name: Wind Down
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - chest_stretch
+  - shoulder_pull
+  - quadriceps_stretch
+  - calf_stretch
+  - adductor_stretch
+  - rear_lunges_with_rotation
+  - cat_and_cows
+  - back_rotations
+  - abdominal_stretch
+  - glute_stretch
+  - hamstring_stretch
+  - bent_leg_twists
+  about: Soothe your muscles and ease tension with these relaxing movements for the
+    whole body. Seven routine, played in our classic timing.
+- slug: yoga-stretch
+  name: Yoga Stretch
+  format: classic
+  level: 2
+  focus: quiet
+  exercises:
+  - bend_and_reach
+  - wind_mill
+  - cat_and_cows
+  - downward_dog_push_ups
+  - abdominal_stretch
+  - back_rotations
+  - knee_to_nose
+  - reverse_plank
+  - hamstring_stretch
+  - glute_bridge
+  - glute_stretch
+  - bent_leg_twists
+  about: Increase flexibility, strength and stamina with this low impact workout consisting
+    of yoga and stretch exercises. Seven routine, played in our classic timing.
+- slug: yogalates
+  name: Yogalates
+  format: classic
+  level: 1
+  focus: quiet
+  exercises:
+  - hand_walkouts
+  - divebomber_push_ups
+  - plank
+  - in_and_outs
+  - one_legged_bridge_pose
+  - side_stretch
+  - bird_dog
+  - reverse_plank_with_leg_raises
+  - shoulder_pull
+  - side_leg_raises
+  - side_plank
+  - superman_hold
+  about: Yoga moves and pilates exercises combined. Get two in one while balancing
+    mind, body and soul. Seven routine, played in our classic timing.

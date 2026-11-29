@@ -1,0 +1,3446 @@
+---
+- slug: 180_degree_jump_squats
+  name: 180 Degree Jump Squats
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Start with your feet slightly wider than your hips
+  - With a straight back, bend your knees until you
+  - Jump up and rotate 180 degrees, the higher you
+  - Land softly and stabilize before you jump back to
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: 360_degree_jump_squats
+  name: 360 Degree Jump Squats
+  category: cardio
+  impact: high
+  level: 3
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Start with your feet slightly wider than your hips
+  - With a straight back, bend your knees until you
+  - Jump up and rotate 360 degrees, the higher you
+  - Land softly and stabilize before you jump back to
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: abdominal_stretch
+  name: Abdominal Stretch
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Press your hands into the floor and lift your
+  - Engage your abs and glutes
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: adductor_stretch
+  name: Adductor Stretch
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Lunge to the side with toes pointing 45 degrees
+  - Keep your back straight
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: alternate_heel_touches
+  name: Alternate Heel Touches
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your feet shoulder width apart and your abs
+  - Extend your arms and keep your upper body slightly
+  - Move your upper body from side to side to
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: alternating_pike_push_ups
+  name: Alternating Pike Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Start on your toes with straight arms and raised
+  - Engage your core and keep your upper body straight
+  - Activate your buttock muscles to protect your lower back
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: arm_circles
+  name: Arm Circles
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Keep your shoulder blades squeezed and palms facing down
+  - Start by making small circles forwards, vary by rotating
+  - If it gets hard to keep your arms up
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: arm_haulers
+  name: Arm Haulers
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Lie on the ground with your hands and toes
+  - Arch your back, tense your glutes and lift your
+  - Keep your shoulder blades together
+  - Move your arms along your body
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: back_rotations
+  name: Back Rotations
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Maintain a straight spine with a strong core to
+  - Make sure your knees are in a 90 degree
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: bear_crawls
+  name: Bear Crawls
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Place your hands under your shoulders and knees under
+  - Move forward by crawling opposite arm and leg
+  - Look down and keep your chin in
+  - Maintain a straight back throughout the movement
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: beetle
+  name: Beetle
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Twist your body and touch the opposite hand and
+  - Keep your lower back flat against the ground by
+  - Maintain a fist size distance between your chin and
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: bend_and_reach
+  name: Bend And Reach
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Start with your feet slightly wider than your hips
+  - Maintain a straight back as you bend down and
+  - Make sure your knees always stay behind your toes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: bent_leg_twists
+  name: Bent Leg Twists
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Hold your legs and feet together throughout the exercise
+  - Stop the rotation just before you lift your shoulders
+  - Keep your lower back flat against the ground by
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: biceps_curls
+  name: Biceps Curls
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Grab your ankle and pull it towards your chest
+  - Keep your elbow close to your body as you
+  - Make it harder by resisting the pull with your
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: biceps_stretch
+  name: Biceps Stretch
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Keep your arm extended in front of you with
+  - Press your fingers down towards the ground
+  - Keep your shoulders at the same height
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: boat
+  name: Boat
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Engage your core to protect your lower back
+  - Lift up one leg at a time, stretch them
+  - Engage your core and keep a good posture
+  - Bend your knees for an easier option
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: bulgarian_split_squat
+  name: Bulgarian Split-Squat
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Keep your front knee behind your toes throughout the
+  - Make sure your body stays in a straight line
+  - Push through your front heel to activate your glutes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: burpee_with_side_plank_rotation
+  name: Burpee With Side Plank Rotation
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Engage your core as you twist your torso
+  - Keep both arms in line with each other and
+  - Make it easier by placing your knees on the
+  - Aim for placing your hands at the same spot
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: butt_kickers
+  name: Butt Kickers
+  category: cardio
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Kick your heels as fast as you can against
+  - Move your arms as if you were running in
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: butt_ups
+  name: Butt Ups
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your arms flat on the ground
+  - Bend your knees into a 90 degree angle before
+  - Lift your hips using your lower abs, then push
+  - Roll down your spine in a controlled movement
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: butterfly_hip_raises
+  name: Butterfly Hip Raises
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Put your feet together keeping all your weight on
+  - Engage your thighs, hips and glutes to raise your
+  - Let your hip barely touch the ground before raising
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: buzz_saw_planks
+  name: Buzz Saw Planks
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Squeeze your shoulder blades and engage your core as
+  - Engage your buttocks and push your heels back as
+  - Drop down to your knees or drop to the
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: calf_stretch
+  name: Calf Stretch
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Stand an arm length from the wall
+  - Lean forward pushing your arms softly against the wall
+  - Keep your heels down and your toes pointing forward
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: cat_and_cows
+  name: Cat And Cows
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Start with your knees straight under your hips and
+  - Arch your back and look up to the ceiling
+  - Reverse and carve your belly in while exhaling and
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: chair_knee_pull_ins
+  name: Chair Knee Pull-Ins
+  category: core
+  impact: low
+  level: 2
+  equipment: chair
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Sit and hold on to the edge of a
+  - Pull knees in to your chest and back out
+  - Engage your core to protect your lower back
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: chair_squats
+  name: Chair Squats
+  category: lower
+  impact: low
+  level: 2
+  equipment: chair
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start with your feet slightly wider than your hips
+  - With a straight back, bend your knees until you
+  - Keep your shoulders in a straight vertical line throughout
+  - Make sure your knees always stay behind your toes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: chest_expanders
+  name: Chest Expanders
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Fold arms and stretch as fast as you can
+  - Keep your elbows up and relax your shoulders throughout
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: chest_squeeze
+  name: Chest Squeeze
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Engage your core and keep a good posture
+  - Squeeze your shoulder blades together
+  - Press your hands together in front of your chest
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: chest_stretch
+  name: Chest Stretch
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Extend your arm straight against a wall
+  - Keep your elbow soft and slightly bent
+  - Turn body away until you feel the stretch
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: clamshells
+  name: Clamshells
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Activate your core and engage your butt
+  - Use your glutes to raise your knee as high
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: clapping_push_ups
+  name: Clapping Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Be explosive and fast as you push-up to get
+  - Aim for a soft landing, imagine your elbows are
+  - Make it easier by placing your knees on the
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: commando_plank
+  name: Commando Plank
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Start in a regular push-up position with your hands
+  - Slowly lower your forearm to the ground followed by
+  - Maintain a strong core, imagine you are balancing a
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: criss_cross_jumps
+  name: Criss Cross Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Cross your legs and arms simultaneously as you jump
+  - Land with your knees and toes pointing slightly outwards
+  - Land with soft knees on the balls of your
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: cross_body_push_ups
+  name: Cross Body Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Place your hands slightly wider than your shoulders
+  - As you dip down, stretch out your leg towards
+  - Make it easier by placing your knees on the
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: crunch_kicks
+  name: Crunch Kicks
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Lift your feet and upper body slightly off the
+  - Engage your abs as you bring your knees to
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: curtsy_lunges
+  name: Curtsy Lunges
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Step back diagonally with one leg at a time
+  - Engage your core and keep your upper body straight
+  - Make sure your knees always stay behind your toes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: curtsy_lunges_with_jump
+  name: Curtsy Lunges With Jump
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - As you get up from the lunge perform a
+  - Engage your core and keep your upper body straight
+  - Make sure your knees always stay behind your toes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: diamond_push_ups
+  name: Diamond Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Form a diamond shape with your fingers
+  - As you go down, make sure your chest barely
+  - Keep your elbows tucked in and shoulder blades squeezed
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: divebomber_push_ups
+  name: Divebomber Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Start on your toes with straight arms and raised
+  - As you dive down, glide forward with your chest
+  - Activate your buttock muscles to protect your lower back
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: dolphin_push_ups
+  name: Dolphin Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Push your body up and backwards into a pyramid
+  - Keep your elbows strong by softly pushing them together
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: donkey_kicks
+  name: Donkey Kicks
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Distribute your weight evenly between your hands and lower
+  - With a 90 degree bent knee, kick straight up
+  - Flex your foot to help your pelvis stay parallel
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: downward_dog_push_ups
+  name: Downward Dog Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Keep your hands shoulder width apart and your feet
+  - Extend your hips high with straight arms while looking
+  - Return to plank position
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: elbow_plank_jacks
+  name: Elbow Plank Jacks
+  category: core
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Squeeze your shoulder blades and engage your core as
+  - Engage your buttocks and push your heels back as
+  - Keep your elbows under your shoulders for stability with
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: elevated_crunches
+  name: Elevated Crunches
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Gently draw your belly in and tighten your abs
+  - Support your neck with your hands, but don't pull
+  - For better results lower your body slowly
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: fire_hydrants
+  name: Fire Hydrants
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start with your knees straight under your hips and
+  - Make sure you move your leg in one direction
+  - Maintain a strong core, imagine you are balancing a
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: flutter_kicks
+  name: Flutter-Kicks
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your lower back flat against the ground by
+  - Place your hands under your butt for increased lower
+  - Make it easier by raising your legs or lifting
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: fly_jacks
+  name: Fly Jacks
+  category: core
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your knees and toes pointing slightly outwards as
+  - Land with soft knees on the balls of your
+  - Go as fast as you can without losing control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: frog_jumps
+  name: Frog Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Jump up with straight arms and aim at landing
+  - Land with soft knees on the balls of your
+  - Vary the speed and height
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: front_kicks
+  name: Front Kicks
+  category: cardio
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Keep your leg and body straight as you kick
+  - Meet your toes with the hand on same or
+  - Engage your core and keep your shoulder blades together
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: genie_sit
+  name: Genie Sit
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your knees slightly apart and feet slightly together
+  - Engage your core and butt as you lower your
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: glute_stretch
+  name: Glute Stretch
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Place your hands behind you and relax your shoulders
+  - Push your chest forward and pull your abs in
+  - Place one ankle on top of the opposite knee
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: good_mornings
+  name: Good Mornings
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Stand with your feet slightly closer than hip width
+  - Keep your legs straight with slightly bent knees
+  - Engage your butt as you hinge forward from your
+  - Engage your core and keep your upper body straight
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: grasshopper_burpees
+  name: Grasshopper Burpees
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Start in a regular push-up position
+  - As you dip down, stretch out your leg towards
+  - Alternate legs before jumping forward and exploding up
+  - Aim for placing your hands at the same spot
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: hamstring_stretch
+  name: Hamstring Stretch
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Keep your leg flat on the ground stretched out
+  - Push your chest forward towards the stretched leg to
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: hand_walkouts
+  name: Hand Walkouts
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Bend over and put your hands on the ground
+  - Start walking out with your hands as far as
+  - Engage your core and keep your hips horizontal to
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: high_knees_and_hold
+  name: High Knees And Hold
+  category: cardio
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Engage your core and maintain a good posture
+  - Land with soft knees on the balls of your
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: in_and_outs
+  name: In And Outs
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Prepare by raising your upper body and use your
+  - Engage your abs as you bring your knees to
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: inner_thigh_lifts
+  name: Inner Thigh Lifts
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Maintain a straight body throughout the movement
+  - Engage your abs by pulling them in towards your
+  - Squeeze your inner thigh as you raise your leg
+  - Flex your foot and press outwards through your heel
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: inner_thigh_twists
+  name: Inner Thigh Twists
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Keep your lower back flat against the ground by
+  - Make it easier by doing a shorter range of
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: jump_rope_hops
+  name: Jump Rope Hops
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Engage your core and maintain a good posture
+  - Land with soft knees on the balls of your
+  - Vary the speed and height
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: jump_split_burpees
+  name: Jump Split Burpees
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Land softly with knees bent in a 90 degree
+  - Make sure your knees always stay behind your toes
+  - Maintain a straight back throughout the movement
+  - Make it easier by standing up instead of jumping
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: jump_tuck_burpees
+  name: Jump Tuck Burpees
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Start by placing your hands below your shoulders
+  - Jump back to a plank position, then back up
+  - Jump up by driving your knees and hip towards
+  - Land with soft knees on the balls of your
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: jump_tucks
+  name: Jump Tucks
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Jump up by driving your knees and hip towards
+  - Land with soft knees on the balls of your
+  - Make it harder by trying to touch your knees
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: jumping_oblique_twists
+  name: Jumping Oblique Twists
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Keep your arms at shoulder height with your chest
+  - Keep your feet together and knees slightly bent as
+  - Jump from the front of your foot without touching
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: knee_pull_ins
+  name: Knee Pull-Ins
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Lift your feet and upper body slightly off the
+  - Engage your abs as you bring your knees to
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: knee_tap_reverse_lunges
+  name: Knee Tap Reverse Lunges
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Move one leg and the opposite arm straight back
+  - As you stand up again, bring up your rear
+  - Engage your core and keep your upper body straight
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: knee_to_chest_burpees
+  name: Knee To Chest Burpees
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Start in a regular push-up position
+  - Move your knees as high as you can
+  - Aim for placing your hands at the same spot
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: knee_to_nose
+  name: Knee To Nose
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - From a plank position raise your hip and pull
+  - Engage your core and keep your hips horizontal to
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: kneeling_squats
+  name: Kneeling Squats
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Engage your core and keep a good posture
+  - Push your hips forward and squeeze your glutes to
+  - Hold your arms straight in front of you to
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: lateral_skaters
+  name: Lateral Skaters
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Imagine you are skating as you jump from side
+  - The more you bend your knee the tougher it
+  - Land with your knees and toes pointing slightly outwards
+  - Remember to move your arms
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: leg_extensions
+  name: Leg Extensions
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Engage your core and keep a good posture
+  - Squeeze your shoulder blades together
+  - Extend and lift one leg at a time as
+  - Make it harder by holding the raised position longer
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: leg_lifts
+  name: Leg Lifts
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Keep your lower back flat against the ground by
+  - Place your hands under your butt for increased lower
+  - Make it easier by stopping your feet higher above
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: leg_spreaders
+  name: Leg Spreaders
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Keep your lower back flat against the ground by
+  - Make it easier by raising your legs or slightly
+  - Place your hands under your butt for increased lower
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: leg_swings
+  name: Leg Swings
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Engage your core to keep your waist firm as
+  - Make sure the movement comes from your hip and
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: lunges_to_squat_jumps
+  name: Lunges To Squat Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Jump up with both feet in an explosive movement
+  - Land softly with knees bent in a 90 degree
+  - Make sure your knees always stay behind your toes
+  - Alternate between two lunges and a squat
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: narrow_squats
+  name: Narrow Squats
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - With a straight back, bend your knees until you
+  - Keep your shoulders in a straight vertical line throughout
+  - Make sure your knees always stay behind your toes
+  - Make it easier by doing a shorter range of
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: ninja_tuck_jumps
+  name: Ninja Tuck Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Kneel down with a straight upper body
+  - Drive your hip forward exploding up onto your feet
+  - Stabilize your position after landing
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: one_armed_burpees
+  name: One Armed Burpees
+  category: cardio
+  impact: high
+  level: 3
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Engage your abs as you lower your chest to
+  - Place your feet wide apart to help with balance
+  - Make it easier by placing your knees on the
+  - Aim for placing your hands at the same spot
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: one_armed_plank_frog_jumps
+  name: One Armed Plank Frog Jumps
+  category: cardio
+  impact: high
+  level: 3
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Place one hand below your shoulder and the other
+  - Keep your hands in place as you jump back
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: one_armed_push_ups
+  name: One Armed Push-Ups
+  category: upper
+  impact: low
+  level: 3
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Engage your abs as you lower your chest to
+  - Place your feet wide apart to help with balance
+  - Make it easier by placing your knees on the
+  - You can also practice this exercise by supporting yourself
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: one_legged_bridge_pose
+  name: One Legged Bridge Pose
+  category: lower
+  impact: low
+  level: 3
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Keep your shoulders down and press your arms downwards
+  - Activate your glutes and lift your hips up by
+  - Raise your extended leg by pushing through your heel
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: overhead_presses
+  name: Overhead Presses
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Point your elbows to the side as you raise
+  - Increase the speed without losing control of your arms
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: pendulum_swings
+  name: Pendulum Swings
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - As soon as a leg is back in center
+  - Do a small jump as you switch leg to
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: pike_jumps
+  name: Pike Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Jump up by driving your knees and hip towards
+  - Land with soft knees on the balls of your
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: pistol_squat_burpees
+  name: Pistol Squat Burpees
+  category: cardio
+  impact: high
+  level: 3
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Engage your core and keep your upper body straight
+  - Go slowly down as low as possible maintaining a
+  - Keep your shoulders in a straight vertical line throughout
+  - Make sure your knees always stay behind your toes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: pistol_squats
+  name: Pistol Squats
+  category: lower
+  impact: low
+  level: 3
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Engage your core and keep your upper body straight
+  - Go slowly down as low as possible maintaining a
+  - Keep your shoulders in a straight vertical line throughout
+  - Make sure your knees always stay behind your toes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: plank_frog_jumps
+  name: Plank Frog Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Start in a regular squat position with hands at
+  - Keep your hands in place as you jump back
+  - Screw your hands into the floor, your elbows and
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: plank_jacks
+  name: Plank Jacks
+  category: core
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Start from a push-up position and engage your core
+  - Jump out with both legs wider than shoulder width
+  - Keep your waist strong to avoid rocking your shoulders
+  - Screw your hands into the floor to create a
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: plank_walkouts
+  name: Plank Walkouts
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Start in a regular push-up position with your hands
+  - Engage your core to protect your lower back
+  - Take small steps with your hands
+  - Return back when you start feeling pressure on your
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: plank_with_arm_and_leg_raises
+  name: Plank With Arm And Leg Raises
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Stretch out your leg and arm with a flexed
+  - Keep your elbows under your shoulders for stability with
+  - Squeeze your shoulder blades and engage your core as
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: plank_with_leg_lifts
+  name: Plank With Leg Lifts
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Squeeze your shoulder blades and engage your core as
+  - Engage your buttocks and push your heels back as
+  - Keep your elbows under your shoulders for stability with
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: plank_with_side_jumps
+  name: Plank With Side Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Start from a push-up position and engage your core
+  - Keep your feet together as you jump between the
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: plie_calf_squats
+  name: Plie Calf Squats
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start with your feet wider than your hips and
+  - With a straight back, bend your knees until you
+  - Make sure your knees always stay behind your toes
+  - Raise your heels as high as you can
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: plie_overhead_squats
+  name: Plie Overhead Squats
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start with your feet wider than your hips and
+  - Keep your shoulder blades together and your elbows pointing
+  - With a straight back, bend your knees until you
+  - Make sure your knees always stay behind your toes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: plie_squat_jumps
+  name: Plie Squat Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Start with your feet wider than your hips and
+  - Keep your shoulders in a straight vertical line throughout
+  - As soon as your thighs are parallel to the
+  - Make sure your knees always stay behind your toes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: plie_squats
+  name: Plie Squats
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start with your feet wider than your hips and
+  - Keep your shoulders in a straight vertical line throughout
+  - With a straight back, bend your knees until you
+  - Make sure your knees always stay behind your toes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: pop_squats
+  name: Pop Squats
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Jump out with both legs wider than shoulder width
+  - As soon as your thighs are parallel to the
+  - Land with your knees and toes pointing slightly outwards
+  - Keep your shoulders in a straight vertical line throughout
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: power_skips
+  name: Power Skips
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Be bouncy and light on your feet throughout the
+  - Move quickly and explode in each jump straight up
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: pulse_and_jump_squats
+  name: Pulse And Jump Squats
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Pulse as you sit back and feel the full
+  - Push your knees outwards to feel the glutes
+  - Jump straight up by pushing through your heels and
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: pulsing_squats
+  name: Pulsing Squats
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Pulse as you sit back and feel the full
+  - Push your heels outwards, as if you are trying
+  - Push your knees outwards to feel the glutes
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: push_ups_with_leg_lifts
+  name: Push-Ups With Leg Lifts
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start from a push-up position and engage your core
+  - Raise one leg at a time simultaneously as you
+  - Screw your hands into the floor to create a
+  - Maintain a straight body throughout the movement
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: push_ups_with_rotation
+  name: Push-Ups With Rotation
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Engage your core as you twist your torso
+  - As one hand is supporting your body move the
+  - Keep both arms in line with each other and
+  - Make it easier by placing your knees on the
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: quadriceps_stretch
+  name: Quadriceps Stretch
+  category: lower
+  impact: low
+  level: 2
+  equipment: chair
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Support your balance by holding on to a wall
+  - Keep your core tight and your shoulders back
+  - Push your foot softly into your hand to feel
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: rainbow_plank
+  name: Rainbow Plank
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Squeeze your shoulder blades and engage your core as
+  - Keep your elbows under your shoulders for stability with
+  - Twist your body from side to side without moving
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: rear_lunge_to_high_knee
+  name: Rear Lunge To High Knee
+  category: cardio
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Bend your knees 90 degrees as you step back
+  - Keep your body straight as you step up to
+  - Step back with precision, placing your foot at the
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: rear_lunge_to_kick
+  name: Rear Lunge To Kick
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Bend your knees 90 degrees as you step back
+  - Keep your body straight as you step up to
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: rear_lunges
+  name: Rear Lunges
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Take a step backwards until both legs are in
+  - Make sure your body stays in a straight line
+  - Make it easier by doing a shorter range of
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: rear_lunges_with_rotation
+  name: Rear Lunges With Rotation
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Step back landing lightly in a lunge with your
+  - Turn your belly to your inner thigh as you
+  - Push your rear leg towards the ground and engage
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: renegade_rows
+  name: Renegade Rows
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Start in a regular push-up position with your hands
+  - Pull your hands up to your armpits in a
+  - Maintain a strong core, imagine you are balancing a
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: reverse_curls
+  name: Reverse Curls
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Bend your knees into a 90 degree angle before
+  - Curl your lower body to your chest holding your
+  - Put your weight on to the shoulders and upper
+  - Roll down your spine in a controlled movement
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: reverse_plank
+  name: Reverse Plank
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Squeeze your shoulder blades and engage your core as
+  - Place your hands under your shoulders and support your
+  - Raise your hips by engaging your butt and keep
+  - Make it easier by putting your feet closer to
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: reverse_plank_with_leg_raises
+  name: Reverse Plank With Leg Raises
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Squeeze your shoulder blades and engage your core as
+  - Place your hands under your shoulders and support your
+  - Raise your hips by engaging your butt and keep
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: scissor_kicks
+  name: Scissor Kicks
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your lower back flat against the ground by
+  - Place your hands under your butt for increased lower
+  - Make it easier by stopping your feet higher above
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: seated_leg_stretch
+  name: Seated Leg Stretch
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Bend forwards with a straight back and relaxed shoulders
+  - Flex your foot as you press your chest towards
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: seated_oblique_bends
+  name: Seated Oblique Bends
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Sit straight with hands behind your neck
+  - Bend slowly to the side until you feel the
+  - Keep your hip and legs still
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: seated_shoulder_blade_squeezes
+  name: Seated Shoulder Blade Squeezes
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Sit straight with your arms raised in a 90
+  - Squeeze your shoulder blades without dropping arms
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: seated_spine_stretches
+  name: Seated Spine Stretches
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Lean back with your elbows pushing backwards to feel
+  - Slowly roll down your spine as far as you
+  - Reach as far back as you can with your
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: shoulder_pull
+  name: Shoulder Pull
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Stand with legs at shoulder width apart and bend
+  - Cross your arms and grab slightly above your knees
+  - Slowly pull your back up and decrease the bend
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: shoulder_stretch
+  name: Shoulder Stretch
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Keep your shoulders at the same height
+  - Keep your torso still and your hips strong
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: side_bridges
+  name: Side Bridges
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Keep your elbow straight under your shoulder
+  - Let your hip barely touch the ground before raising
+  - You can make it harder by doing it with
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: side_jackknives
+  name: Side Jackknives
+  category: core
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your elbow straight under your shoulder
+  - Pull in your abs and hold your body and
+  - Bend your ribcage sideways towards the center of your
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: side_knee_lifts
+  name: Side Knee Lifts
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Cross your arm so your raised knee can touch
+  - Reach downwards with your free hand
+  - Engage your core and keep your shoulder blades together
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: side_knee_tucks
+  name: Side Knee Tucks
+  category: core
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Start in regular plank position
+  - Lift up one foot and move the knee to
+  - Rotate back to starting position
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: side_leg_lifts
+  name: Side Leg Lifts
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Stay in a straight line to best work your
+  - Pull in your abs and hold your body and
+  - Press outwards through your heels as you raise them
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: side_leg_raises
+  name: Side Leg Raises
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Stay in a straight line to best work your
+  - Flex your foot as you raise your leg 45
+  - Make it harder by holding your leg raised for
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: side_leg_swings
+  name: Side Leg Swings
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Engage your core to keep your waist firm as
+  - Make sure the movement comes from your hip and
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: side_plank_crunches
+  name: Side Plank Crunches
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Lift your hips up from the ground and engage
+  - Keep your feet stacked on top of each other
+  - Crunch your elbow and knee together so they meet
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: side_plank_with_knee_pulls
+  name: Side Plank With Knee Pulls
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your elbow straight under your shoulder, and squeeze
+  - Lift your hips up from the ground and engage
+  - Engage your front thigh and point your toes as
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: side_plank_with_leg_lifts
+  name: Side Plank With Leg Lifts
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Place your hand straight under your shoulder with the
+  - Raise your upper leg and lower it slowly down
+  - Spread your fingers on the supporting hand for more
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: side_plank_with_reach_under
+  name: Side Plank With Reach Under
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Lift your hips up from the ground and engage
+  - Keep your feet stacked on top of each other
+  - Make it easier by bending your knees and resting
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: side_push_ups
+  name: Side Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Place your right hand in front of your belly
+  - Your left arm should barely touch the ground in
+  - Make it easier by placing your pushing arm closer
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: side_stretch
+  name: Side Stretch
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Start in a wide stand with one hand on
+  - Bend your upper body to the side without moving
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: side_to_side_burpees
+  name: Side To Side Burpees
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Jump to the side in a horizontal line
+  - Land with soft knees on the balls of your
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: side_to_side_jumps
+  name: Side To Side Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Jump to the side in a horizontal line
+  - Land with soft knees on the balls of your
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: side_v_s
+  name: Side V's
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Crunch your upper body sideways simultaneously as you lift
+  - Make sure you keep a straight line between your
+  - Make it easier by assisting with your supporting arm
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: single_legged_burpees
+  name: Single Legged Burpees
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Keep your foot up in the air throughout the
+  - Aim for placing your hands at the same spot
+  - Make it easier by standing up instead of jumping
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: single_legged_deadlifts
+  name: Single Legged Deadlifts
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Engage your core to keep your body straight throughout
+  - Have a slightly bent knee on the leg you
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: single_legged_hip_raises
+  name: Single Legged Hip Raises
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Keep your shoulders down and press your arms downwards
+  - Activate your glutes and lift your hips up by
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: single_legged_jump_deadlifts
+  name: Single Legged Jump Deadlifts
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Engage your core to keep your body straight throughout
+  - Stretch out your leg and arm with a flexed
+  - Hold the movement for 1-2 seconds before exploding up
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: single_legged_push_ups
+  name: Single Legged Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Place your hands slightly wider than your shoulders
+  - Bend your arms until your chest almost touches the
+  - Engage your core and keep your hips horizontal to
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: single_legged_wall_sit
+  name: Single Legged Wall-Sit
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: true
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your legs shoulder width apart and a 90
+  - Push your feet towards the floor and your back
+  - Flex your toes towards you as you straighten your
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: six_inch_hold
+  name: Six Inch Hold
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Lift your feet 6 inches (15cm) above the ground
+  - Keep your lower back flat against the ground by
+  - Place your hands under your butt for increased lower
+  - Make it easier by raising your legs higher or
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: skater_slides
+  name: Skater Slides
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Engage your core and keep your upper body straight
+  - Only reach as far as you can without losing
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: skipping_scissor_kicks
+  name: Skipping Scissor Kicks
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Imagine you are using a jump rope as you
+  - Remember to move your arms
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: spiderman_push_ups
+  name: Spiderman Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Maintain a straight body throughout the movement
+  - Keep your leg as horizontal as possible when drive
+  - Screw your hands into the floor to create a
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: split_jumps
+  name: Split Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Jump up with both feet in an explosive movement
+  - Land softly with knees bent in a 90 degree
+  - Make sure your body stays in a straight line
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: squat_cross_steps
+  name: Squat Cross Steps
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start with your feet slightly wider than your hips
+  - With a straight back, bend your knees until you
+  - Keep your shoulders in a straight vertical line throughout
+  - Alternate your front leg as you cross them
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: squat_step_ups
+  name: Squat Step Ups
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start with your feet slightly wider than your hips
+  - With a straight back, bend your knees until you
+  - As you stand up, lift your knee towards your
+  - Keep your shoulders in a straight vertical line throughout
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: squat_with_side_lifts
+  name: Squat With Side Lifts
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start with your feet slightly wider than your hips
+  - Raise your leg as high as you can without
+  - Engage your thighs and let the heel drive the
+  - Keep your shoulders in a straight vertical line throughout
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: squats_to_overheads
+  name: Squats To Overheads
+  category: lower
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - quadriceps
+  - glutes
+  - hamstrings
+  cues:
+  - Start with your feet slightly wider than your hips
+  - Bend forward and try to reach your toes before
+  - Push your knees outwards to feel the glutes
+  - Make it easier by doing a shorter range of
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: standing_mountain_climbers
+  name: Standing Mountain Climbers
+  category: cardio
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Reach with your arms as high as you can
+  - Maintain a straight body throughout the movement
+  - Go as fast as you can without losing control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: star_jumps
+  name: Star Jumps
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Jump high to get more time to perform the
+  - Land with soft knees on the balls of your
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: star_push_ups
+  name: Star Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Place your hands and feet as wide apart as
+  - Twist your palms with your fingers pointing slightly outward
+  - Bend your arms until your chest almost touches the
+  - Maintain a straight body throughout the movement
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: steam_engine
+  name: Steam Engine
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Move your opposite knee and elbow towards each other
+  - Engage your core and keep your shoulder blades together
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: stutter_step_pulls
+  name: Stutter Step Pulls
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep a straight line from your back leg to
+  - The lower you stay with your front knee the
+  - Engage your core to protect your lower back
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: stutter_steps
+  name: Stutter Steps
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Keep your feet shoulder width apart and your abs
+  - Step fast with your feet and move your arms
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: sunrise_burpees
+  name: Sunrise Burpees
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Keep your chest up and engage your core as
+  - Maintain a straight back throughout the movement
+  - Make it easier by stepping out with one leg
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: superman_hold
+  name: Superman Hold
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Pull in your abs and engage your butt before
+  - Squeeze your shoulder blades together
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: supine_plank_reaches
+  name: Supine Plank Reaches
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Lift your hip as high as possible as you
+  - Twist your palm away with fingers pointing backward
+  - Keep your wrist above your shoulder
+  - Make it easier by sitting down between the lifts
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: swimmer
+  name: Swimmer
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Raise your opposite arm and leg, but go for
+  - Pull in your abs and hold your body and
+  - Make it harder by holding the raised position for
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: swipers
+  name: Swipers
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Stretch out your leg and arm as straight as
+  - Push your supporting foot into the floor to stabilize
+  - Engage your core to protect your lower back
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: switch_kicks
+  name: Switch Kicks
+  category: cardio
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Place your hands under your shoulders and feet under
+  - Engage your core and keep your hips horizontal to
+  - Go as fast as you can without losing control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: t_raises
+  name: T-Raises
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Pull in your abs and hold your body and
+  - Start your movement slightly above the floor to engage
+  - Point your thumbs upwards as you raise and hold
+  - Make it harder by simultaneously raising your feet
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: table_top_crunches
+  name: Table Top Crunches
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Place your hands under your shoulders and feet under
+  - Engage your core and keep your hips horizontal to
+  - Keep your hip elevated as high as you can
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: table_top_toe_grabs
+  name: Table Top Toe Grabs
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Place your hands under your shoulders and feet under
+  - Engage your core and keep your hips horizontal to
+  - Keep your hip elevated as high as you can
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: table_tops
+  name: Table Tops
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Place your hands under your shoulders and feet under
+  - Keep your hip elevated as high as you can
+  - Keep your spine in a neutral position throughout the
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: toe_tap_hops
+  name: Toe Tap Hops
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Keep your chest up with a strong core
+  - Land with soft knees on the balls of your
+  - Go as fast as you can without losing control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: toe_touch_jacks
+  name: Toe Touch Jacks
+  category: core
+  impact: high
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Bend your knees until your thighs get parallel to
+  - As you jump up, try to extend into all
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: toe_touch_push_ups
+  name: Toe Touch Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Start in a regular push-up position
+  - Reach down and bring your foot up to touch
+  - Maintain a strong core, imagine you are balancing a
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: triceps_extensions
+  name: Triceps Extensions
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Engage your triceps as you straighten up your arms
+  - Keep your elbows close to your body pointing backwards
+  - Maintain a straight body throughout the movement
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: triceps_lifts
+  name: Triceps Lifts
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Pull in your abs and hold your body and
+  - Start your movement slightly above the floor to engage
+  - Point your palms upwards as you raise and hold
+  - Make it harder by simultaneously raising your feet
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: triceps_stretch
+  name: Triceps Stretch
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: true
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Bend your left elbow and lift it straight forwards
+  - Reach your right arm over your head to gently
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: twisting_crunches
+  name: Twisting Crunches
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Rotate your torso so your elbow moves towards the
+  - Maintain a fist size distance between your chin and
+  - Support your neck with your hands, but don't pull
+  - Keep your lower back pressed towards the floor throughout
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: up_downs
+  name: Up Downs
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Aim for getting back up as fast as you
+  - Stay light on your feet ready to go in
+  - Keep your feet shoulder width apart and your abs
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: v_sit_ups
+  name: V Sit-Ups
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Touch your toes with your hands at the top
+  - Maintain a straight back throughout the movement
+  - Bend your knees for an easier option
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: walking_burpees
+  name: Walking Burpees
+  category: cardio
+  impact: high
+  level: 2
+  equipment:
+  floor: false
+  sides: false
+  muscles:
+  - calves
+  - quadriceps
+  - glutes
+  cues:
+  - Engage your core and keep a good posture
+  - Keep your waist horizontally stable throughout the movement
+  - Move with control
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 8.0
+- slug: wall_push_ups
+  name: Wall Push-Ups
+  category: upper
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - shoulders
+  - chest
+  - triceps
+  cues:
+  - Place your hands slightly wider than your shoulders
+  - Slide your shoulder blades down your back, away from
+  - Maintain a straight body throughout the movement
+  - The further you move your feet away from the
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 5.0
+- slug: wind_mill
+  name: Wind Mill
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Start with your legs wide apart and arms straight
+  - Maintain straight upper body and arms as you bend
+  - Look in the direction you turn as your other
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3
+- slug: windshield_wipers
+  name: Windshield Wipers
+  category: core
+  impact: low
+  level: 2
+  equipment:
+  floor: true
+  sides: false
+  muscles:
+  - abs
+  - obliques
+  - hip flexors
+  cues:
+  - Hold your legs and feet together throughout the exercise
+  - Stop the rotation just before you lift your shoulders
+  - Keep your lower back flat against the ground by
+  - Bend your knees for an easier option
+  easier: Make the move smaller and slow down.
+  harder: Add a short pause at the hardest point.
+  met: 3.3

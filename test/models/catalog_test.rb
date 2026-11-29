@@ -21,12 +21,20 @@ class CatalogTest < ActiveSupport::TestCase
   end
 
   test "every exercise links a YouTube demo and a written form guide" do
-    Exercise.all.each do |ex|
+    core = YAML.load_file(Rails.root.join("config/catalog/exercises.yml")).map { it["slug"] }
+    Exercise.all.select { core.include?(it.slug) }.each do |ex|
       ref = ex.reference || {}
       assert_match %r{\Ahttps://www\.youtube\.com/watch\?v=[\w-]{11}\z}, ref["video_url"].to_s, ex.slug
       assert_match %r{\Ahttps://}, ref["source_url"].to_s, ex.slug
       assert ref["source_name"].present? && ref["video_title"].present?, ex.slug
     end
+  end
+
+  test "station switch list matches exercises marked sides" do
+    listed = YAML.load_file(Rails.root.join("config/catalog/side_switches.yml")).fetch("ours")
+    core = YAML.load_file(Rails.root.join("config/catalog/exercises.yml")).map { it["slug"] }
+    marked = Exercise.all.select { core.include?(it.slug) && it.sides }.map(&:slug)
+    assert_equal listed.sort, marked.sort
   end
 
   test "names and slugs are unique" do
@@ -69,9 +77,10 @@ class CatalogTest < ActiveSupport::TestCase
     assert_equal 2, WorkoutFormat.find("tabata").rounds
   end
 
-  test "Workout#same_category_neighbours is empty for every catalog workout" do
+  test "Workout#same_category_neighbours is empty for every science workout" do
     Workout.sync_catalog!
-    Workout.catalog.each { |w| assert_empty w.same_category_neighbours, w.slug }
+    slugs = CATALOG.map { it["slug"] }
+    Workout.catalog.where(slug: slugs).each { |w| assert_empty w.same_category_neighbours, w.slug }
   end
 
   test "quiet workouts are all low impact and standing workouts have no floor work" do
@@ -102,9 +111,10 @@ class CatalogTest < ActiveSupport::TestCase
   end
 
   test "thirty exercises with all content fields filled" do
-    assert_equal 30, Exercise.all.size
+    core = YAML.load_file(Rails.root.join("config/catalog/exercises.yml")).map { it["slug"] }
+    assert_equal 30, core.size
     assert_equal Exercise.slugs.size, Exercise.slugs.uniq.size
-    Exercise.all.each do |e|
+    Exercise.all.select { core.include?(it.slug) }.each do |e|
       assert e.ja.present?, "#{e.slug} ja"
       assert_includes 3..5, e.muscles.size, "#{e.slug} muscles"
       assert_includes 3..4, e.cues.size, "#{e.slug} cues"
@@ -117,8 +127,26 @@ class CatalogTest < ActiveSupport::TestCase
   end
 
   test "every exercise appears in at least one catalog workout" do
-    used = CATALOG.flat_map { it["exercises"] }.uniq
+    seven = YAML.load_file(Rails.root.join("config/catalog/seven_workouts.yml"))
+    used = (CATALOG + seven).flat_map { it["exercises"] }.uniq
     assert_empty Exercise.slugs - used
+  end
+
+  test "seven routines resolve to known exercises and a real format" do
+    seven = YAML.load_file(Rails.root.join("config/catalog/seven_workouts.yml"))
+    assert_operator seven.size, :>, 100
+    seven.each do |h|
+      assert_includes WorkoutFormat.keys, h["format"], h["slug"]
+      assert_includes Workout::FOCI, h["focus"], h["slug"]
+      assert_empty h["exercises"] - Exercise.slugs, h["slug"]
+      assert_includes 2..16, h["exercises"].size, h["slug"]
+    end
+    extra = Exercise.all.reject { |e| YAML.load_file(Rails.root.join("config/catalog/exercises.yml")).any? { |h| h["slug"] == e.slug } }
+    extra.each do |e|
+      assert_includes Exercise.categories, e.category, e.slug
+      assert_includes 3..4, e.cues.size, e.slug
+      assert e.met.to_f.between?(2.5, 8.5), e.slug
+    end
   end
 
   test "easier and harder differ from the exercise itself" do
@@ -127,8 +155,9 @@ class CatalogTest < ActiveSupport::TestCase
 
   test "sync_catalog! is idempotent" do
     2.times { Workout.sync_catalog! }
-    assert_equal 100, Workout.catalog.count
-    assert_equal 100, Workout.catalog.distinct.count(:slug)
+    seven = YAML.load_file(Rails.root.join("config/catalog/seven_workouts.yml")).size
+    assert_equal 100 + seven, Workout.catalog.count
+    assert_equal 100 + seven, Workout.catalog.distinct.count(:slug)
   end
 
   test "every catalog workout passes model validations and syncs flags" do

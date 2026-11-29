@@ -39,6 +39,8 @@ class WorkoutTest < ActiveSupport::TestCase
     assert_equal [ nil, 15, nil, 15 ], works.map { it[:switch_at] }
     refute tl.any? { it[:kind] != "work" && it.key?(:switch_at) }
     assert_equal 25, build("fifty_ten", %w[side_plank squat]).timeline[1][:switch_at]
+    assert_equal 15, build("classic", %w[shadow_boxing squat]).timeline[1][:switch_at]
+    assert_nil build("classic", %w[lunge squat]).timeline[1][:switch_at]
   end
 
   test "work plus rest seconds equal the format total for every format" do

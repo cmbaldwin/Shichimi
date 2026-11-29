@@ -51,7 +51,11 @@ class Workout < ApplicationRecord
   end
 
   def self.sync_catalog!
-    YAML.load_file(Rails.root.join("config/catalog/workouts.yml")).each do |h|
+    dir = Rails.root.join("config/catalog")
+    rows = YAML.load_file(dir.join("workouts.yml"))
+    extra = dir.join("seven_workouts.yml")
+    rows += YAML.load_file(extra) if extra.exist?
+    rows.each do |h|
       w = catalog.find_or_initialize_by(slug: h.fetch("slug"))
       w.update!(h.slice("name", "format", "level", "focus", "about").merge("exercise_slugs" => h.fetch("exercises")))
     end

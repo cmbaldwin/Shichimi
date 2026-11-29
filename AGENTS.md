@@ -21,9 +21,9 @@ Don't add more without a strong reason.
 
 | Thing | Where | Notes |
 |---|---|---|
-| `Exercise` | `app/models/exercise.rb`, a `Data` PORO loaded from `config/catalog/exercises.yml` + `config/catalog/motions/<slug>.yml` | `Exercise.all / find(slug) / find_by(slug) / slugs / categories`, `#to_player` |
+| `Exercise` | `app/models/exercise.rb`, a `Data` PORO loaded from `config/catalog/exercises.yml` plus `exercises_seven.yml`, and `config/catalog/motions/<slug>.yml` | `Exercise.all / find(slug) / find_by(slug) / slugs / categories`, `#to_player`. Seven exercises have no motion file until one is authored; the player uses the demo video. |
 | `WorkoutFormat` | `app/models/workout_format.rb`, a PORO from `config/catalog/formats.yml` | 7 formats: classic, sprint, tabata, fifty_ten, forty_twenty, easy, double. `#total_seconds(n)` |
-| `Workout` | DB. `user_id` nil = catalog (synced from `config/catalog/workouts.yml` by `Workout.sync_catalog!` in seeds) | `exercise_slugs` JSON. `#timeline`, `#same_category_neighbours`, derived `low_impact / needs_floor / equipment / total_seconds` |
+| `Workout` | DB. `user_id` nil = catalog (synced from `config/catalog/workouts.yml` and `seven_workouts.yml` by `Workout.sync_catalog!` in seeds) | `exercise_slugs` JSON. `#timeline`, `#same_category_neighbours`, derived `low_impact / needs_floor / equipment / total_seconds`. The science rules below apply to `workouts.yml` only. |
 | `RoutineItem` | DB | user's ordered rotation. `User#next_routine_workout` |
 | `WorkoutLog` | DB, routes at `/history` | one finished (or partly finished) workout: snapshot of name/format/timing, `completed_slugs`, `duration_seconds`, `performed_at`, `rpe` (Borg CR10 1–10), `avg_hr`/`max_hr` (nullable, 30..240, from Web Bluetooth strap), `notes`, `#heart_rate(:avg_hr)`. `GET /history/:id.tcx` |
 | `PushSubscription` | DB | endpoint, p256dh_key, auth_key |
@@ -36,7 +36,7 @@ Each exercise also has `reference: { video_url, video_title, video_channel, sour
 ### `Workout#timeline` (player contract)
 Array of steps: `{ kind: "prep"|"work"|"rest", seconds:, slug:, round:, index:, switch_at: }`.
 Prep and rest steps carry the slug of the **upcoming** exercise. `switch_at` (seconds into the work step)
-appears only for `sides: true` exercises (side plank): at that point the player cues "switch sides" and mirrors the figure.
+appears only for `sides: true` exercises (side plank, shadow boxing, and the one-sided moves listed in `config/catalog/side_switches.yml`): at that point the player cues "switch sides" and mirrors the figure. Motions with `mirror: true` already swap sides inside the loop, so they do not also get `sides`.
 
 ### Science rules for workouts (enforced by `test/models/catalog_test.rb`)
 - Station count equals `format.stations`. All slugs exist. Names and slugs are unique. There are exactly 100 catalog workouts.

@@ -10,7 +10,7 @@ KEEP_RAW=1 script/grok/make.sh male squat # re-run only the ffmpeg post-process 
 ```
 
 ## What make.sh does
-1. Copies the existing render to `tmp/grok/<figure>/<slug>/src.mp4` (the motion source) and grabs 2 pose frames (4 for clips over 2.6 s).
+1. Copies the existing render to `tmp/grok/<figure>/<slug>/src.mp4` (the motion source), or `SRC_FILE` (a Seven example clip, marked `real_source` so the pose prompt ignores that person's face). Grabs 2 pose frames (4 for clips over 2.6 s).
    Prop and floor moves (`prop:` in the motion yml, `floor: true` in exercises.yml) first get their own start still (base + render frame 0), which is used as first/last frame, so the stool or floor pose is in the loop frame.
 2. `imagine.py` calls the Imagine API with the logged-in grok token (the CLI accepts a video and then drops the status poll).
    - image edit [base, render frame] makes a pose still for each keyframe.
