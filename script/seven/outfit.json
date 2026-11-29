@@ -31,5 +31,16 @@
    0.036
   ],
   "roughness": 0.6
+ },
+ "garment": {
+  "waist": 1.03,
+  "hem": 0.62,
+  "overlap": 0.03,
+  "neck_front": 0.09,
+  "neck_back": 0.03,
+  "strap_x": 0.095,
+  "strap_w": 0.05,
+  "hairline_front": 0.035,
+  "hairline_back": 0.04
  }
 }

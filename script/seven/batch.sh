@@ -17,7 +17,7 @@ for n in $names; do
   echo "== $n $(date +%H:%M)"
   [ -f $d/sam.npz ] || PYTORCH_ENABLE_MPS_FALLBACK=1 PYTHONPATH=tmp/sam3d/sam-3d-body $PY script/seven/sam_extract.py $CAT/$n.mov $d/sam.npz > $d/sam.log 2>&1 || { echo "sam failed"; continue; }
   [ -f $d/fit/verts.npy ] || $PY -u script/seven/fit.py $CAT/$n.mov $d/sam.npz $d/fit $FIT_ARGS > $d/fit.log 2>&1 || { echo "fit failed"; continue; }
-  [ -f $d/fit/colors.npy ] || $PY script/seven/paint.py $CAT/$n.mov $d/fit > $d/paint.log 2>&1 || { echo "paint failed"; continue; }
+  [ -f $d/fit/masks.npy ] || $PY script/seven/paint.py $d/fit > $d/paint.log 2>&1 || { echo "paint failed"; continue; }
   mkdir -p $d/ren; [ -f $d/ren/f_0001.png ] || $BL -b -P script/seven/render.py -- $d/fit $d/ren > $d/render.log 2>&1 || { echo "render failed"; continue; }
   st=$(python3 -c "import json; print(json.load(open('$d/fit/cam.json')).get('start', 0))")
   script/seven/compare.sh $CAT/$n.mov $d/ren tmp/seven/qa/$n $st > /dev/null && grep -E "^contact|lowest" $d/fit.log | sed "s/^/   /"
