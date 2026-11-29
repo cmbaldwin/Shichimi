@@ -369,6 +369,12 @@ with torch.no_grad():
         for i in range(K):
             e = S0 + LOOP - K + i; w = 3 * ((i + 1) / K) ** 2 - 2 * ((i + 1) / K) ** 3
             Pf[e] += w * (Pf[e - LOOP] - Pf[e]); tf[e] += w * (tf[e - LOOP] - tf[e])
+    else:                                      # no period (holds, one-offs): ramp the end so it flows into frame 0
+        K = min(30, NF // 6)
+        for X in (Pf, tf):
+            delta = X[0] - X[-1] - (X[1] - X[0])
+            for i in range(K):
+                u = (i + 1) / K; X[NF - K + i] += (3 * u ** 2 - 2 * u ** 3) * delta
     Pf, tf = Pf[S0:S0 + LOOP], tf[S0:S0 + LOOP]
     print(f"loop: frames {S0}-{S0 + LOOP - 1} ({LOOP / fps:.2f} s)" if LOOP < NF else "loop: none found, full clip")
     V = []
