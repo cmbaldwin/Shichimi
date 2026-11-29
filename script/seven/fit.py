@@ -1,0 +1,221 @@
+"""Stage 2: SAM 3D Body per-frame MHR estimates -> one smooth, grounded, silhouette-matched motion for the whole clip.
+usage (sam venv): python script/seven/fit.py clip.mov sam.npz out_dir
+Writes out_dir/fit.npz (MHR params at the clip's fps, world transform, contacts) plus the render inputs
+out_dir/verts.npy (frames x V x 3 world metres, floor z=0), faces.npy, cam.json (colours: paint.py).
+
+Camera coords are OpenCV (x right, y down, z forward), focal = SAM's default (image diagonal). Optimised jointly over
+all frames: SAM's projected vertices (prior), source silhouette (vertices outside the mask + mask contour coverage),
+joint limits, acceleration of every DOF and of the root, floor (nothing below z=0) and contacts (vertices that rest on
+the floor sit exactly on it and do not slide)."""
+import sys, re, json, argparse, numpy as np, torch, cv2
+from scipy.interpolate import CubicSpline
+from mhr.mhr import MHR
+
+ap = argparse.ArgumentParser()
+ap.add_argument("clip"); ap.add_argument("sam"); ap.add_argument("out")
+ap.add_argument("--iters", type=int, default=400)
+ap.add_argument("--pitch", type=float, default=9.0, help="camera pitch (deg, looking down); Seven uses one upright rig")
+ap.add_argument("--stride", type=int, default=2, help="optimise every n-th SAM frame, spline back to the clip fps")
+a = ap.parse_args()
+torch.manual_seed(0)
+D = dict(np.load(a.sam))
+for k in [k for k, v in D.items() if v.ndim and len(v) == len(D["frame"]) and k != "size"]: D[k] = D[k][::a.stride]
+FR = D["frame"]; T = len(FR); H, W = [int(x) for x in D["size"]]; fps = float(D["fps"]); NF = int(D["n_frames"])
+F = float(np.median(D["focal_length"]))
+mhr = MHR.from_files(device=torch.device("cpu"), lod=1); ch = mhr.character
+for p in mhr.parameters(): p.requires_grad_(False)
+names = ch.parameter_transform.names
+NPOSE = 130                                          # root (6) + body/hand DOFs; 130..203 are length/scale (identity)
+MP = D["mhr_model_params"].astype(np.float64)
+ID = torch.tensor(np.median(MP[:, NPOSE:], 0), dtype=torch.float32)
+SHAPE = torch.tensor(np.median(D["shape_params"], 0), dtype=torch.float32)[None]
+EXPR = torch.zeros(1, 72)
+P0 = MP[:, :NPOSE].copy(); P0[:, 3:] = np.unwrap(P0[:, 3:], axis=0)
+# SAM occasionally flips a redundant twist pair (forearm twist vs wrist) for a frame or two: the hand barely moves but the
+# forearm mesh pops. A running median (7 frames at 60 fps) removes such outliers and keeps real motion edges.
+from scipy.ndimage import median_filter
+P0 = median_filter(P0, size=(7 if FR[1] - FR[0] == 1 else 3, 1), mode="nearest")
+CAM_T0 = D["pred_cam_t"].astype(np.float64)
+FLIP = torch.tensor([1.0, -1.0, -1.0])
+
+def verts_cam(P, t):
+    """P (B,130) pose, t (B,3) camera translation -> (B,V,3) camera-space vertices (metres)."""
+    B = P.shape[0]
+    mp = torch.cat([P, ID[None].expand(B, -1)], 1)
+    v, _ = mhr(SHAPE.expand(B, -1), mp, EXPR.expand(B, -1))
+    return v / 100 * FLIP + t[:, None]
+
+def project(v): return torch.stack([F * v[..., 0] / v[..., 2] + W / 2, F * v[..., 1] / v[..., 2] + H / 2], -1)
+
+# ---- self-check: our forward reproduces SAM's own vertices (same identity per frame) before we change anything
+with torch.no_grad():
+    mp0 = torch.tensor(MP[:1], dtype=torch.float32)
+    v0, _ = mhr(torch.tensor(D["shape_params"][:1]), mp0, torch.tensor(D["expr_params"][:1]))
+    err = (v0[0] / 100 * FLIP - torch.tensor(D["pred_vertices"][0])).abs().max().item()
+    assert err < 0.02, f"MHR forward does not match SAM output ({err:.3f} m)"
+
+# ---- source silhouettes
+masks = np.unpackbits(D["mask_bits"], axis=1)[:, :H * W].reshape(T, H, W)
+dist_out = np.stack([cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5) for m in masks])   # px to the figure
+def contour_pts(m, n=220):
+    cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    c = np.concatenate([x[:, 0] for x in cs]).astype(np.float32)
+    return c[np.linspace(0, len(c) - 1, n).astype(int)]
+CONT = torch.tensor(np.stack([contour_pts(m) for m in masks]))
+DIST = torch.tensor(dist_out)[:, None]                                      # (T,1,H,W) for grid_sample
+def sample_dist(uv):                                                         # uv (T,K,2) px -> (T,K)
+    g = torch.stack([uv[..., 0] / (W - 1) * 2 - 1, uv[..., 1] / (H - 1) * 2 - 1], -1)[:, :, None]
+    return torch.nn.functional.grid_sample(DIST, g, align_corners=True, padding_mode="border")[:, 0, :, 0]
+
+# ---- limb groups for contacts, from skin weights (dominant joint) and the rest skeleton
+JN = ch.skeleton.joint_names
+_ix, _w = np.asarray(ch.skin_weights.index), np.asarray(ch.skin_weights.weight)
+DOM = np.array([JN[i] for i in _ix[np.arange(len(_ix)), _w.argmax(1)]])
+with torch.no_grad():
+    _v, _sk = mhr(SHAPE, torch.cat([torch.zeros(1, NPOSE), ID[None]], 1), EXPR); JREST = _sk[0, :, :3].numpy() / 100; VREST = _v[0].numpy() / 100
+GROUPS = {}
+for s_ in ("l_", "r_"):
+    GROUPS[s_ + "hand"] = np.flatnonzero([d.startswith(s_) and (d.endswith("wrist") or any(k in d for k in ("pinky", "ring", "middle", "index", "thumb"))) for d in DOM])
+    GROUPS[s_ + "foot"] = np.flatnonzero(np.isin(DOM, [s_ + k for k in ("foot", "talocrural", "subtalar", "transversetarsal", "ball")]))
+    near = lambda j, r: np.linalg.norm(VREST - JREST[JN.index(j)], axis=1) < r
+    GROUPS[s_ + "knee"] = np.flatnonzero(near(s_ + "lowleg", 0.07))
+    GROUPS[s_ + "forearm"] = np.flatnonzero(np.char.startswith(DOM, s_ + "lowarm") & ~near(s_ + "lowarm", 0.06))
+
+def still_lowest(V, up, ix, k=0.015):
+    """per frame: lowest patch of group ix along `up`, its lowest point, and the patch's smoothed image speed (px/frame)."""
+    hg = V[:, ix] @ up; low = hg.min(1)
+    pts = [ix[hg[f] < low[f] + k] for f in range(len(V))]
+    lp = V[np.arange(len(V)), ix[hg.argmin(1)]]
+    uv = np.stack([project(torch.tensor(V[f, p], dtype=torch.float32)).mean(0).numpy() for f, p in enumerate(pts)])
+    sp = np.r_[0, np.linalg.norm(np.diff(uv, axis=0), axis=1)] / (FR[1] - FR[0])
+    return pts, lp, np.convolve(np.pad(sp, 2, mode="edge"), np.ones(5) / 5, "valid")
+
+# ---- floor plane from SAM's own vertices: the support plane under which the body's lowest point stays put
+with torch.no_grad():                                                        # SAM vertices re-posed from the cleaned params
+    VS = np.concatenate([verts_cam(torch.tensor(P0[s_:s_ + 40], dtype=torch.float32), torch.tensor(CAM_T0[s_:s_ + 40], dtype=torch.float32)).numpy()
+                         for s_ in range(0, T, 40)]).astype(np.float64)
+sub = VS[:, ::7]
+def rotm(pitch, roll):
+    cp, sp, cr, sr = np.cos(pitch), np.sin(pitch), np.cos(roll), np.sin(roll)
+    return np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]]) @ np.array([[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]])
+best = None
+for pitch in np.radians(np.arange(-40, 40.1, 0.5)):
+    for roll in np.radians(np.arange(-8, 8.1, 1)):
+        n = rotm(pitch, roll) @ np.array([0, -1.0, 0])
+        h = sub @ n; m = h.min(1); med = np.median(m)
+        score = np.minimum(np.abs(m - med), 0.05).mean() - 0.0005 * np.mean((h < med + 0.01).sum(1))
+        if best is None or score < best[0]: best = (score, n, med)
+_, NRM, D0 = best
+print("grid-search floor normal (diagnostic only)", NRM.round(3))
+# Side views put every contact on one line, so the data cannot fix camera pitch: use the rig's pitch (roll 0) and take only
+# the floor height from the lowest points of hands/feet while they are still in the image.
+NRM = rotm(np.radians(a.pitch), 0) @ np.array([0, -1.0, 0])
+cand = np.concatenate([lp[sp < 0.6] for g in ("l_hand", "r_hand", "l_foot", "r_foot")
+                       for _, lp, sp in [still_lowest(VS, NRM, GROUPS[g])]])
+D0 = float(np.percentile(cand @ NRM, 25)) if len(cand) >= 10 else float(np.percentile((sub @ NRM).min(1), 50))
+print("floor normal (camera coords)", NRM.round(3), "offset", round(D0, 3))
+zw = NRM; xw = np.array([1.0, 0, 0]) - zw * zw[0]; xw /= np.linalg.norm(xw); yw = np.cross(zw, xw)
+RW = np.stack([xw, yw, zw])                                                  # world = RW @ (cam - ORG)
+c = VS.reshape(-1, 3).mean(0); ORG = c - zw * (c @ zw - D0)
+NRM_t, D0_t = torch.tensor(NRM, dtype=torch.float32), float(D0)
+def height(v): return v @ NRM_t - D0_t
+
+# ---- limits from the MHR model definition
+LIM = []
+for l in ch.parameter_limits:
+    m = re.search(r"param=(\d+), min=([-\d.e]+), max=([-\d.e]+)", str(l))
+    if m and int(m.group(1)) < NPOSE and float(m.group(3)) > float(m.group(2)):   # 0/0 "flexible" pins are used by SAM: skip
+        LIM.append((int(m.group(1)), float(m.group(2)), float(m.group(3))))
+LI = torch.tensor([x[0] for x in LIM]); LLO = torch.tensor([x[1] for x in LIM]); LHI = torch.tensor([x[2] for x in LIM])
+
+# ---- optimisation
+P0_t = torch.tensor(P0, dtype=torch.float32); T0_t = torch.tensor(CAM_T0, dtype=torch.float32)
+dP = torch.zeros_like(P0_t, requires_grad=True); dT = torch.zeros_like(T0_t, requires_grad=True)
+VSAM = torch.tensor(VS, dtype=torch.float32)
+SUBV = torch.randperm(VS.shape[1])[:2500]
+UV_SAM = project(VSAM[:, SUBV]).detach()
+def huber(x, d): ax = x.abs(); return torch.where(ax < d, 0.5 * x * x, d * (ax - 0.5 * d))
+def acc(x): return x[2:] - 2 * x[1:-1] + x[:-2]
+RUNS = []                                                                    # (vertex patch, first, last) per planted limb run
+
+
+def losses(P, t):
+    v = verts_cam(P, t); vs = v[:, SUBV]; uv = project(vs)
+    L = {}
+    L["sam2d"] = huber((uv - UV_SAM).norm(dim=-1), 4.0).mean() * 0.05
+    L["prior"] = ((P - P0_t)[:, 6:] ** 2).sum(1).mean() * 0.5
+    L["sil_out"] = (sample_dist(uv).clamp(min=0) ** 2).mean() * 0.5
+    d = torch.cdist(CONT, uv).min(-1).values                                 # mask contour -> nearest vertex (px)
+    L["sil_cov"] = (huber((d - 3).clamp(min=0), 3.0)).mean() * 0.5
+    L["acc_pose"] = (acc(P) ** 2).sum(1).mean() * 2e3
+    L["acc_root"] = (acc(t) ** 2).sum(1).mean() * 2e5
+    L["limits"] = ((LLO - P[:, LI]).clamp(min=0) ** 2 + (P[:, LI] - LHI).clamp(min=0) ** 2).sum(1).mean() * 1e3
+    h = height(vs)
+    L["floor"] = ((-h).clamp(min=0) ** 2).sum(1).mean() * 1e5
+    if RUNS:
+        ch_, sl_, n_ = 0.0, 0.0, 0
+        for patch, i, j in RUNS:
+            pv = v[i:j + 1, patch]; ph = height(pv)
+            ch_ = ch_ + (ph ** 2).mean()
+            c = pv.mean(1); c = c - (c @ NRM_t)[:, None] * NRM_t                    # horizontal part of the patch centre
+            sl_ = sl_ + ((c - c.mean(0)) ** 2).sum(-1).mean(); n_ += 1
+        L["contact_h"] = ch_ / n_ * 1e5
+        L["contact_slide"] = sl_ / n_ * 1e6
+    return L, v
+
+def run(iters, lr):
+    opt = torch.optim.Adam([dP, dT], lr=lr)
+    for i in range(iters):
+        opt.zero_grad()
+        L, _ = losses(P0_t + dP, T0_t + dT)
+        tot = sum(L.values()); tot.backward(); opt.step()
+        if i % 50 == 0 or i == iters - 1:
+            print(i, f"{tot.item():.3f}", {k: round(v.item(), 4) for k, v in L.items()}, flush=True)
+
+run(a.iters // 2, 5e-3)
+
+# ---- contacts from the stage-1 motion. A limb is planted while its lowest patch is still IN THE IMAGE (SAM's 2D is
+# reliable, its depth is not) and roughly near the floor; each run then gets one fixed spot on the floor.
+def runs_of(flag, k):
+    out, i = [], 0
+    while i < len(flag):
+        if flag[i]:
+            e = i
+            while e + 1 < len(flag) and flag[e + 1]: e += 1
+            if e - i + 1 >= k: out.append((i, e))
+            i = e + 1
+        else: i += 1
+    return out
+with torch.no_grad():
+    V1 = verts_cam(P0_t + dP, T0_t + dT)
+    H1 = height(V1).numpy()
+    for g, ix in GROUPS.items():
+        pts, lp, sp = still_lowest(V1.numpy(), NRM, ix); low = lp @ NRM - D0
+        for i, e in runs_of((sp < 0.6) & (low < 0.04), 8):
+            m = (i + e) // 2; RUNS.append((torch.tensor(pts[m]), i, e))
+            print(f"contact {g:10s} frames {FR[i]}-{FR[e]} patch {len(pts[m])} verts, stage-1 height {low[i:e + 1].mean() * 100:.1f} cm")
+run(a.iters - a.iters // 2, 2e-3)
+
+# ---- resample to every source frame (cubic in parameter space), export world-space vertices
+with torch.no_grad():
+    P = (P0_t + dP).numpy(); t = (T0_t + dT).numpy()
+    fo = np.arange(NF)
+    Pf = CubicSpline(FR, P, axis=0)(np.clip(fo, FR[0], FR[-1])); tf = CubicSpline(FR, t, axis=0)(np.clip(fo, FR[0], FR[-1]))
+    V = []
+    for s in range(0, NF, 40):
+        V.append(verts_cam(torch.tensor(Pf[s:s + 40], dtype=torch.float32), torch.tensor(tf[s:s + 40], dtype=torch.float32)).numpy())
+    V = np.concatenate(V)
+    Vw = (V - ORG) @ RW.T
+    lo = Vw[..., 2].min(1); print("lowest vertex per frame (cm): min", round(lo.min() * 100, 2), "max", round(lo.max() * 100, 2))
+    Vw[..., 2] -= np.minimum(lo, 0)[:, None]                                 # last guard: never below the floor
+
+faces = np.asarray(ch.mesh.faces)
+import os
+os.makedirs(a.out, exist_ok=True)
+np.save(f"{a.out}/verts.npy", Vw.astype(np.float32)); np.save(f"{a.out}/faces.npy", faces.astype(np.int32))
+cam_pos = RW @ (np.zeros(3) - ORG)
+json.dump({"focal_px": F, "width": W, "height": H, "fps": fps, "cam_pos": cam_pos.tolist(),
+           "cam_rot_world_from_cv": RW.tolist()}, open(f"{a.out}/cam.json", "w"))
+np.savez(f"{a.out}/fit.npz", pose=Pf, cam_t=tf, identity=ID.numpy(), shape=SHAPE.numpy(), RW=RW, ORG=ORG,
+         contact_runs=np.array([(FR[i], FR[e]) for _, i, e in RUNS]), sam_frames=FR)
+print("wrote", a.out)

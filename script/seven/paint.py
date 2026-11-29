@@ -1,0 +1,57 @@
+"""Stage 2b: per-vertex part labels from the source video -> colours. usage: python paint.py clip.mov fit_dir
+Projects every vertex into the source frames (fit camera, front-facing + z-buffer visibility), takes the median colour
+it sees, classifies it as shirt / shorts / skin / hair by nearest reference colour, cleans the labels on the mesh
+(neighbour majority), and writes labels.npy + colors.npy (linear RGB, our palette). The same projection is the path
+for putting a user's photo on the model later."""
+import sys, json, numpy as np, cv2
+
+clip, fit = sys.argv[1], sys.argv[2]
+Vw = np.load(f"{fit}/verts.npy"); faces = np.load(f"{fit}/faces.npy"); cam = json.load(open(f"{fit}/cam.json"))
+fz = np.load(f"{fit}/fit.npz"); RW, ORG = fz["RW"], fz["ORG"]
+F, W, H = cam["focal_px"], cam["width"], cam["height"]
+NV = Vw.shape[1]
+REF = {"shirt": (37, 190, 195), "shorts": (243, 217, 219), "skin": (250, 203, 162), "hair": (131, 86, 53)}
+# ponytail: palette is fixed here; per-category shirt colours / user outfits become a render-time choice from labels.npy
+PAL = {"shirt": (0.04, 0.55, 0.58), "shorts": (0.80, 0.78, 0.80), "skin": (0.93, 0.62, 0.45), "hair": (0.18, 0.09, 0.04)}
+names = list(REF)
+
+cap = cv2.VideoCapture(clip); frames = []
+while True:
+    ok, fr = cap.read()
+    if not ok: break
+    frames.append(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
+samples = [[] for _ in range(NV)]
+for fi in range(0, min(len(frames), len(Vw)), 4):
+    v = (Vw[fi] @ RW) + ORG                                   # back to camera (OpenCV) coords
+    uv = np.stack([F * v[:, 0] / v[:, 2] + W / 2, F * v[:, 1] / v[:, 2] + H / 2], -1)
+    fn = np.cross(v[faces[:, 1]] - v[faces[:, 0]], v[faces[:, 2]] - v[faces[:, 0]])
+    vn = np.zeros_like(v); np.add.at(vn, faces.reshape(-1), np.repeat(fn, 3, 0)); vn /= np.linalg.norm(vn, axis=1, keepdims=True) + 1e-9
+    facing = (vn * v).sum(1) / np.linalg.norm(v, axis=1) < -0.25
+    ui = np.clip(uv.astype(int), 0, [W - 1, H - 1]); zb = np.full((H // 3 + 1, W // 3 + 1), np.inf)
+    np.minimum.at(zb, (ui[:, 1] // 3, ui[:, 0] // 3), v[:, 2])
+    vis = np.flatnonzero(facing & (v[:, 2] < zb[ui[:, 1] // 3, ui[:, 0] // 3] + 0.015))
+    px = frames[fi][ui[vis, 1], ui[vis, 0]]
+    for i, p in zip(vis, px): samples[i].append(p)
+ref = np.array([REF[n] for n in names], float)
+lab = np.full(NV, -1)
+for i, s in enumerate(samples):
+    if len(s) >= 2:
+        c = np.median(np.array(s, float), 0)
+        d = np.linalg.norm(ref - c, axis=1)
+        if d.min() < 80: lab[i] = int(np.argmin(d))           # background / shadow colours stay unknown
+adj = [set() for _ in range(NV)]
+for a, b, c in faces: adj[a] |= {b, c}; adj[b] |= {a, c}; adj[c] |= {a, b}
+adj = [np.array(list(s)) for s in adj]
+for it in range(60):                                          # fill unknowns, then majority-smooth the borders
+    new = lab.copy()
+    for i in range(NV):
+        nb = lab[adj[i]]; nb = nb[nb >= 0]
+        if len(nb) == 0: continue
+        cnt = np.bincount(nb, minlength=len(names))
+        if lab[i] < 0 or (it >= 40 and cnt.max() > len(nb) * 0.6): new[i] = int(np.argmax(cnt))
+    lab = new
+lab[lab < 0] = names.index("skin")
+print({n: int((lab == k).sum()) for k, n in enumerate(names)})
+np.save(f"{fit}/labels.npy", lab.astype(np.int8))
+col = np.array([PAL[n] for n in names], np.float32)[lab]
+np.save(f"{fit}/colors.npy", col)
