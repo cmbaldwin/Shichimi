@@ -61,6 +61,10 @@ region = np.where(np.char.startswith(dom, "c_head") | np.char.startswith(dom, "c
          np.where(np.char.startswith(dom, "c_spine") | np.char.endswith(dom, "clavicle"), "torso",
          np.where((dom == "root") | np.char.startswith(dom, "l_upleg") | np.char.startswith(dom, "r_upleg"), "hips", "limb")))
 allowed = {"head": ("hair", "skin"), "torso": ("shirt", "skin", "shorts"), "hips": ("shorts", "skin", "shirt"), "limb": ("skin",)}
+_v, _sk = MHR.from_files(device=torch.device("cpu"), lod=1)(torch.zeros(1, 45), torch.zeros(1, 204), torch.zeros(1, 72))
+eye_y = float(_sk[0, JN.index("l_eye"), 1]) / 100
+region[(region == "head") & (_v[0, :, 1].numpy() / 100 < eye_y)] = "face"          # short hair: scalp above the eye line
+allowed["face"] = ("skin",)
 for r, ok in allowed.items():
     bad = (region == r) & ~np.isin(lab, [names.index(n) for n in ok]); lab[bad] = names.index("skin")
 print({n: int((lab == k).sum()) for k, n in enumerate(names)})

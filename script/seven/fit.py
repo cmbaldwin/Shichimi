@@ -117,7 +117,7 @@ masks = np.unpackbits(D["mask_bits"], axis=1)[:, :H * W].reshape(T, H, W)
 NAME = os.path.splitext(os.path.basename(a.clip))[0]; PROP = props.MANIFEST.get(NAME)
 if PROP:                                   # the chair/wall is in the figure mask: keep only what the body can explain
     PROPF, STATIC = props.static_prop_mask(masks, project(torch.tensor(VS[:, ::3], dtype=torch.float32)).numpy())
-    masks = masks & ~PROPF; PROPMASK = PROPF.any(0); FIGURE = masks.any(0)
+    masks = masks & ~PROPF; PROPMASK = PROPF.any(0); FIGURE = masks.all(0)   # a prop can only hide where the body ALWAYS is
     print("prop", PROP, "static prop pixels", int(PROPMASK.sum()))
 dist_out = np.stack([cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5) for m in masks])   # px to the figure
 def contour_pts(m, n=220):
