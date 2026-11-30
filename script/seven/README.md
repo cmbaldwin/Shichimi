@@ -35,3 +35,12 @@ script/seven/escalante.sh status
 `batch.sh` is resumable (a stage is skipped when its output exists) and shards with `SHARD=i/n`. `FIT_ARGS=--reuse-stage1`
 reuses a clip's cached stage 1 when its start pose is unchanged. Vertex caches (`verts.npy`, ~50 MB a clip) stay on
 the machine that fitted; anything can regenerate them from `fit.npz`.
+
+## Outfit variants (no SAM, no fit)
+
+`outfit.json` is the Seven-matched default. A variant is another outfit file plus a tag, so nothing is overwritten:
+`paint.py fit --outfit outfit_style.json --tag style` writes `masks_style.npy`, and `render.py ... --outfit outfit_style.json
+--tag style` reads it. `style.sh [clip ...]` does paint + Cycles final + QA for every fitted clip into `final_style/` and
+`tmp/seven/qa/<clip>_style{,_loop}.{mp4,png}`; `YIELD=1` makes it wait while a base fit runs. On Escalante:
+`escalante.sh style push-ups chair-squats` (now) and `escalante.sh style-queue` (all clips, nice 19, behind the base batch).
+Cost: about 12.5 s a frame on Escalante (Cycles, 24 samples, 512 px), about 37 min a clip.
