@@ -89,6 +89,9 @@ pm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.5
 for i, (c, h, yaw) in enumerate(PR["boxes"]):          # solid props: same boxes the fit kept the body out of
     bpy.ops.mesh.primitive_cube_add(size=2, location=c, rotation=(0, 0, yaw)); o = bpy.context.object
     o.scale = h; o.name = f"prop{i}"; o.data.materials.append(pm)
+    if PR.get("kind") == "chair":                       # moulded look: rounded edges (render only; physics stays boxes)
+        bpy.ops.object.transform_apply(scale=True); bv = o.modifiers.new("round", "BEVEL"); bv.width = 0.008; bv.segments = 3
+        o.data.shade_smooth()
     o.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT").data.foreach_set("color", list(pcol) * 8)
 
 cd = bpy.data.cameras.new("cam"); cd.sensor_fit = "HORIZONTAL"; cd.sensor_width = 36

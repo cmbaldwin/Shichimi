@@ -6,10 +6,10 @@ MANIFEST = json.load(open(os.path.join(os.path.dirname(__file__), "props.json"))
 
 def chair(h, x, y, yaw):
     """seat top at height h, seat centre (x, y); the backrest is on the seat's local -y side."""
-    s = 0.22; legh = h - 0.04
-    parts = [((0, 0, h - 0.02), (s, s, 0.02))]
-    parts += [((sx * (s - 0.03), sy * (s - 0.03), legh / 2), (0.015, 0.015, legh / 2)) for sx in (-1, 1) for sy in (-1, 1)]
-    parts += [((0, -s + 0.015, h + 0.22), (s - 0.01, 0.015, 0.22))]
+    s = 0.22; legh = h - 0.03                  # Seven's chair (step-ups clip): thin seat, thin legs, full-width 0.48 m back
+    parts = [((0, 0, h - 0.015), (s, s, 0.015))]
+    parts += [((sx * (s - 0.025), sy * (s - 0.025), legh / 2), (0.011, 0.011, legh / 2)) for sx in (-1, 1) for sy in (-1, 1)]
+    parts += [((0, -s + 0.012, h + 0.24), (s, 0.012, 0.24))]
     c, sn = np.cos(yaw), np.sin(yaw)
     return [((x + c * px - sn * py, y + sn * px + c * py, pz), hf, yaw) for (px, py, pz), hf in parts]
 
