@@ -6,6 +6,7 @@
 #        script/seven/escalante.sh start [i/n]   nohup nice batch (POST_ONLY, SHARD default 0/1), log ~/seven-render/batch.log
 #        script/seven/escalante.sh pull      QA outputs and fit results back into tmp/seven (vertex caches stay there)
 #        script/seven/escalante.sh sync      push + pull (run periodically, e.g. `while :; do ... sync; sleep 900; done`)
+#        script/seven/escalante.sh style clip...  |  style-queue  |  style-stop     (outfit_style.json variant renders)
 #        script/seven/escalante.sh status | stop
 set -e
 cd "$(dirname "$0")/../.."
@@ -39,11 +40,20 @@ start)  # loops: every pass picks up sam.npz pushed since; clips already finishe
         echo started" ;;
 pull)   # clips fitted on this Mac (local verts.npy) keep their own fit; the ranked QA sheet is rebuilt here over all clips
   KEEP=$(for v in tmp/seven/*/fit/verts.npy; do [ -f "$v" ] && echo "--exclude=/$(basename "$(dirname "$(dirname "$v")")")/fit/"; done)
-  $RSYNC "$E" $KEEP --exclude='verts.npy' --exclude='verts.pc2' --exclude='ren/' --exclude='final/' --exclude='sam.npz' \
+  $RSYNC "$E" $KEEP --exclude='verts.npy' --exclude='verts.pc2' --exclude='ren/' --exclude='final*/' --exclude='sam.npz' \
     --exclude='scene.blend' --exclude='summary.tsv' --exclude='index.png' "$H:$R/tmp/seven/" tmp/seven/
   tmp/sam3d/sam-3d-body/.venv/bin/python script/seven/qa_sheet.py | head -1 ;;
+style)  # outfit variant now for the given clips (their fits, incl. vertex caches made on this Mac, are copied up first)
+  shift; for c in "$@"; do $RSYNC "$E" tmp/seven/$c/fit/ "$H:$R/tmp/seven/$c/fit/"; done
+  $SSH "cd $R && nohup nice -n 10 env PY=venv/bin/python BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender \
+        script/seven/style.sh $* >> style.log 2>&1 < /dev/null & echo started" ;;
+style-queue)  # every fitted clip, lowest priority, yields while a base fit runs; repeats as new clips are fitted
+  $SSH "cd $R && nohup nice -n 19 sh -c 'while :; do env YIELD=1 PY=venv/bin/python \
+        BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender script/seven/style.sh; sleep 900; done' >> style.log 2>&1 < /dev/null &
+        echo queued" ;;
 sync) "$0" push && "$0" pull ;;
-status) $SSH "tail -5 $R/batch.log; find $R/tmp/seven -name qa.json | wc -l; pgrep -fl 'fit.py|Blender' | cut -c1-90" ;;
+status) $SSH "tail -5 $R/batch.log; tail -2 $R/style.log 2>/dev/null; find $R/tmp/seven -name qa.json | wc -l; pgrep -fl 'fit.py|Blender' | cut -c1-90" ;;
 stop) $SSH "pkill -f 'while :; do env POST_ONLY'; pkill -f script/seven/batch.sh; pkill -f script/seven/fit.py; true" ;;
+style-stop) $SSH "pkill -f 'while :; do env YIELD'; pkill -f script/seven/style.sh; true" ;;
 *) sed -n '2,10p' "$0"; exit 1 ;;
 esac

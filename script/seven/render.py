@@ -1,5 +1,5 @@
 """Stage 3 (Blender): fit dir -> frames.
-usage: Blender -b -P render.py -- fit_dir out_dir [--final] [--samples 32] [--outfit outfit.json] [--size 512] [--still N]
+usage: Blender -b -P render.py -- fit_dir out_dir [--final] [--samples 32] [--outfit outfit.json --tag style] [--size 512] [--still N]
 Mesh = MHR lod1 driven by a PC2 point cache (exact fitted vertices incl. pose correctives), the source camera
 reproduced from the fit, solid props from props.json.
 Default: Workbench QA render (vertex colours). --final: Cycles, soft light, one material per outfit part (skin, shirt,
@@ -15,7 +15,8 @@ size = int(opt("--size", 512)); FINAL = "--final" in argv
 OUTFIT = json.load(open(opt("--outfit", os.path.join(os.path.dirname(os.path.abspath(__file__)), "outfit.json"))))
 V = np.load(f"{fit}/verts.npy"); Fc = np.load(f"{fit}/faces.npy")
 cam = json.load(open(f"{fit}/cam.json")); N, NV = V.shape[:2]
-M = np.load(f"{fit}/masks.npy") if os.path.exists(f"{fit}/masks.npy") else None     # (NV, 3) shirt, shorts, hair
+TAG = ("_" + opt("--tag", "")) if "--tag" in argv else ""     # outfit variant made by `paint.py --tag`
+M = np.load(f"{fit}/masks{TAG}.npy") if os.path.exists(f"{fit}/masks{TAG}.npy") else None     # (NV, 3) shirt, shorts, hair
 PARTS = ("shirt", "shorts", "hair")
 BG = (0.0075, 0.0105, 0.018)                           # source navy (sRGB 21,27,37) in linear
 
@@ -45,6 +46,7 @@ def principled(nt, spec):
     if spec.get("subsurface"):
         b.inputs["Subsurface Weight"].default_value = spec["subsurface"]; b.inputs["Subsurface Radius"].default_value = (0.4, 0.2, 0.1)
         b.inputs["Subsurface Scale"].default_value = 0.02
+    if spec.get("sheen"): b.inputs["Sheen Weight"].default_value = spec["sheen"]          # performance-fabric sheen
     # ponytail: plain colours only; a user photo / garment texture becomes an Image Texture on `spec["image"]` here
     return b.outputs[0]
 
@@ -62,8 +64,8 @@ if M is not None:
 nt.links.new(shader, nt.nodes["Material Output"].inputs["Surface"])
 me.materials.append(mat)
 
-if os.path.exists(f"{fit}/hair_shell.npy") and OUTFIT["garment"].get("hair_thickness"):
-    hs = np.load(f"{fit}/hair_shell.npy")             # hair volume: the scalp pushed out along its normals, same animation
+if os.path.exists(f"{fit}/hair_shell{TAG}.npy") and OUTFIT["garment"].get("hair_thickness"):
+    hs = np.load(f"{fit}/hair_shell{TAG}.npy")             # hair volume: the scalp pushed out along its normals, same animation
     hm = me.copy(); hm.name = "hair"; hair = bpy.data.objects.new("hair", hm); sc.collection.objects.link(hair)
     vg = hair.vertex_groups.new(name="hair")
     for i in np.flatnonzero(hs > 0.02): vg.add([int(i)], float(hs[i]), "REPLACE")
