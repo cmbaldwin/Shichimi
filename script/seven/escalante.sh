@@ -1,0 +1,45 @@
+#!/bin/sh
+# Escalante (always-on M1, 8 GB) runs the post-SAM stages of the Seven batch: fit, paint, QA render.
+# SAM stays on this Mac: its weights are HF-gated and no token or credential is copied to Escalante.
+# usage: script/seven/escalante.sh setup     Blender 4.4.3 + py3.12 venv (torch, pymomentum-cpu, mhr) under ~/seven-render
+#        script/seven/escalante.sh push      code, cropped clips, sam.npz + cached stage 1 for every clip that has them
+#        script/seven/escalante.sh start [i/n]   nohup nice batch (POST_ONLY, SHARD default 0/1), log ~/seven-render/batch.log
+#        script/seven/escalante.sh pull      QA outputs and fit results back into tmp/seven (vertex caches stay there)
+#        script/seven/escalante.sh sync      push + pull (run periodically, e.g. `while :; do ... sync; sleep 900; done`)
+#        script/seven/escalante.sh status | stop
+set -e
+cd "$(dirname "$0")/../.."
+H=escalante@escalante.tailabd61f.ts.net; O="-o HostKeyAlias=192.168.11.2 -o ConnectTimeout=15"; R=seven-render
+SSH="ssh $O $H"; RSYNC="rsync -az -e"; E="ssh $O"
+case "$1" in
+setup)
+  $SSH "set -e; mkdir -p $R/tmp/seven/qa $R/seven-minute-workout-excercise-catalog/cropped ~/Applications
+    if [ ! -d ~/Applications/Blender.app ]; then
+      curl -sL -o /tmp/blender.dmg https://download.blender.org/release/Blender4.4/blender-4.4.3-macos-arm64.dmg
+      hdiutil attach -nobrowse -quiet /tmp/blender.dmg -mountpoint /tmp/blmount
+      cp -R /tmp/blmount/Blender.app ~/Applications/; hdiutil detach -quiet /tmp/blmount; rm /tmp/blender.dmg
+    fi
+    cd $R; [ -x venv/bin/python ] || { /opt/homebrew/bin/uv venv -q --python 3.12 venv
+      /opt/homebrew/bin/uv pip install -q -p venv/bin/python torch numpy scipy opencv-python-headless pymomentum-cpu mhr; }"
+  SP=$(tmp/sam3d/sam-3d-body/.venv/bin/python -c 'import site; print(site.getsitepackages()[0])')
+  RSP=$($SSH "$R/venv/bin/python -c 'import site; print(site.getsitepackages()[0])'")
+  $RSYNC "$E" "$SP/assets/" "$H:$RSP/assets/"                   # public MHR rig assets (Apache-2.0), not the SAM weights
+  $SSH "cd $R && venv/bin/python -c 'import torch; from mhr.mhr import MHR; MHR.from_files(device=torch.device(\"cpu\"), lod=1); print(\"mhr ok\")'
+        ~/Applications/Blender.app/Contents/MacOS/Blender -b --version | head -1" ;;
+push)
+  $RSYNC "$E" --delete script/seven/ "$H:$R/script/seven/"
+  $RSYNC "$E" seven-minute-workout-excercise-catalog/cropped/ "$H:$R/seven-minute-workout-excercise-catalog/cropped/"
+  $RSYNC "$E" --include='*/' --include='sam.npz' --include='fit/' --include='fit/stage1.npz' --exclude='*' \
+    tmp/seven/ "$H:$R/tmp/seven/" ;;
+start)
+  $SSH "cd $R && nohup nice -n 10 env POST_ONLY=1 SHARD=${2:-0/1} FIT_ARGS=--reuse-stage1 PY=venv/bin/python \
+        BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender script/seven/batch.sh > batch.log 2>&1 < /dev/null &
+        echo started" ;;
+pull)
+  $RSYNC "$E" --exclude='verts.npy' --exclude='verts.pc2' --exclude='ren/' --exclude='final/' --exclude='sam.npz' \
+    --exclude='scene.blend' "$H:$R/tmp/seven/" tmp/seven/ ;;
+sync) "$0" push && "$0" pull ;;
+status) $SSH "tail -5 $R/batch.log; ls $R/tmp/seven/*/fit/qa.json 2>/dev/null | wc -l; pgrep -fl 'fit.py|Blender' | cut -c1-90" ;;
+stop) $SSH "pkill -f script/seven/batch.sh; pkill -f script/seven/fit.py; true" ;;
+*) sed -n '2,10p' "$0"; exit 1 ;;
+esac

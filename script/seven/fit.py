@@ -33,7 +33,15 @@ MP = D["mhr_model_params"].astype(np.float64)
 ID = torch.tensor(np.median(MP[:, NPOSE:], 0), dtype=torch.float32)
 SHAPE = torch.tensor(np.median(D["shape_params"], 0), dtype=torch.float32)[None]
 EXPR = torch.zeros(1, 72)
-P0 = MP[:, :NPOSE].copy(); P0[:, 3:] = np.unwrap(P0[:, 3:], axis=0)
+def euler_near(e, ref):
+    """the form of root Euler angles e (two branches, (a,b,c) ~ (a+pi, pi-b, c+pi), each mod 2pi) nearest to ref."""
+    best = None
+    for c in (e, e + np.array([np.pi, np.pi - 2 * e[1], np.pi])):
+        c = ref + (c - ref + np.pi) % (2 * np.pi) - np.pi
+        if best is None or np.abs(c - ref).sum() < np.abs(best - ref).sum(): best = c
+    return best
+P0 = MP[:, :NPOSE].copy(); P0[:, 6:] = np.unwrap(P0[:, 6:], axis=0)
+for f in range(1, len(P0)): P0[f, 3:6] = euler_near(P0[f, 3:6], P0[f - 1, 3:6])   # root: one continuous branch (spins!)
 # SAM occasionally flips a redundant twist pair (forearm twist vs wrist) for a frame or two: the hand barely moves but the
 # forearm mesh pops. A running median (7 frames at 60 fps) removes such outliers and keeps real motion edges.
 from scipy.ndimage import median_filter
@@ -204,11 +212,15 @@ def run(iters, lr):
             print(i, f"{tot.item():.3f}", {k: round(v.item(), 4) for k, v in L.items()}, flush=True)
 
 os.makedirs(a.out, exist_ok=True)
-if os.path.exists(f"{a.out}/stage1.npz") and "--reuse-stage1" in sys.argv:    # dev: iterate on contacts without stage 1
-    z = np.load(f"{a.out}/stage1.npz"); dP.data[:] = torch.tensor(z["dP"]); dT.data[:] = torch.tensor(z["dT"])
+z = np.load(f"{a.out}/stage1.npz") if os.path.exists(f"{a.out}/stage1.npz") and a.reuse_stage1 else None
+def _old_p0():                                  # caches from before the root-branch fix stored no P0: rebuild that start
+    o = MP[:, :NPOSE].copy(); o[:, 3:] = np.unwrap(o[:, 3:], axis=0)
+    return median_filter(o, size=(7 if FR[1] - FR[0] == 1 else 3, 1), mode="nearest")
+if z is not None and np.allclose(z["P0"] if "P0" in z else _old_p0(), P0, atol=1e-4):   # same start pose only
+    dP.data[:] = torch.tensor(z["dP"]); dT.data[:] = torch.tensor(z["dT"]); print("stage 1 reused")
 else:
     run(a.iters // 2, 5e-3)
-    np.savez(f"{a.out}/stage1.npz", dP=dP.detach().numpy(), dT=dT.detach().numpy())
+    np.savez(f"{a.out}/stage1.npz", dP=dP.detach().numpy(), dT=dT.detach().numpy(), P0=P0)
 
 # ---- contacts from the stage-1 motion. A limb is planted while its lowest patch is still IN THE IMAGE (SAM's 2D is
 # reliable, its depth is not) and roughly near the floor; each run then gets one fixed spot on the floor.
@@ -349,15 +361,18 @@ with torch.no_grad():
 run(a.iters - a.iters // 2, 2e-3)
 
 # ---- resample to every source frame (cubic in parameter space), close the loop, export world-space vertices
+def wrapd(d, cols=slice(0, 3)):
+    """differences with the root rotation (first 3 columns) wrapped to +-pi: a full turn is no difference."""
+    d = d.copy(); d[..., cols] = (d[..., cols] + np.pi) % (2 * np.pi) - np.pi; return d
 def find_loop(X, min_len=60, overlap=30):
     """period L and start s of the best repeat in X (frames x features), or (0, len) when the motion does not repeat."""
     n = len(X); lags = np.arange(min_len, n - overlap)
     if len(lags) == 0: return 0, n
-    d = np.array([np.abs(X[L:] - X[:-L]).mean() for L in lags])
+    d = np.array([np.abs(wrapd(X[L:] - X[:-L])).mean() for L in lags])
     L = int(lags[np.argmin(d)])
     if d.min() > 0.35 * np.median(d): return 0, n                       # nothing repeats closely enough
     K = min(20, L // 4); dX = np.gradient(X, axis=0)
-    cost = [np.abs(X[s] - X[s + L]).mean() + 3 * np.abs(dX[s] - dX[s + L]).mean() for s in range(K, n - L)]
+    cost = [np.abs(wrapd(X[s] - X[s + L])).mean() + 3 * np.abs(dX[s] - dX[s + L]).mean() for s in range(K, n - L)]
     return K + int(np.argmin(cost)), L
 
 with torch.no_grad():
@@ -369,13 +384,20 @@ with torch.no_grad():
         K = min(20, LOOP // 4)
         for i in range(K):
             e = S0 + LOOP - K + i; w = 3 * ((i + 1) / K) ** 2 - 2 * ((i + 1) / K) ** 3
-            Pf[e] += w * (Pf[e - LOOP] - Pf[e]); tf[e] += w * (tf[e - LOOP] - tf[e])
+            tgt = Pf[e - LOOP].copy(); tgt[3:6] = euler_near(tgt[3:6], Pf[e, 3:6])
+            Pf[e] += w * (tgt - Pf[e]); tf[e] += w * (tf[e - LOOP] - tf[e])
     else:                                      # no period (holds, one-offs): ramp the end so it flows into frame 0
         K = min(30, NF // 6)
+        deltas = []
         for X in (Pf, tf):
-            delta = X[0] - X[-1] - (X[1] - X[0])
-            for i in range(K):
-                u = (i + 1) / K; X[NF - K + i] += (3 * u ** 2 - 2 * u ** 3) * delta
+            first = X[0].copy(); second = X[1].copy()
+            if X is Pf: first[3:6] = euler_near(first[3:6], X[-1, 3:6]); second[3:6] = euler_near(second[3:6], first[3:6])
+            deltas.append(first - X[-1] - (second - first))
+        if np.abs(deltas[0][3:6]).max() < 0.35 and np.linalg.norm(deltas[1]) < 0.08:   # small: invent nothing big
+            for X, delta in zip((Pf, tf), deltas):
+                for i in range(K):
+                    u = (i + 1) / K; X[NF - K + i] += (3 * u ** 2 - 2 * u ** 3) * delta
+        else: print("loop: end is far from the start (e.g. a turn that lands elsewhere): left as is, QA flags the seam")
     Pf, tf = Pf[S0:S0 + LOOP], tf[S0:S0 + LOOP]
     print(f"loop: frames {S0}-{S0 + LOOP - 1} ({LOOP / fps:.2f} s)" if LOOP < NF else "loop: none found, full clip")
     V = []
