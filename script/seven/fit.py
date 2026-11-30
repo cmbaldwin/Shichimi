@@ -393,4 +393,17 @@ json.dump({"focal_px": F, "width": W, "height": H, "fps": fps, "cam_pos": cam_po
 np.savez(f"{a.out}/fit.npz", pose=Pf, cam_t=tf, loop_start=S0, identity=ID.numpy(), shape=SHAPE.numpy(), RW=RW, ORG=ORG,
          contact_runs=np.array([(FR[r[1]], FR[r[2]]) for r in RUNS]), sam_frames=FR)
 json.dump({"kind": PROP, "boxes": [[list(map(float, c)), list(map(float, h)), float(y)] for c, h, y in PROPS]}, open(f"{a.out}/props.json", "w"))
+# ---- QA numbers for the batch sheet: floor penetration, planted-limb drift, loop seam jump (worst first in qa_sheet.py)
+drift = 0.0
+for patch, i, e, n_s, d_s in RUNS:
+    f0, f1 = max(FR[i] - S0, 0), min(FR[e] - S0, LOOP - 1)        # run in exported (loop) frames
+    if f1 - f0 < 4: continue
+    c = Vw[f0:f1 + 1, patch.numpy()].mean(1); nw = RW @ n_s.numpy()
+    c = c - (c @ nw)[:, None] * nw                                # in-plane part
+    drift = max(drift, float(np.linalg.norm(c - c.mean(0), axis=1).max()))
+steps = np.linalg.norm(np.diff(Vw, axis=0), axis=-1).max(1)
+qa = {"penetration_cm": round(float(-min(lo.min(), 0)) * 100, 2), "drift_cm": round(drift * 100, 2),
+      "seam_ratio": round(float(np.linalg.norm(Vw[0] - Vw[-1], axis=-1).max() / max(np.median(steps), 1e-6)), 2),
+      "loop_s": round(LOOP / fps, 2), "periodic": bool(LOOP < NF), "contact_runs": len(RUNS), "prop": PROP}
+json.dump(qa, open(f"{a.out}/qa.json", "w")); print("qa", qa)
 print("wrote", a.out)

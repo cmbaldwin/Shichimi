@@ -22,3 +22,4 @@ for n in $names; do
   st=$(python3 -c "import json; print(json.load(open('$d/fit/cam.json')).get('start', 0))")
   script/seven/compare.sh $CAT/$n.mov $d/ren tmp/seven/qa/$n $st > /dev/null && grep -E "^contact|lowest" $d/fit.log | sed "s/^/   /"
 done
+$PY script/seven/qa_sheet.py   # ranked QA: tmp/seven/qa/summary.tsv + index.png
