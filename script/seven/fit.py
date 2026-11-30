@@ -307,9 +307,10 @@ with torch.no_grad():
                     cg.append(((lp - ORG) @ RW.T)[(sp < 2 * STILL) & (hh > 0.25) & (hh < 0.75) & near_prop[px[:, 1], px[:, 0]]])
                 cg = np.concatenate(cg)
                 if len(cg) >= 5: c = cg; break
-            hs = float(np.clip(np.median(c[:, 2]), 0.35, 0.6)) if len(c) >= 5 else 0.46
+            hs = float(np.clip(np.median(c[:, 2]), 0.40, 0.50)) if len(c) >= 5 else 0.45
             xy0 = np.median(c[:, :2], 0) if len(c) >= 5 else W1[..., :2].mean((0, 1))
-            iou, (hs, x, y, yaw) = props.fit_chair(np.clip(np.arange(hs - 0.06, hs + 0.061, 0.03), 0.35, 0.6), xy0, PROPMASK, to_px, FIGURE,
+            iou, (hs, x, y, yaw) = props.fit_chair(np.clip(np.arange(hs - 0.06, hs + 0.061, 0.03), 0.40, 0.50),   # Seven chair seat ~0.45 m
+                                                   xy0, PROPMASK, to_px, FIGURE,
                                                    body=W1[::4, ::25].reshape(-1, 3), support=c, person=W1[..., :2].mean((0, 1)),
                                                    seen=SEEN, to_depth=lambda pw: (pw @ RW + ORG)[:, 2])
             PROPS = props.chair(hs, x, y, yaw)

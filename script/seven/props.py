@@ -69,7 +69,7 @@ def fit_chair(hs, xy0, prop_mask, to_px, hidden=None, body=None, support=None, p
     """grid search seat height (from hs), centre and yaw so the chair's silhouette matches the static prop mask.
     Chair pixels inside `hidden` (where the body may cover it) are not counted against it; the chair may not contain
     `body` points (world, sampled over the clip) and `support` points should rest on its seat. With `person` (mean body
-    xy) the seat front faces the person and only +-15 deg is searched. `seen` = (px, depth) of body samples that the
+    xy) the seat front faces the person within +-60 deg. `seen` = (px, depth) of body samples that the
     source shows unoccluded: the chair may not be in front of them. Returns (score, (h, x, y, yaw))."""
     def facing(x, y):                         # local +y (front) towards the person
         return np.arctan2(-(person[0] - x), person[1] - y)
@@ -85,8 +85,8 @@ def fit_chair(hs, xy0, prop_mask, to_px, hidden=None, body=None, support=None, p
             top = b[0]; v -= 0.3 * (~inside([((top[0][0], top[0][1], top[0][2] + 0.03), (top[1][0] + 0.03, top[1][1] + 0.03, 0.06), top[2])], support)).mean()
         return v
     for first, (step, span) in zip((True, False), ((0.06, 0.6), (0.02, 0.08))):
-        if first: cx, cy = xy0; hset = hs; dy = np.radians(np.arange(0, 360, 15) if person is None else np.arange(-15, 16, 15))
-        else: h0, cx, cy, y0 = best[1]; y0 = float(np.arctan2(np.sin(y0), np.cos(y0))); hset = [h0 - 0.02, h0, h0 + 0.02]; dy = np.radians(np.arange(-12, 13, 3))
+        if first: cx, cy = xy0; hset = hs; dy = np.radians(np.arange(0, 360, 15) if person is None else np.arange(-60, 61, 15))   # roughly facing the person
+        else: h0, cx, cy, y0 = best[1]; y0 = float(np.arctan2(np.sin(y0), np.cos(y0))); hset = np.clip([h0 - 0.02, h0, h0 + 0.02], min(hs), max(hs)); dy = np.radians(np.arange(-12, 13, 3))
         for h in hset:
             for x in np.arange(cx - span, cx + span + 1e-6, step):
                 for y in np.arange(cy - span, cy + span + 1e-6, step):
