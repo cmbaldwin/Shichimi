@@ -32,11 +32,12 @@ push)
   $RSYNC "$E" seven-minute-workout-excercise-catalog/cropped/ "$H:$R/seven-minute-workout-excercise-catalog/cropped/"
   $RSYNC "$E" --include='*/' --include='sam.npz' --include='fit/' --include='fit/stage1.npz' --exclude='*' \
     tmp/seven/ "$H:$R/tmp/seven/" ;;
-start)  # loops: every pass picks up sam.npz pushed since; clips already finished on this Mac (local qa.json) are skipped
+start)  # loops, in order: male base (new sam.npz since last pass), then the female base set; clips finished on this Mac skipped
   TODO=$(ls seven-minute-workout-excercise-catalog/cropped | grep '\.mov$' | sed 's/\.mov$//' | while read c; do
          [ -f tmp/seven/$c/fit/qa.json ] || echo $c; done | tr '\n' ' ')
-  $SSH "cd $R && nohup nice -n 10 sh -c 'while :; do env POST_ONLY=1 SHARD=${2:-0/1} FIT_ARGS=--reuse-stage1 PY=venv/bin/python \
-        BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender script/seven/batch.sh $TODO; sleep 600; done' >> batch.log 2>&1 < /dev/null &
+  ENV="POST_ONLY=1 SHARD=${2:-0/1} FIT_ARGS=--reuse-stage1 PY=venv/bin/python BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender"
+  $SSH "cd $R && nohup nice -n 10 sh -c 'while :; do env $ENV script/seven/batch.sh $TODO; env FIGURE=female $ENV script/seven/batch.sh;
+        sleep 600; done' >> batch.log 2>&1 < /dev/null &
         echo started" ;;
 pull)   # clips fitted on this Mac (local verts.npy) keep their own fit; the ranked QA sheet is rebuilt here over all clips
   KEEP=$(for v in tmp/seven/*/fit/verts.npy; do [ -f "$v" ] && echo "--exclude=/$(basename "$(dirname "$(dirname "$v")")")/fit/"; done)
@@ -47,9 +48,11 @@ style)  # outfit variant now for the given clips (their fits, incl. vertex cache
   shift; for c in "$@"; do $RSYNC "$E" tmp/seven/$c/fit/ "$H:$R/tmp/seven/$c/fit/"; done
   $SSH "cd $R && nohup nice -n 10 env PY=venv/bin/python BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender \
         script/seven/style.sh $* >> style.log 2>&1 < /dev/null & echo started" ;;
-style-queue)  # every fitted clip, lowest priority, yields while a base fit runs; repeats as new clips are fitted
-  $SSH "cd $R && nohup nice -n 19 sh -c 'while :; do env YIELD=1 PY=venv/bin/python \
-        BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender script/seven/style.sh; sleep 900; done' >> style.log 2>&1 < /dev/null &
+style-queue)  # lowest priority, yields while any base fit runs: app clips (both figures) first, then every other clip
+  APP=$(grep -v '^#' script/seven/app_clips.txt | tr '\n' ' ')
+  ENV="YIELD=1 PY=venv/bin/python BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender"
+  $SSH "cd $R && nohup nice -n 19 sh -c 'while :; do env $ENV script/seven/style.sh $APP; env FIGURE=female $ENV script/seven/style.sh $APP;
+        env $ENV script/seven/style.sh; env FIGURE=female $ENV script/seven/style.sh; sleep 900; done' >> style.log 2>&1 < /dev/null &
         echo queued" ;;
 sync) "$0" push && "$0" pull ;;
 status) $SSH "tail -5 $R/batch.log; tail -2 $R/style.log 2>/dev/null; find $R/tmp/seven -name qa.json | wc -l; pgrep -fl 'fit.py|Blender' | cut -c1-90" ;;

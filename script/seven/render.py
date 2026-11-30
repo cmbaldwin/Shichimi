@@ -1,5 +1,5 @@
 """Stage 3 (Blender): fit dir -> frames.
-usage: Blender -b -P render.py -- fit_dir out_dir [--final] [--samples 32] [--outfit outfit.json --tag style] [--size 512] [--still N]
+usage: Blender -b -P render.py -- fit_dir out_dir [--final] [--samples 32] [--outfit outfit.json --tag style] [--size 512] [--still N] [--frames N] [--no-subsurf]
 Mesh = MHR lod1 driven by a PC2 point cache (exact fitted vertices incl. pose correctives), the source camera
 reproduced from the fit, solid props from props.json.
 Default: Workbench QA render (vertex colours). --final: Cycles, soft light, one material per outfit part (skin, shirt,
@@ -102,7 +102,7 @@ co = bpy.data.objects.new("cam", cd); sc.collection.objects.link(co); sc.camera 
 R = Matrix(cam["cam_rot_world_from_cv"]) @ Matrix(((1, 0, 0), (0, -1, 0), (0, 0, -1)))   # Blender camera looks down -Z, +Y up
 co.matrix_world = Matrix.Translation(cam["cam_pos"]) @ R.to_4x4()
 
-sc.render.fps = int(round(cam["fps"])); sc.frame_start, sc.frame_end = 1, N
+sc.render.fps = int(round(cam["fps"])); sc.frame_start, sc.frame_end = 1, min(N, int(opt("--frames", N)))   # --frames: timing tests
 sc.render.resolution_x = size; sc.render.resolution_y = int(round(size * cam["height"] / cam["width"]))
 sc.view_settings.view_transform = "Standard"
 sc.world = bpy.data.worlds.new("w"); sc.world.color = BG
@@ -113,7 +113,7 @@ if FINAL:
     sc.cycles.device = "GPU"; sc.cycles.samples = int(opt("--samples", 32)); sc.cycles.adaptive_threshold = 0.02; sc.cycles.use_denoising = True
     sc.render.film_transparent = True; floor.is_shadow_catcher = True
     for o in (body, bpy.data.objects.get("hair")):
-        if o: o.modifiers.new("smooth", "SUBSURF").render_levels = 1
+        if o and "--no-subsurf" not in argv: o.modifiers.new("smooth", "SUBSURF").render_levels = 1
     sc.world.use_nodes = True
     bgn = sc.world.node_tree.nodes["Background"]; bgn.inputs["Color"].default_value = (0.35, 0.38, 0.45, 1); bgn.inputs["Strength"].default_value = 0.35
     def area(name, energy, size_, loc, rot):

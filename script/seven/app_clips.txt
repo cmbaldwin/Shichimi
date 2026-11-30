@@ -1,0 +1,29 @@
+# Seven clips closest to the app's 30 exercises (config/catalog/exercises.yml), rendered first in style/female passes.
+# slug -> clip; slugs with no close Seven clip are listed at the end, commented.
+jumping-jacks
+high-knees-running-in-place
+mountain-climbers
+burpees
+plie-squat-jumps
+lateral-skaters
+step-ups
+shadow-boxing
+squats
+wall-sit
+lunges
+lateral-lunges
+bridge-pose
+calf-raises
+plie-squats
+push-ups
+triceps-dips
+push-ups-with-rotation
+pike-push-ups
+shoulder-taps
+hand-walkouts
+crunches
+plank
+side-plank
+supine-bicycles
+supermans
+# no close Seven clip: knee_push_up, dead_bug, bird_dog, standing_knee_crunch (sumo_squat -> plie-squats above)
