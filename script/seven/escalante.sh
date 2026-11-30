@@ -31,9 +31,11 @@ push)
   $RSYNC "$E" seven-minute-workout-excercise-catalog/cropped/ "$H:$R/seven-minute-workout-excercise-catalog/cropped/"
   $RSYNC "$E" --include='*/' --include='sam.npz' --include='fit/' --include='fit/stage1.npz' --exclude='*' \
     tmp/seven/ "$H:$R/tmp/seven/" ;;
-start)
-  $SSH "cd $R && nohup nice -n 10 env POST_ONLY=1 SHARD=${2:-0/1} FIT_ARGS=--reuse-stage1 PY=venv/bin/python \
-        BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender script/seven/batch.sh > batch.log 2>&1 < /dev/null &
+start)  # loops: every pass picks up sam.npz pushed since; clips already finished on this Mac (local qa.json) are skipped
+  TODO=$(ls seven-minute-workout-excercise-catalog/cropped | grep '\.mov$' | sed 's/\.mov$//' | while read c; do
+         [ -f tmp/seven/$c/fit/qa.json ] || echo $c; done | tr '\n' ' ')
+  $SSH "cd $R && nohup nice -n 10 sh -c 'while :; do env POST_ONLY=1 SHARD=${2:-0/1} FIT_ARGS=--reuse-stage1 PY=venv/bin/python \
+        BL=\$HOME/Applications/Blender.app/Contents/MacOS/Blender script/seven/batch.sh $TODO; sleep 600; done' >> batch.log 2>&1 < /dev/null &
         echo started" ;;
 pull)   # clips fitted on this Mac (local verts.npy) keep their own fit; the ranked QA sheet is rebuilt here over all clips
   KEEP=$(for v in tmp/seven/*/fit/verts.npy; do [ -f "$v" ] && echo "--exclude=/$(basename "$(dirname "$(dirname "$v")")")/fit/"; done)
@@ -42,6 +44,6 @@ pull)   # clips fitted on this Mac (local verts.npy) keep their own fit; the ran
   tmp/sam3d/sam-3d-body/.venv/bin/python script/seven/qa_sheet.py | head -1 ;;
 sync) "$0" push && "$0" pull ;;
 status) $SSH "tail -5 $R/batch.log; find $R/tmp/seven -name qa.json | wc -l; pgrep -fl 'fit.py|Blender' | cut -c1-90" ;;
-stop) $SSH "pkill -f script/seven/batch.sh; pkill -f script/seven/fit.py; true" ;;
+stop) $SSH "pkill -f 'while :; do env POST_ONLY'; pkill -f script/seven/batch.sh; pkill -f script/seven/fit.py; true" ;;
 *) sed -n '2,10p' "$0"; exit 1 ;;
 esac
