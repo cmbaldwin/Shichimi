@@ -21,5 +21,5 @@ for n in $names; do
   mkdir -p $d/ren; [ -f $d/ren/f_0001.png ] || $BL -b -P script/seven/render.py -- $d/fit $d/ren > $d/render.log 2>&1 || { echo "render failed"; continue; }
   st=$(python3 -c "import json; print(json.load(open('$d/fit/cam.json')).get('start', 0))")
   script/seven/compare.sh $CAT/$n.mov $d/ren tmp/seven/qa/$n $st > /dev/null && grep -E "^contact|lowest" $d/fit.log | sed "s/^/   /"
+  $PY script/seven/qa_sheet.py > /dev/null 2>&1   # ranked QA after every clip: tmp/seven/qa/summary.tsv + index.png
 done
-$PY script/seven/qa_sheet.py   # ranked QA: tmp/seven/qa/summary.tsv + index.png
