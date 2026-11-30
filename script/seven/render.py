@@ -62,6 +62,21 @@ if M is not None:
 nt.links.new(shader, nt.nodes["Material Output"].inputs["Surface"])
 me.materials.append(mat)
 
+if os.path.exists(f"{fit}/hair_shell.npy") and OUTFIT["garment"].get("hair_thickness"):
+    hs = np.load(f"{fit}/hair_shell.npy")             # hair volume: the scalp pushed out along its normals, same animation
+    hm = me.copy(); hm.name = "hair"; hair = bpy.data.objects.new("hair", hm); sc.collection.objects.link(hair)
+    vg = hair.vertex_groups.new(name="hair")
+    for i in np.flatnonzero(hs > 0.02): vg.add([int(i)], float(hs[i]), "REPLACE")
+    c2 = hair.modifiers.new("cache", "MESH_CACHE"); c2.cache_format = "PC2"; c2.filepath = pc2; c2.frame_start = 1
+    c2.forward_axis = "POS_Y"; c2.up_axis = "POS_Z"
+    dp = hair.modifiers.new("volume", "DISPLACE"); dp.direction = "NORMAL"; dp.mid_level = 0.0
+    dp.strength = OUTFIT["garment"]["hair_thickness"]; dp.vertex_group = "hair"
+    mk = hair.modifiers.new("only", "MASK"); mk.vertex_group = "hair"; mk.threshold = 0.05
+    hmat = bpy.data.materials.new("hair"); hmat.use_nodes = True; nt2 = hmat.node_tree
+    nt2.links.new(principled(nt2, OUTFIT["hair"]), nt2.nodes["Material Output"].inputs["Surface"])
+    hm.materials.clear(); hm.materials.append(hmat)
+    hm.color_attributes["Col"].data.foreach_set("color", np.tile([*OUTFIT["hair"]["color"], 1], NV).astype(np.float32).ravel())
+
 bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); floor = bpy.context.object
 fm = bpy.data.materials.new("floor"); fm.use_nodes = True
 fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*BG, 1); floor.data.materials.append(fm)
@@ -92,7 +107,8 @@ if FINAL:
     for d in pr.devices: d.use = True
     sc.cycles.device = "GPU"; sc.cycles.samples = int(opt("--samples", 32)); sc.cycles.adaptive_threshold = 0.02; sc.cycles.use_denoising = True
     sc.render.film_transparent = True; floor.is_shadow_catcher = True
-    body.modifiers.new("smooth", "SUBSURF").render_levels = 1
+    for o in (body, bpy.data.objects.get("hair")):
+        if o: o.modifiers.new("smooth", "SUBSURF").render_levels = 1
     sc.world.use_nodes = True
     bgn = sc.world.node_tree.nodes["Background"]; bgn.inputs["Color"].default_value = (0.35, 0.38, 0.45, 1); bgn.inputs["Strength"].default_value = 0.35
     def area(name, energy, size_, loc, rot):

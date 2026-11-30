@@ -1,46 +1,47 @@
 {
  "skin": {
   "color": [
-   0.956,
-   0.597,
-   0.361
+   0.864,
+   0.465,
+   0.289
   ],
   "roughness": 0.55,
   "subsurface": 0.15
  },
  "shirt": {
   "color": [
-   0.019,
-   0.515,
-   0.546
+   0.004,
+   0.752,
+   0.592
   ],
   "roughness": 0.7
  },
  "shorts": {
   "color": [
-   0.896,
-   0.694,
-   0.708
+   0.5,
+   0.319,
+   0.319
   ],
   "roughness": 0.75
  },
  "hair": {
   "color": [
-   0.227,
-   0.093,
-   0.036
+   0.123,
+   0.04,
+   0.009
   ],
   "roughness": 0.6
  },
  "garment": {
-  "waist": 1.03,
-  "hem": 0.62,
+  "waist": 1.06,
+  "hem": 0.6,
   "overlap": 0.03,
   "neck_front": 0.09,
   "neck_back": 0.03,
   "strap_x": 0.095,
   "strap_w": 0.05,
   "hairline_front": 0.035,
-  "hairline_back": 0.04
+  "hairline_back": 0.04,
+  "hair_thickness": 0.045
  }
 }

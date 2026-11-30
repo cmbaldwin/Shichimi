@@ -38,6 +38,7 @@ head = np.char.startswith(dom, "c_head") | np.char.startswith(dom, "c_neck")
 hair = head * np.maximum(ss(y - (eye_y + G["hairline_front"]), 0.008), ss(head_z - 0.03 - z, 0.01) * ss(y - (eye_y - G["hairline_back"]), 0.008))
 M = np.stack([np.clip(shirt, 0, 1), shorts, hair], 1).astype(np.float32)
 np.save(f"{fit}/masks.npy", M)
+np.save(f"{fit}/hair_shell.npy", (hair * np.clip((y - eye_y) / 0.12, 0.25, 1)).astype(np.float32))   # volume: fuller on the crown
 lab = np.zeros(NV, np.int8); lab[M[:, 1] > 0.5] = 1; lab[M[:, 0] > 0.5] = 2; lab[M[:, 2] > 0.5] = 3   # skin, shorts, shirt, hair
 np.save(f"{fit}/labels.npy", lab)
 print("vertices: shirt", int((M[:, 0] > 0.5).sum()), "shorts", int((M[:, 1] > 0.5).sum()), "hair", int((M[:, 2] > 0.5).sum()))
