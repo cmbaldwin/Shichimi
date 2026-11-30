@@ -4,12 +4,15 @@
 # usage: script/seven/batch.sh [clip-name ...]          (default: every clip in the catalog)
 #        SAM_ONLY=1 script/seven/batch.sh               (this Mac: SAM only, the HF-gated weights live here)
 #        POST_ONLY=1 SHARD=0/1 script/seven/batch.sh    (Escalante: fit/paint/render for clips that have sam.npz)
-# Env: PY (python with torch+mhr), BL (Blender binary), FIT_ARGS (e.g. --reuse-stage1). See script/seven/README.md.
+# Env: PY (python with torch+mhr), BL (Blender binary), FIT_ARGS (e.g. --reuse-stage1), FIGURE=female (fit_female/,
+#      ren_female/, qa/<clip>_female: the same motion re-posed on identity_female.npz). See script/seven/README.md.
 # Outputs: tmp/seven/<name>/{sam.npz,fit/,ren/,*.log}, QA in tmp/seven/qa/<name>.{png,mp4} + summary.tsv/index.png
 cd "$(dirname "$0")/../.." || exit 1
 CAT=seven-minute-workout-excercise-catalog/cropped
 PY=${PY:-tmp/sam3d/sam-3d-body/.venv/bin/python}
 BL=${BL:-/Applications/Blender.app/Contents/MacOS/Blender}
+FIG=${FIGURE:+_$FIGURE}                    # FIGURE=female: same motion on script/seven/identity_female.npz, separate outputs
+[ -n "$FIGURE" ] && FIT_ARGS="$FIT_ARGS --identity script/seven/identity_$FIGURE.npz"
 mkdir -p tmp/seven/qa
 names=${*:-$(ls $CAT | grep '\.mov$' | sed 's/\.mov$//')}
 i=0; idx=${SHARD%/*}; cnt=${SHARD#*/}
@@ -21,10 +24,12 @@ for n in $names; do
   echo "== $n $(date +%H:%M)"
   [ -f $d/sam.npz ] || PYTORCH_ENABLE_MPS_FALLBACK=1 PYTHONPATH=tmp/sam3d/sam-3d-body $PY script/seven/sam_extract.py $CAT/$n.mov $d/sam.npz > $d/sam.log 2>&1 || { echo "sam failed"; continue; }
   [ -n "$SAM_ONLY" ] && continue
-  [ -f $d/fit/verts.npy ] || $PY -u script/seven/fit.py $CAT/$n.mov $d/sam.npz $d/fit $FIT_ARGS > $d/fit.log 2>&1 || { echo "fit failed"; continue; }
-  [ -f $d/fit/masks.npy ] || $PY script/seven/paint.py $d/fit > $d/paint.log 2>&1 || { echo "paint failed"; continue; }
-  mkdir -p $d/ren; [ -f $d/ren/f_0001.png ] || $BL -b -P script/seven/render.py -- $d/fit $d/ren > $d/render.log 2>&1 || { echo "render failed"; continue; }
-  st=$($PY -c "import json; print(json.load(open('$d/fit/cam.json')).get('start', 0))")
-  script/seven/compare.sh $CAT/$n.mov $d/ren tmp/seven/qa/$n $st > /dev/null && grep -E "^contact|lowest|^qa" $d/fit.log | sed "s/^/   /"
+  f=$d/fit$FIG; mkdir -p $f
+  [ -z "$FIG" ] || [ -f $f/stage1.npz ] || [ ! -f $d/fit/stage1.npz ] || cp $d/fit/stage1.npz $f/   # start from the male stage 1
+  [ -f $f/verts.npy ] || $PY -u script/seven/fit.py $CAT/$n.mov $d/sam.npz $f $FIT_ARGS > $d/fit$FIG.log 2>&1 || { echo "fit failed"; continue; }
+  [ -f $f/masks.npy ] || $PY script/seven/paint.py $f > $d/paint$FIG.log 2>&1 || { echo "paint failed"; continue; }
+  mkdir -p $d/ren$FIG; [ -f $d/ren$FIG/f_0001.png ] || $BL -b -P script/seven/render.py -- $f $d/ren$FIG > $d/render$FIG.log 2>&1 || { echo "render failed"; continue; }
+  st=$($PY -c "import json; print(json.load(open('$f/cam.json')).get('start', 0))")
+  script/seven/compare.sh $CAT/$n.mov $d/ren$FIG tmp/seven/qa/$n$FIG $st > /dev/null && grep -E "^contact|lowest|^qa" $d/fit$FIG.log | sed "s/^/   /"
   $PY script/seven/qa_sheet.py > /dev/null 2>&1   # ranked QA after every clip: tmp/seven/qa/summary.tsv + index.png
 done

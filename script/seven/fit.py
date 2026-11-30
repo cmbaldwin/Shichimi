@@ -16,6 +16,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("clip"); ap.add_argument("sam"); ap.add_argument("out")
 ap.add_argument("--iters", type=int, default=400)
 ap.add_argument("--reuse-stage1", action="store_true")
+ap.add_argument("--identity", help="npz with shape (45) + scales (74): re-pose this clip's motion on another body (female)")
 ap.add_argument("--pitch", type=float, default=9.0, help="camera pitch (deg, looking down); Seven uses one upright rig")
 ap.add_argument("--stride", type=int, default=0, help="optimise every n-th SAM frame (0: auto, ~30 fps), spline back to the clip fps")
 a = ap.parse_args()
@@ -32,6 +33,8 @@ NPOSE = 130                                          # root (6) + body/hand DOFs
 MP = D["mhr_model_params"].astype(np.float64)
 ID = torch.tensor(np.median(MP[:, NPOSE:], 0), dtype=torch.float32)
 SHAPE = torch.tensor(np.median(D["shape_params"], 0), dtype=torch.float32)[None]
+if a.identity:                                       # another figure: SAM's 2D/motion targets stay, the body changes
+    _idn = np.load(a.identity); SHAPE = torch.tensor(_idn["shape"], dtype=torch.float32)[None]; ID = torch.tensor(_idn["scales"], dtype=torch.float32)
 EXPR = torch.zeros(1, 72)
 def euler_near(e, ref):
     """the form of root Euler angles e (two branches, (a,b,c) ~ (a+pi, pi-b, c+pi), each mod 2pi) nearest to ref."""

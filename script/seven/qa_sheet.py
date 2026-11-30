@@ -7,9 +7,12 @@ import sys, json, glob, os, numpy as np, cv2
 LIMITS = {"penetration_cm": 1.0, "drift_cm": 3.0, "seam_ratio": 2.0}
 rows = []
 for d in sorted(glob.glob("tmp/seven/*/")):
-    n = os.path.basename(d.rstrip("/"))
-    if n == "qa" or not os.path.exists(f"{d}sam.npz"): continue
-    q = json.load(open(f"{d}fit/qa.json")) if os.path.exists(f"{d}fit/qa.json") else None
+  c = os.path.basename(d.rstrip("/"))
+  if c == "qa" or not os.path.exists(f"{d}sam.npz"): continue
+  for fd in ["fit"] + [os.path.basename(x) for x in sorted(glob.glob(f"{d}fit_*")) if os.path.isdir(x)]:   # fit_female ...
+    n = c + fd[3:]
+    if fd != "fit" and not os.path.exists(f"{d}{fd}/qa.json"): continue
+    q = json.load(open(f"{d}{fd}/qa.json")) if os.path.exists(f"{d}{fd}/qa.json") else None
     score = max(q[k] / v for k, v in LIMITS.items()) if q else -1
     flags = [k.split("_")[0] for k, v in LIMITS.items() if q and q[k] > v]
     rows.append((score, n, q, flags))
