@@ -39,7 +39,7 @@ pull)
   $RSYNC "$E" --exclude='verts.npy' --exclude='verts.pc2' --exclude='ren/' --exclude='final/' --exclude='sam.npz' \
     --exclude='scene.blend' "$H:$R/tmp/seven/" tmp/seven/ ;;
 sync) "$0" push && "$0" pull ;;
-status) $SSH "tail -5 $R/batch.log; ls $R/tmp/seven/*/fit/qa.json 2>/dev/null | wc -l; pgrep -fl 'fit.py|Blender' | cut -c1-90" ;;
+status) $SSH "tail -5 $R/batch.log; find $R/tmp/seven -name qa.json | wc -l; pgrep -fl 'fit.py|Blender' | cut -c1-90" ;;
 stop) $SSH "pkill -f script/seven/batch.sh; pkill -f script/seven/fit.py; true" ;;
 *) sed -n '2,10p' "$0"; exit 1 ;;
 esac
