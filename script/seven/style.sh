@@ -7,7 +7,8 @@
 cd "$(dirname "$0")/../.." || exit 1
 CAT=seven-minute-workout-excercise-catalog/cropped
 PY=${PY:-tmp/sam3d/sam-3d-body/.venv/bin/python}; BL=${BL:-/Applications/Blender.app/Contents/MacOS/Blender}
-OUTFIT=${OUTFIT:-script/seven/outfit_style.json}; TAG=${TAG:-style}; FIG=${FIGURE:+_$FIGURE}   # FIGURE=female: fit_female/
+TAG=${TAG:-style}; FIG=${FIGURE:+_$FIGURE}                                                       # FIGURE=female: fit_female/
+OUTFIT=${OUTFIT:-script/seven/outfit_$TAG$FIG.json}; [ -f $OUTFIT ] || OUTFIT=script/seven/outfit_$TAG.json
 APP=$(grep -v '^#' script/seven/app_clips.txt)                                                    # the app's exercises first
 names=${*:-$( (echo "$APP"; ls $CAT | grep '\.mov$' | sed 's/\.mov$//') | awk '!seen[$0]++')}
 for n in $names; do

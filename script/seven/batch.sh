@@ -13,6 +13,7 @@ PY=${PY:-tmp/sam3d/sam-3d-body/.venv/bin/python}
 BL=${BL:-/Applications/Blender.app/Contents/MacOS/Blender}
 FIG=${FIGURE:+_$FIGURE}                    # FIGURE=female: same motion on script/seven/identity_female.npz, separate outputs
 [ -n "$FIGURE" ] && FIT_ARGS="$FIT_ARGS --identity script/seven/identity_$FIGURE.npz"
+OUT=script/seven/outfit$FIG.json; [ -f $OUT ] || OUT=script/seven/outfit.json   # outfit_female.json adds a ponytail
 mkdir -p tmp/seven/qa
 names=${*:-$(ls $CAT | grep '\.mov$' | sed 's/\.mov$//')}
 i=0; idx=${SHARD%/*}; cnt=${SHARD#*/}
@@ -27,8 +28,8 @@ for n in $names; do
   f=$d/fit$FIG; mkdir -p $f
   [ -z "$FIG" ] || [ -f $f/stage1.npz ] || [ ! -f $d/fit/stage1.npz ] || cp $d/fit/stage1.npz $f/   # start from the male stage 1
   [ -f $f/verts.npy ] || $PY -u script/seven/fit.py $CAT/$n.mov $d/sam.npz $f $FIT_ARGS > $d/fit$FIG.log 2>&1 || { echo "fit failed"; continue; }
-  [ -f $f/masks.npy ] || $PY script/seven/paint.py $f > $d/paint$FIG.log 2>&1 || { echo "paint failed"; continue; }
-  mkdir -p $d/ren$FIG; [ -f $d/ren$FIG/f_0001.png ] || $BL -b -P script/seven/render.py -- $f $d/ren$FIG > $d/render$FIG.log 2>&1 || { echo "render failed"; continue; }
+  [ -f $f/masks.npy ] || $PY script/seven/paint.py $f --outfit $OUT > $d/paint$FIG.log 2>&1 || { echo "paint failed"; continue; }
+  mkdir -p $d/ren$FIG; [ -f $d/ren$FIG/f_0001.png ] || $BL -b -P script/seven/render.py -- $f $d/ren$FIG --outfit $OUT > $d/render$FIG.log 2>&1 || { echo "render failed"; continue; }
   st=$($PY -c "import json; print(json.load(open('$f/cam.json')).get('start', 0))")
   script/seven/compare.sh $CAT/$n.mov $d/ren$FIG tmp/seven/qa/$n$FIG $st > /dev/null && grep -E "^contact|lowest|^qa" $d/fit$FIG.log | sed "s/^/   /"
   $PY script/seven/qa_sheet.py > /dev/null 2>&1   # ranked QA after every clip: tmp/seven/qa/summary.tsv + index.png

@@ -40,6 +40,36 @@ body = bpy.data.objects.new("body", me); sc.collection.objects.link(body)
 mc = body.modifiers.new("cache", "MESH_CACHE"); mc.cache_format = "PC2"; mc.filepath = pc2
 mc.frame_start = 1; mc.forward_axis = "POS_Y"; mc.up_axis = "POS_Z"
 
+def ponytail(spec, rings=10, seg=16):
+    """tapered hair tail rebuilt every frame from the head's own vertices (back of head, crown, nape) and written to
+    its own point cache: it follows the head exactly, no parenting and no physics."""
+    ref = np.load(f"{fit}/head_ref{TAG}.npy"); L, r0 = spec.get("length", 0.22), spec.get("radius", 0.03)
+    t = np.linspace(0, 1, rings); rad = r0 * (1 - t) ** 0.7 * (0.6 + 0.4 * np.sin(np.pi * np.minimum(t * 1.6, 1)))
+    ang = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    out = np.zeros((N, rings * seg + 1, 3), np.float32)
+    for f in range(N):
+        anc, crown, nape = V[f, ref[0]], V[f, ref[3]], V[f, ref[4]]
+        up = crown - nape; up /= np.linalg.norm(up); back = anc - (crown + nape) / 2; back -= up * (back @ up); back /= np.linalg.norm(back)
+        d = back * 0.35 - up * 0.35 + np.array([0, 0, -0.8]); d /= np.linalg.norm(d)   # hangs: head axes + gravity
+        if d @ back < 0.15: d = d + back * (0.15 - d @ back); d /= np.linalg.norm(d)        # ...but never into the neck
+        e1 = np.cross(up, back); e1 /= np.linalg.norm(e1); e2 = np.cross(d, e1)
+        ring = anc[None, None] - back * 0.01 + (t * L)[:, None, None] * d + rad[:, None, None] * (np.cos(ang)[None, :, None] * e1 + np.sin(ang)[None, :, None] * e2)
+        out[f, :-1] = ring.reshape(-1, 3); out[f, -1] = anc - back * 0.01 + d * L
+    faces = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(rings - 1) for j in range(seg)]
+    faces += [((rings - 1) * seg + j, (rings - 1) * seg + (j + 1) % seg, rings * seg) for j in range(seg)]
+    pm_ = bpy.data.meshes.new("ponytail"); pm_.from_pydata(out[0].tolist(), [], faces); pm_.update(); pm_.shade_smooth()
+    o = bpy.data.objects.new("ponytail", pm_); sc.collection.objects.link(o)
+    pth = os.path.abspath(f"{fit}/ponytail{TAG}.pc2")
+    with open(pth, "wb") as fh:
+        fh.write(b"POINTCACHE2\0"); np.array([1, out.shape[1]], np.int32).tofile(fh); np.array([1, 1], np.float32).tofile(fh)
+        np.array([N], np.int32).tofile(fh); out.tofile(fh)
+    c = o.modifiers.new("cache", "MESH_CACHE"); c.cache_format = "PC2"; c.filepath = pth; c.frame_start = 1
+    c.forward_axis = "POS_Y"; c.up_axis = "POS_Z"; o.modifiers.new("smooth", "SUBSURF").render_levels = 1
+    m = bpy.data.materials.new("ponytail"); m.use_nodes = True
+    m.node_tree.links.new(principled(m.node_tree, OUTFIT["hair"]), m.node_tree.nodes["Material Output"].inputs["Surface"])
+    pm_.materials.append(m); pm_.color_attributes.new("Col", "FLOAT_COLOR", "POINT").data.foreach_set(
+        "color", np.tile([*OUTFIT["hair"]["color"], 1], out.shape[1]).astype(np.float32).ravel())
+
 def principled(nt, spec):
     b = nt.nodes.new("ShaderNodeBsdfPrincipled")
     b.inputs["Base Color"].default_value = (*spec["color"], 1); b.inputs["Roughness"].default_value = spec.get("roughness", 0.6)
@@ -79,6 +109,7 @@ if os.path.exists(f"{fit}/hair_shell{TAG}.npy") and OUTFIT["garment"].get("hair_
     hm.materials.clear(); hm.materials.append(hmat)
     hm.color_attributes["Col"].data.foreach_set("color", np.tile([*OUTFIT["hair"]["color"], 1], NV).astype(np.float32).ravel())
 
+if OUTFIT["garment"].get("ponytail") and os.path.exists(f"{fit}/head_ref{TAG}.npy"): ponytail(OUTFIT["garment"]["ponytail"])
 bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); floor = bpy.context.object
 fm = bpy.data.materials.new("floor"); fm.use_nodes = True
 fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*BG, 1); floor.data.materials.append(fm)

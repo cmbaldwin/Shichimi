@@ -45,6 +45,13 @@ eye_y, head_z = J_("l_eye")[1], J_("c_head")[2]
 head = np.char.startswith(dom, "c_head") | np.char.startswith(dom, "c_neck")
 hair = head * np.maximum(ss(y - (eye_y + G["hairline_front"]), 0.008), ss(head_z - 0.03 - z, 0.01) * ss(y - (eye_y - G["hairline_back"]), 0.008))
 M = np.stack([np.clip(shirt, 0, 1), shorts, hair], 1).astype(np.float32)
+# head anchors for attached hair pieces (ponytail): back-of-head point at the given height, two neighbours across, crown, nape
+hv = np.flatnonzero(head)
+ph = hv[np.argmin(np.abs(y[hv] - (eye_y + G.get("ponytail_height", 0.03))) * 4 + VR[hv, 2])]   # most posterior near that height
+side = hv[np.argsort(np.abs(y[hv] - y[ph]) + np.abs(VR[hv, 2] - VR[ph, 2]))]
+lft = side[np.argmax(x[side[:40]])]; rgt = side[np.argmin(x[side[:40]])]
+crown = hv[np.argmax(y[hv])]; nape = hv[np.argmin(y[hv] + 2 * np.abs(x[hv]) - VR[hv, 2])]
+np.save(f"{fit}/head_ref{TAG}.npy", np.array([ph, lft, rgt, crown, nape], np.int64))
 np.save(f"{fit}/masks{TAG}.npy", M)
 np.save(f"{fit}/hair_shell{TAG}.npy", (hair * np.clip((y - eye_y) / 0.12, 0.25, 1)).astype(np.float32))   # volume: fuller on the crown
 lab = np.zeros(NV, np.int8); lab[M[:, 1] > 0.5] = 1; lab[M[:, 0] > 0.5] = 2; lab[M[:, 2] > 0.5] = 3   # skin, shorts, shirt, hair
