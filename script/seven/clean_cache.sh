@@ -28,4 +28,5 @@ for d in tmp/seven/*/; do
   add ${d}*/scene.blend
 done
 echo "$(echo $LIST | wc -w | tr -d ' ') paths, $((TOTAL / 1024)) MB"
+[ -n "$VERBOSE" ] && du -sk $LIST 2>/dev/null | sort -rn | head -15
 if [ "$1" = "--apply" ]; then rm -rf $LIST; echo "deleted"; fi

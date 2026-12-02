@@ -44,7 +44,7 @@ start)  # loops, in order: male base (new sam.npz since last pass), then the fem
         echo started" ;;
 pull)   # clips fitted on this Mac (fit/.here) keep their own fit; the ranked QA sheet is rebuilt here over all clips
   KEEP=$(for v in tmp/seven/*/fit/.here; do [ -f "$v" ] && echo "--exclude=/$(basename "$(dirname "$(dirname "$v")")")/fit/"; done)
-  $RSYNC "$E" $KEEP --exclude='verts.npy' --exclude='verts.pc2' --exclude='ren/' --exclude='final*/' --exclude='sam.npz' \
+  $RSYNC "$E" $KEEP --exclude='verts.npy' --exclude='verts.pc2' --exclude='ren*/' --exclude='final*/' --exclude='sam.npz' \
     --exclude='scene.blend' --exclude='summary.tsv' --exclude='index.png' "$H:$R/tmp/seven/" tmp/seven/
   tmp/sam3d/sam-3d-body/.venv/bin/python script/seven/qa_sheet.py | head -1 ;;
 style)  # outfit variant now for the given clips (their fits, incl. vertex caches made on this Mac, are copied up first)
