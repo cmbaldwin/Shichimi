@@ -44,3 +44,23 @@ the machine that fitted; anything can regenerate them from `fit.npz`.
 `tmp/seven/qa/<clip>_style{,_loop}.{mp4,png}`; `YIELD=1` makes it wait while a base fit runs. On Escalante:
 `escalante.sh style push-ups chair-squats` (now) and `escalante.sh style-queue` (all clips, nice 19, behind the base batch).
 Cost: about 12.5 s a frame on Escalante (Cycles, 24 samples, 512 px), about 37 min a clip.
+
+## Cloud archive (Cloudflare R2)
+
+Local disks fill up (laptop 96%, Escalante 94% in Dec 2026), so the Seven data is archived to the private R2 bucket `shichimi-seven`
+(created 2026-12-02, APAC, Standard). Decision: R2 over Google Cloud Storage because it costs about $0.40/month for ~35 GB (10 GB free, $0.015/GB after)
+and has no egress fees, so a full restore is free. GCS Standard was ~$0.80/month plus ~$0.12/GB egress. Prices from memory, re-check before relying on them.
+Contents: per-clip `sam.npz`, `fit*/` caches, final mp4/webp, QA sheets (`tmp/seven/**`) and the cropped clips. Render frames (`ren*/`, PNG/EXR) are not archived: regenerable.
+Layout: `s3://shichimi-seven/seven/{tmp,cropped}`. Additive only: never add `--delete` to the sync.
+
+One-time setup per machine (laptop and Escalante). The access key is yours to create; the agent never sees it:
+1. Cloudflare dashboard, R2, Manage API tokens, Create: permission *Object Read & Write*, scope *only* `shichimi-seven`. Copy the Access Key ID, Secret and the account ID.
+2. `~/.config/seven-r2.env` (chmod 600, never committed):
+   ```
+   R2_ACCOUNT_ID=...
+   AWS_ACCESS_KEY_ID=...
+   AWS_SECRET_ACCESS_KEY=...
+   ```
+3. The `aws` CLI is needed on the machine (laptop has it; Escalante: `brew install awscli` or the official pkg).
+4. `script/seven/archive.sh push` (or `push <clip>`, `pull`, `ls`).
+Safe to delete locally only after `ls` shows it uploaded: `fit*/verts.npy` of clips whose style renders are finished. Nothing pending may depend on it.

@@ -10,8 +10,8 @@
 #        script/seven/escalante.sh status | stop
 set -e
 cd "$(dirname "$0")/../.."
-H=escalante@escalante.tailabd61f.ts.net; O="-o HostKeyAlias=192.168.11.2 -o ConnectTimeout=15"; R=seven-render
-SSH="ssh $O $H"; RSYNC="rsync -az -e"; E="ssh $O"
+H=escalante@escalante.tailabd61f.ts.net; O="-o HostKeyAlias=192.168.11.2 -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-seven-%r@%h -o ControlPersist=15m"; R=seven-render   # one reused connection
+SSH="ssh $O $H"; RSYNC="rsync -az --partial --timeout=120 -e"; E="ssh $O"   # the tailnet link drops now and then: resume
 case "$1" in
 setup)
   $SSH "set -e; mkdir -p $R/tmp/seven/qa $R/seven-minute-workout-excercise-catalog/cropped ~/Applications
