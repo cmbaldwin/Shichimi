@@ -31,7 +31,10 @@ push)
   $RSYNC "$E" --delete script/seven/ "$H:$R/script/seven/"
   $RSYNC "$E" seven-minute-workout-excercise-catalog/cropped/ "$H:$R/seven-minute-workout-excercise-catalog/cropped/"
   $RSYNC "$E" --include='*/' --include='sam.npz' --include='fit/' --include='fit/stage1.npz' --exclude='*' \
-    tmp/seven/ "$H:$R/tmp/seven/" ;;
+    tmp/seven/ "$H:$R/tmp/seven/"
+  for m in tmp/seven/*/fit/.here; do [ -f "$m" ] || continue; c=$(basename "$(dirname "$(dirname "$m")")")   # fitted here:
+    $RSYNC "$E" --exclude='verts*' --exclude='*.pc2' tmp/seven/$c/fit/ "$H:$R/tmp/seven/$c/fit/"               # style needs it
+    [ -f tmp/seven/qa/$c.mp4 ] && $RSYNC "$E" tmp/seven/qa/$c.mp4 "$H:$R/tmp/seven/qa/"; done ;;
 start)  # loops, in order: male base (new sam.npz since last pass), then the female base set; clips finished on this Mac skipped
   TODO=$(ls seven-minute-workout-excercise-catalog/cropped | grep '\.mov$' | sed 's/\.mov$//' | while read c; do
          [ -f tmp/seven/$c/fit/qa.json ] || echo $c; done | tr '\n' ' ')
@@ -39,8 +42,8 @@ start)  # loops, in order: male base (new sam.npz since last pass), then the fem
   $SSH "cd $R && nohup nice -n 10 sh -c 'while :; do env $ENV script/seven/batch.sh $TODO; env FIGURE=female $ENV script/seven/batch.sh;
         sleep 600; done' >> batch.log 2>&1 < /dev/null &
         echo started" ;;
-pull)   # clips fitted on this Mac (local verts.npy) keep their own fit; the ranked QA sheet is rebuilt here over all clips
-  KEEP=$(for v in tmp/seven/*/fit/verts.npy; do [ -f "$v" ] && echo "--exclude=/$(basename "$(dirname "$(dirname "$v")")")/fit/"; done)
+pull)   # clips fitted on this Mac (fit/.here) keep their own fit; the ranked QA sheet is rebuilt here over all clips
+  KEEP=$(for v in tmp/seven/*/fit/.here; do [ -f "$v" ] && echo "--exclude=/$(basename "$(dirname "$(dirname "$v")")")/fit/"; done)
   $RSYNC "$E" $KEEP --exclude='verts.npy' --exclude='verts.pc2' --exclude='ren/' --exclude='final*/' --exclude='sam.npz' \
     --exclude='scene.blend' --exclude='summary.tsv' --exclude='index.png' "$H:$R/tmp/seven/" tmp/seven/
   tmp/sam3d/sam-3d-body/.venv/bin/python script/seven/qa_sheet.py | head -1 ;;

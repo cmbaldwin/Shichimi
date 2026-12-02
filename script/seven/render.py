@@ -20,7 +20,7 @@ M = np.load(f"{fit}/masks{TAG}.npy") if os.path.exists(f"{fit}/masks{TAG}.npy") 
 PARTS = ("shirt", "shorts", "hair")
 BG = (0.0075, 0.0105, 0.018)                           # source navy (sRGB 21,27,37) in linear
 
-pc2 = os.path.abspath(f"{fit}/verts.pc2")
+pc2 = os.path.abspath(f"{out}/verts.pc2")             # per render: concurrent renders of one fit never share a cache
 with open(pc2, "wb") as fh:
     fh.write(b"POINTCACHE2\0"); np.array([1, NV], np.int32).tofile(fh); np.array([1, 1], np.float32).tofile(fh)
     np.array([N], np.int32).tofile(fh); V.astype(np.float32).tofile(fh)
@@ -59,7 +59,7 @@ def ponytail(spec, rings=10, seg=16):
     faces += [((rings - 1) * seg + j, (rings - 1) * seg + (j + 1) % seg, rings * seg) for j in range(seg)]
     pm_ = bpy.data.meshes.new("ponytail"); pm_.from_pydata(out[0].tolist(), [], faces); pm_.update(); pm_.shade_smooth()
     o = bpy.data.objects.new("ponytail", pm_); sc.collection.objects.link(o)
-    pth = os.path.abspath(f"{fit}/ponytail{TAG}.pc2")
+    pth = os.path.abspath(f"{out}/ponytail{TAG}.pc2")
     with open(pth, "wb") as fh:
         fh.write(b"POINTCACHE2\0"); np.array([1, out.shape[1]], np.int32).tofile(fh); np.array([1, 1], np.float32).tofile(fh)
         np.array([N], np.int32).tofile(fh); out.tofile(fh)
