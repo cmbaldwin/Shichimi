@@ -64,3 +64,10 @@ One-time setup per machine (laptop and Escalante). The access key is yours to cr
 3. The `aws` CLI is needed on the machine (laptop has it; Escalante: `brew install awscli` or the official pkg).
 4. `script/seven/archive.sh push` (or `push <clip>`, `pull`, `ls`).
 Safe to delete locally only after `ls` shows it uploaded: `fit*/verts.npy` of clips whose style renders are finished. Nothing pending may depend on it.
+
+## TODO (planned 2026-12-02, do in a few days once the user'"'"'s token allocation resets): GPU pod for SAM + Cycles
+User said "not now". Prepare, but do not rent anything or put credentials anywhere without the user:
+1. `script/seven/pod/setup.sh`: CUDA PyTorch, the original facebook/sam-3d-body repo (the Mac uses an MPS port), Linux Blender 4.4, MHR model files, aws CLI. Reads the R2 creds from an env file.
+2. `script/seven/pod/run.sh`: pull `cropped/` and any `sam.npz` from R2 (`archive.sh pull`), run SAM for the clips that lack it, render style/base frames with Cycles GPU, `archive.sh push` the results, then print "safe to delete the pod".
+3. Checklist for the user: RunPod account and a Secure Cloud RTX 4090 pod (~$0.89/h; Community ~$0.34/h), a temporary read-only Hugging Face token (revoke afterwards), delete the pod when done (idle pods keep billing).
+4. Measure real GPU speeds on one clip (SAM s/frame, Cycles s/frame) before the full run; the cost estimates (about $3-20 for every remaining render) are unmeasured guesses.
