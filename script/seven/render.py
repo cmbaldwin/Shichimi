@@ -46,7 +46,7 @@ def ponytail(spec, rings=10, seg=16):
     ref = np.load(f"{fit}/head_ref{TAG}.npy"); L, r0 = spec.get("length", 0.22), spec.get("radius", 0.03)
     t = np.linspace(0, 1, rings); rad = r0 * (1 - t) ** 0.7 * (0.6 + 0.4 * np.sin(np.pi * np.minimum(t * 1.6, 1)))
     ang = np.linspace(0, 2 * np.pi, seg, endpoint=False)
-    out = np.zeros((N, rings * seg + 1, 3), np.float32)
+    pts = np.zeros((N, rings * seg + 1, 3), np.float32)
     for f in range(N):
         anc, crown, nape = V[f, ref[0]], V[f, ref[3]], V[f, ref[4]]
         up = crown - nape; up /= np.linalg.norm(up); back = anc - (crown + nape) / 2; back -= up * (back @ up); back /= np.linalg.norm(back)
@@ -54,21 +54,21 @@ def ponytail(spec, rings=10, seg=16):
         if d @ back < 0.15: d = d + back * (0.15 - d @ back); d /= np.linalg.norm(d)        # ...but never into the neck
         e1 = np.cross(up, back); e1 /= np.linalg.norm(e1); e2 = np.cross(d, e1)
         ring = anc[None, None] - back * 0.01 + (t * L)[:, None, None] * d + rad[:, None, None] * (np.cos(ang)[None, :, None] * e1 + np.sin(ang)[None, :, None] * e2)
-        out[f, :-1] = ring.reshape(-1, 3); out[f, -1] = anc - back * 0.01 + d * L
+        pts[f, :-1] = ring.reshape(-1, 3); pts[f, -1] = anc - back * 0.01 + d * L
     faces = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(rings - 1) for j in range(seg)]
     faces += [((rings - 1) * seg + j, (rings - 1) * seg + (j + 1) % seg, rings * seg) for j in range(seg)]
-    pm_ = bpy.data.meshes.new("ponytail"); pm_.from_pydata(out[0].tolist(), [], faces); pm_.update(); pm_.shade_smooth()
+    pm_ = bpy.data.meshes.new("ponytail"); pm_.from_pydata(pts[0].tolist(), [], faces); pm_.update(); pm_.shade_smooth()
     o = bpy.data.objects.new("ponytail", pm_); sc.collection.objects.link(o)
     pth = os.path.abspath(f"{out}/ponytail{TAG}.pc2")
     with open(pth, "wb") as fh:
-        fh.write(b"POINTCACHE2\0"); np.array([1, out.shape[1]], np.int32).tofile(fh); np.array([1, 1], np.float32).tofile(fh)
-        np.array([N], np.int32).tofile(fh); out.tofile(fh)
+        fh.write(b"POINTCACHE2\0"); np.array([1, pts.shape[1]], np.int32).tofile(fh); np.array([1, 1], np.float32).tofile(fh)
+        np.array([N], np.int32).tofile(fh); pts.tofile(fh)
     c = o.modifiers.new("cache", "MESH_CACHE"); c.cache_format = "PC2"; c.filepath = pth; c.frame_start = 1
     c.forward_axis = "POS_Y"; c.up_axis = "POS_Z"; o.modifiers.new("smooth", "SUBSURF").render_levels = 1
     m = bpy.data.materials.new("ponytail"); m.use_nodes = True
     m.node_tree.links.new(principled(m.node_tree, OUTFIT["hair"]), m.node_tree.nodes["Material Output"].inputs["Surface"])
     pm_.materials.append(m); pm_.color_attributes.new("Col", "FLOAT_COLOR", "POINT").data.foreach_set(
-        "color", np.tile([*OUTFIT["hair"]["color"], 1], out.shape[1]).astype(np.float32).ravel())
+        "color", np.tile([*OUTFIT["hair"]["color"], 1], pts.shape[1]).astype(np.float32).ravel())
 
 def principled(nt, spec):
     b = nt.nodes.new("ShaderNodeBsdfPrincipled")
