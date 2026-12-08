@@ -9,8 +9,9 @@ Exercise = Data.define(:slug, :name, :ja, :category, :impact, :level, :equipment
   def self.index = @index ||= all.index_by(&:slug)
   def self.slugs = index.keys
   def self.reload! = (@all = @index = @videos = nil)
-  # Pre-rendered loops in public/videos/<figure>/<slug>.mp4 (+ .webp poster), see script/grok.
-  # key => content digest; the digest goes in the URL so Cloudflare and browsers (1-year cache) see re-renders.
+  # Demo loops in public/videos/<slug>.mp4 (+ .webp poster): the Seven source cartoons.
+  # A figure-specific file at public/videos/<figure>/<slug>.mp4 still wins when one exists.
+  # key => content digest; the digest goes in the URL so Cloudflare and browsers (1-year cache) see a new file.
   def self.videos = @videos ||= Dir[Rails.public_path.join("videos/**/*.mp4")].to_h do |f|
     [ f.delete_prefix("#{Rails.public_path}/videos/").delete_suffix(".mp4"), Digest::MD5.file(f).hexdigest[0, 8] ]
   end
@@ -29,7 +30,7 @@ Exercise = Data.define(:slug, :name, :ja, :category, :impact, :level, :equipment
 
   def to_param = slug
   def low_impact? = impact == "low"
-  # { mp4:, webp: } URLs for the chosen figure, falling back to the older single-figure render, else nil.
+  # { mp4:, webp: } for the chosen figure, else the shared source loop, else nil.
   def video(figure = "male") = [ "#{figure}/#{slug}", slug ].find { Exercise.videos.key?(it) }&.then do |key|
     v = Exercise.videos[key]
     { mp4: "/videos/#{key}.mp4?v=#{v}", webp: "/videos/#{key}.webp?v=#{v}" }
