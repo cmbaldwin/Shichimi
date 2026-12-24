@@ -1,5 +1,5 @@
 """Authored studio clips: our own motion (no third-party footage), one rig, automatic contact and clipping checks.
-usage: python clips.py OUT SLUG... [--check] [--sheet] [--size 480] [--samples 10]
+usage: python clips.py OUT SLUG...|all [--check] [--sheet] [--size 480] [--samples 10]   (moves are moves/<slug>.json)
   --check  contact numbers only    --sheet  six small frames per clip for review    default: all frames"""
 import bpy, sys, os, math, json
 import numpy as np
@@ -7,7 +7,7 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import figure, stage
-from rig import Rig, sample, rx
+from rig import Rig, sample, anchored, leaves
 GLB = os.path.join(HERE, "../../app/assets/models/mannequin.glb")
 FPS = 24
 
@@ -24,60 +24,35 @@ def chair(y_near, y_far, H=0.45):
     boxes.append(((0, y_far - s * 0.03, H + 0.30), (0.23, 0.018, 0.11)))
     return boxes
 
-def squat():
-    feet = foot(0.17, 0.04, turn=12, pole=(0.28, -1, 0.1))
-    top = {"pel": (0, 0.043, 0.945), "pitch": 3, "neck": 0, "spine": 0, "arm": arms(8, 9, 12), "leg": feet}
-    low = {"pel": (0, 0.30, 0.52), "pitch": 40, "neck": -28, "spine": -4, "arm": arms(92, 6, 6), "leg": feet}
-    return dict(tempo=3.0, az=52, keys=[(0, top), (0.42, low), (0.55, low), (0.95, top)])
+def load(slug):
+    """read moves/<slug>.json (see gemini/README.md for the fields) and say plainly what is wrong with it."""
+    def bad(why): raise SystemExit(f"{slug}.json: {why}")
+    try: d = json.load(open(os.path.join(HERE, "moves", slug + ".json")))
+    except (OSError, ValueError) as e: bad(str(e))
+    tup = lambda v: tuple(tup(x) for x in v) if isinstance(v, list) else {k: tup(x) for k, x in v.items()} if isinstance(v, dict) else v
+    keys = []
+    for k in d.get("keys", []):
+        p = tup(k); t = p.pop("t", None)
+        for n in ("neck", "spine", "pitch", "yaw", "roll", "twist"): p.setdefault(n, 0)
+        for limb in ("arm", "leg"):
+            if not (limb in p or (limb + "L" in p and limb + "R" in p)): bad(f'key t={t} needs "{limb}", or both "{limb}L" and "{limb}R"')
+        for n, spec in p.items():
+            if not n.startswith(("arm", "leg")): continue
+            if ("at" in spec) == ("fk" in spec): bad(f'key t={t} "{n}" needs exactly one of "at" or "fk"')
+            if n.startswith("arm") and "at" in spec:
+                for f, v in (("pole", (0.3, 1, 0.2)), ("fingers", (0, -1, 0)), ("back", (0, 0, 1))): spec.setdefault(f, v)
+        if "pel" not in p: bad(f'key t={t} needs "pel"')
+        keys.append((t, p))
+    ts = [t for t, _ in keys]
+    if len(keys) < 2 or ts[0] != 0 or ts != sorted(set(ts)) or ts[-1] >= 1: bad('need two or more keys, "t" rising from 0 and staying below 1')
+    shapes = [sorted(str(at) for at, _ in leaves(anchored(p))) for _, p in keys]
+    for t, shape in zip(ts[1:], shapes[1:]):
+        if shape != shapes[0]: bad(f"key t={t} does not have the same fields as the first key: {sorted(set(shape) ^ set(shapes[0]))}")
+    clip = dict(tempo=d.get("tempo", 2.5), az=d.get("az", 45), el=d.get("el", 12), keys=keys, moving=d.get("moving", False))
+    if "chair" in d: clip.update(boxes=chair(*d["chair"]), prop="chair")
+    return clip
 
-def jumping_jacks():
-    def p(x, z, fz, a, lift=0):
-        return {"pel": (0, 0.043, z), "pitch": 2, "neck": 0, "arm": arms(0, a, 4 + 4 * (a < 60)), "leg": foot(x, 0.05, fz, turn=8, lift=lift)}
-    closed, air, wide = p(0.09, 0.915, 0.0, 9), p(0.22, 0.985, 0.07, 90), p(0.36, 0.87, 0.0, 168)
-    return dict(tempo=1.25, az=12, keys=[(0, closed), (0.25, air), (0.5, wide), (0.75, air)], moving=True)
-
-def push_up():
-    pitch_f, contact = 62, Vector((0, 0.70, 0.0))
-    an = contact - rx(pitch_f) @ Vector((0, -0.148, -0.111))
-    def p(alpha):
-        a = math.radians(alpha); hip = an + Vector((0, -math.cos(a), math.sin(a))) * 0.884
-        pitch = 90 - alpha; pel = hip - rx(pitch) @ Vector((0, -0.007, 0.022))
-        return {"pel": (0, pel.y, pel.z), "pitch": pitch, "neck": -18, "spine": 0,
-                "arm": {"at": (0.27, -0.69, 0.042), "pole": (0.75, 1, 0.25), "fingers": (0.1, -1, 0)},
-                "leg": {"at": (0.10, contact.y, 0.0), "kind": "toe", "pitch": pitch_f, "pole": (0, 0, -1)}}
-    return dict(tempo=2.6, az=68, el=14, keys=[(0, p(14.5)), (0.45, p(3.0)), (0.55, p(3.0)), (0.95, p(14.5))])
-
-def glute_bridge():
-    S = Vector((0, 0.45, 0.145))
-    def p(beta):
-        pitch = -90 - beta; pel = S - rx(pitch) @ Vector((0, 0.022, 0.507))
-        return {"pel": (0, pel.y, pel.z), "pitch": pitch, "neck": 6 + beta, "spine": 0,
-                "arm": {"at": (0.30, -0.02, 0.042), "pole": (1, 0, 0.25), "fingers": (0, -1, 0)},
-                "leg": {"at": (0.12, -0.46, 0.0), "pole": (0.05, -0.2, 1)}}
-    return dict(tempo=3.4, az=66, el=16, keys=[(0, p(0)), (0.40, p(27)), (0.62, p(27)), (0.95, p(0))])
-
-def step_up():
-    H = 0.45; up = lambda **kw: foot(0.11, -0.33, H, **kw); down = lambda **kw: foot(0.11, 0.07, 0.0, **kw)
-    over = foot(0.11, -0.05, H + 0.13)
-    def p(y, z, pitch, L, R, a=(8, 9, 22), b=(8, 9, 22)):
-        return {"pel": (0, y, z), "pitch": pitch, "neck": -pitch * 0.4, "armL": arms(*a), "armR": arms(*b), "legL": L, "legR": R}
-    stand = p(0.07, 0.93, 3, down(), down())
-    keys = [(0, stand),
-            (0.09, p(0.06, 0.93, 8, down(), over, a=(30, 9, 45))),
-            (0.18, p(-0.02, 0.92, 16, down(), up(), a=(30, 9, 45))),
-            (0.29, p(-0.20, 1.10, 22, down(kind="toe", pitch=35), up(), a=(25, 9, 45))),
-            (0.37, p(-0.26, 1.27, 14, over, up())),
-            (0.47, p(-0.33, H + 0.935, 3, up(), up())),
-            (0.55, p(-0.33, H + 0.935, 3, up(), up())),
-            (0.63, p(-0.27, 1.27, 10, foot(0.11, 0.04, H + 0.13), up(), b=(30, 9, 45))),
-            (0.73, p(-0.17, 1.08, 18, down(kind="toe", pitch=30), up(), b=(30, 9, 45))),
-            (0.83, p(-0.02, 0.93, 14, down(), over)),
-            (0.91, stand)]
-    # the left foot's contact point for "toe" sits ahead of the ankle, so shift it to keep the foot where it stood
-    for i in (3, 8): keys[i][1]["legL"]["at"] = (0.11, 0.07 - 0.148, 0.0)
-    return dict(tempo=5.4, az=62, keys=keys, boxes=chair(-0.20, -0.62), prop="chair")
-
-CLIPS = {f.__name__: f for f in (squat, jumping_jacks, push_up, glute_bridge, step_up)}
+MOVES = sorted(f[:-5] for f in os.listdir(os.path.join(HERE, "moves")) if f.endswith(".json"))
 
 def build(clip):
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -149,7 +124,14 @@ def scene(clip, rig, FIG, size, spp):
         right = np.array([math.cos(a), math.sin(a), 0]); up = np.cross(toward, right)
         q = P - centre
         dist = max(dist, float((q @ toward + np.maximum(np.abs(q @ right), np.abs(q @ up)) / half).max()))
-    sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = spp; sc.cycles.use_denoising = True
+    sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
+    if sys.platform == "darwin":                                # Apple GPU; falls back to the CPU if Metal is missing
+        try:
+            prefs = bpy.context.preferences.addons["cycles"].preferences; prefs.compute_device_type = "METAL"; prefs.get_devices()
+            for dev in prefs.devices: dev.use = True
+            sc.cycles.device = "GPU"
+        except (KeyError, TypeError): pass
+    sc.cycles.samples = spp; sc.cycles.use_denoising = True
     sc.cycles.adaptive_threshold = 0.04; sc.render.use_persistent_data = True
     sc.render.resolution_x = sc.render.resolution_y = size; sc.view_settings.view_transform = "Standard"
     sc.render.image_settings.file_format = "PNG"
@@ -164,8 +146,11 @@ def scene(clip, rig, FIG, size, spp):
 if __name__ == "__main__":
     opt = lambda k, d: type(d)(argv[argv.index(k) + 1]) if k in argv else d
     out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 10)
-    for slug in [a for a in argv[1:] if a in CLIPS]:
-        clip = CLIPS[slug](); rig, FIG = build(clip); n = round(clip["tempo"] * FPS); d = f"{out}/{slug}"; os.makedirs(d, exist_ok=True)
+    flags = {"--size": 1, "--samples": 1, "--check": 0, "--sheet": 0}
+    slugs = [a for i, a in enumerate(argv) if i and not a.startswith("--") and not flags.get(argv[i - 1], 0)]
+    slugs = MOVES if slugs == ["all"] else slugs
+    for slug in slugs:
+        clip = load(slug); rig, FIG = build(clip); n = round(clip["tempo"] * FPS); d = f"{out}/{slug}"; os.makedirs(d, exist_ok=True)
         if "--check" in argv:
             print("CHECK", slug, json.dumps(check(clip, rig, FIG, n)), flush=True); continue
         shot = scene(clip, rig, FIG, size, spp)
