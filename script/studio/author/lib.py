@@ -206,6 +206,23 @@ def side_plank(a=29.0, top="up", hip_drop=0.0, **kw):
         w = j["hipR"] + Vector((-0.06, -0.02, 0.09)); R = wrist(round(-w.x, 3), round(w.y, 3), round(w.z, 3), pole=(0, 0.6, 1), fingers=(0.6, 0.6, -0.5), back=(-1, 0, 0))
     q = arms(p, L, R); q.update(kw); return q
 
+def prone(arm=(150, 14, 20), up=0, leg_flex=-2, leg_abd=4, knee=4):
+    """face down. up: degrees the chest peels off the floor. arm is (flex, abduct, elbow)."""
+    q = dict(pel=(0, 0.1, 0.145), pitch=89, spine=-up, neck=-16 - up * 0.3, arm=fk(*arm))
+    for side in "LR": q["leg" + side] = leg_to(dict(q, legL=foot(), legR=foot()), side, leg_flex, leg_abd, knee, pitch=80)
+    return arm_at(q)
+
+def reverse(a, leg=None, hands=(0.25, None), **kw):
+    """face up on straight arms and heels, body a degrees up from the floor."""
+    heel = Vector((0, -0.62, 0.055)); t = math.radians(a)
+    hip = heel + Vector((0, math.cos(t), math.sin(t))) * 0.884; pitch = -(90 - a)
+    pel = hip - rx(pitch) @ Vector((0, -0.007, 0.022))
+    p = dict(pel=(0, round(pel.y, 3), round(pel.z, 3)), pitch=pitch, neck=12,
+             leg=leg or foot(0.10, -0.66, 0.0, kind="heel", pitch=-58, pole=(0, 0, 1)), arm=fk(0, 0, 0))
+    j = joints(p); sh = j["shL"]
+    p["arm"] = wrist(round(sh.x + hands[0] - 0.21, 3), round(sh.y + 0.04, 3), 0.042, pole=(0.2, 1, 0), fingers=(0.25, -1, 0))
+    p.update(kw); return p
+
 # ---------- writing ----------
 def _num(v):
     if isinstance(v, float): v = round(v, 3); return int(v) if v == int(v) else v
