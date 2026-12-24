@@ -17,6 +17,12 @@ before counting on it (prompt 4).
 
 Try one batch first and watch the results before starting the rest.
 
+## What would raise the quality further
+
+This plan gets all the clips made. It will not make them look like a film render: the figure is a free base model
+and the motion is written by hand. The two things that would raise it are a better character, built once and reused
+by every clip, and motion taken from your own filming (`script/seven/FILMING.md`).
+
 ## Commands
 
 ```sh
