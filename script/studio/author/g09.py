@@ -75,6 +75,6 @@ save("toe_touch_jacks", 2.6, 30, [(0, vjack(6, 6, 24, 5, 12, 160)), (0.42, vjack
 def seat(flex, knee, lean):
     p = dict(pel=(0, -0.02, 0.145), pitch=-lean, spine=10, neck=8, arm=wrist(0.29, 0.30, 0.042, pole=(0.2, 1, 0), fingers=(0.4, -1, 0)), leg=foot(0.1, -0.6))
     q = S(p)
-    for side in "LR": q["leg" + side] = leg_to(q, side, flex, 3, knee, lift=0.12)
+    for side in "LR": q["leg" + side] = leg_to(q, side, flex, 3, knee, lift=0.1, pole=(0.05, -0.2, 1))
     return q
 save("in_and_outs", 2.2, 76, [(0, seat(54, 8, 46)), (0.5, seat(96, 112, 32))], el=14)

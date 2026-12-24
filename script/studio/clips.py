@@ -1,5 +1,5 @@
 """Authored studio clips: our own motion (no third-party footage), one rig, automatic contact and clipping checks.
-usage: python clips.py OUT SLUG...|all [--check] [--sheet] [--size 480] [--samples 5]   (moves are moves/<slug>.json)
+usage: python clips.py OUT SLUG...|all [--check] [--sheet] [--size 480] [--samples 4]   (moves are moves/<slug>.json)
   --check  contact numbers only    --sheet  six small frames per clip for review    default: all frames"""
 import bpy, sys, os, math, json
 import numpy as np
@@ -139,7 +139,7 @@ def scene(clip, rig, FIG, size, spp):
     cy = sc.cycles; cy.max_bounces = 4; cy.diffuse_bounces = cy.glossy_bounces = cy.transmission_bounces = 2
     cy.caustics_reflective = cy.caustics_refractive = False
     sc.cycles.samples = spp; sc.cycles.use_denoising = True
-    sc.cycles.adaptive_threshold = 0.08; sc.render.use_persistent_data = True
+    sc.cycles.adaptive_threshold = 0.1; sc.render.use_persistent_data = True
     sc.render.resolution_x = sc.render.resolution_y = size; sc.view_settings.view_transform = "Standard"
     sc.render.image_settings.file_format = "PNG"
     def shot(u, path):
@@ -152,7 +152,7 @@ def scene(clip, rig, FIG, size, spp):
 
 if __name__ == "__main__":
     opt = lambda k, d: type(d)(argv[argv.index(k) + 1]) if k in argv else d
-    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 5)
+    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 4)
     flags = {"--size": 1, "--samples": 1, "--check": 0, "--sheet": 0}
     slugs = [a for i, a in enumerate(argv) if i and not a.startswith("--") and not flags.get(argv[i - 1], 0)]
     slugs = MOVES if slugs == ["all"] else slugs
