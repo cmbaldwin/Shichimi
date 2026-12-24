@@ -60,7 +60,8 @@ def pull(y, z, lean):
     p["armL"] = wrist(round(c.x - 0.26, 3), round(c.y - y, 3), round(c.z + z, 3), pole=(0.1, -1, -0.2), fingers=(-1, 0, 0), back=(0, -1, 0))
     p["armR"] = wrist(0.0, round(c.y - y - 0.07, 3), round(c.z + z - 0.02, 3), pole=(1, 0, -0.8), fingers=(-0.3, 0.1, 0.95), back=(0, -1, 0))
     return p
-save("shoulder_pull", 4.0, 20, [(0, pull(0.22, 0.09, 0)), (0.5, pull(0.19, 0.10, -2))])
+rest = arm_at(P(base, spine=0, arm=fk(30, 14, 40)))
+save("shoulder_pull", 4.0, 20, [(0, rest), (0.2, pull(0.22, 0.09, 0)), (0.52, pull(0.19, 0.10, -2)), (0.8, pull(0.22, 0.09, 0))], two_sides=True)
 
 # arm haulers: face down, straight arms sweep from ahead of the head to the hips, chest just off the floor
 def prone(flex, abd, elbow=12, lift=0):

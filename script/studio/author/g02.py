@@ -40,25 +40,25 @@ back = chest(P(pel=(0, 0.27, 0.56), pitch=18, neck=-12, legL=toe(0.11, 0.70, pit
 knee = chest(P(pel=(0, 0.09, 0.93), pitch=-2, legR=foot(0.11), arm=None)); knee["legL"] = leg_to(knee, "L", 80, 2, 95)
 kick = chest(P(pel=(0, 0.11, 0.93), pitch=-8, neck=6, legR=foot(0.11), arm=None)); kick["legL"] = leg_to(kick, "L", 86, 2, 6)
 for p in (knee, kick): p.pop("leg", None)
-save("rear_lunge_to_kick", 3.6, 72, [(0, ready), (0.2, back), (0.32, back), (0.48, ready), (0.57, knee), (0.66, kick), (0.77, knee), (0.9, ready)])
+save("rear_lunge_to_kick", 3.4, 45, [(0, ready), (0.2, back), (0.32, back), (0.48, ready), (0.57, knee), (0.66, kick), (0.77, knee), (0.9, ready)], two_sides=True)
 
 # rear lunges with a twist over the front leg
 def clasp(p): return place(p, near(p, "spine_03", (0.04, -0.33, -0.04), pole=(1, 0.2, -0.6), fingers=(-0.35, -0.93, 0), back=(1, 0, 0)))
 stand = clasp(P(pel=(0, 0.043, 0.945), pitch=3, twist=0, leg=foot(0.11)))
 low = clasp(P(pel=(0, 0.27, 0.56), pitch=14, neck=-9, twist=0, legL=toe(0.11, 0.70, pitch=58, pole=(0.05, -1, -0.2)), legR=foot(0.11)))
 turn = clasp(P(low, twist=-55, legL=toe(0.11, 0.70, pitch=58, pole=(0.05, -1, -0.2)), legR=foot(0.11)))
-save("rear_lunges_with_rotation", 3.8, 45, [(0, stand), (0.25, low), (0.45, turn), (0.56, turn), (0.72, low), (0.93, stand)])
+save("rear_lunges_with_rotation", 3.4, 35, [(0, stand), (0.25, low), (0.45, turn), (0.56, turn), (0.72, low), (0.93, stand)], two_sides=True)
 
 # single leg deadlift, one side: hinge, the free leg trails, hands reach for the floor
 stand = P(pel=(0, 0.043, 0.94), pitch=3, legL=foot(0.09), legR=foot(0.09), arm=fk(6, 8, 14))
 def hinge(pitch, z, y, lf):
     p = P(pel=(-0.03, y, z), pitch=pitch, neck=-pitch * 0.35, arm=fk(pitch + 4, 5, 14), legR=foot(0.09, 0.03, pole=(0.1, -1, 0.1)))
     p["legL"] = leg_to(dict(p, legL=foot(0.09)), "L", -lf, 2, 12); p.pop("leg", None); return p
-save("single_legged_deadlifts", 3.6, 78, [(0, stand), (0.2, hinge(38, 0.91, 0.14, 4)), (0.44, hinge(78, 0.84, 0.24, 2)), (0.56, hinge(78, 0.84, 0.24, 2)), (0.78, hinge(38, 0.91, 0.14, 4))])
+save("single_legged_deadlifts", 3.2, 55, [(0, stand), (0.2, hinge(38, 0.91, 0.14, 4)), (0.44, hinge(78, 0.84, 0.24, 2)), (0.56, hinge(78, 0.84, 0.24, 2)), (0.78, hinge(38, 0.91, 0.14, 4))], two_sides=True)
 
 # pistol squats, one side
 stand = P(pel=(0, 0.043, 0.94), pitch=3, legL=foot(0.09), legR=foot(0.09), arm=fk(20, 8, 16))
 def pistol(z, y, pitch, lf, knee):
     p = P(pel=(-0.04, y, z), pitch=pitch, neck=-pitch * 0.6, spine=4, arm=fk(90 + pitch * 0.4, 2, 12), legR=foot(0.07, 0.03, turn=6, pole=(0.1, -1, 0.1)))
     p["legL"] = leg_to(dict(p, legL=foot(0.09)), "L", lf, 4, knee, lift=0.07); p.pop("leg", None); return p
-save("pistol_squats", 3.8, 62, [(0, stand), (0.2, pistol(0.81, 0.12, 16, 62, 8)), (0.45, pistol(0.46, 0.26, 42, 138, 4)), (0.56, pistol(0.46, 0.26, 42, 138, 4)), (0.8, pistol(0.81, 0.12, 16, 62, 8))])
+save("pistol_squats", 3.4, 42, [(0, stand), (0.2, pistol(0.81, 0.12, 16, 62, 8)), (0.45, pistol(0.46, 0.26, 42, 138, 4)), (0.56, pistol(0.46, 0.26, 42, 138, 4)), (0.8, pistol(0.81, 0.12, 16, 62, 8))], two_sides=True)

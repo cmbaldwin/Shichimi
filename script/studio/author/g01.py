@@ -31,7 +31,7 @@ save("lunge", 4.6, 66, alternate([(0, stand), (0.09, mid), (0.2, low), (0.27, lo
 stand = hips(P(pel=(0, 0.043, 0.945), pitch=2, leg=foot(0.11)))
 mid = hips(P(pel=(0, 0.15, 0.89), pitch=8, legL=foot(0.11, 0.32, 0.12, pitch=30), legR=foot(0.11)))
 low = hips(P(pel=(0, 0.27, 0.55), pitch=12, neck=-8, legL=toe(0.11, 0.70, pitch=58, pole=(0.05, -1, -0.2)), legR=foot(0.11)))
-save("rear_lunges", 3.2, 70, [(0, stand), (0.2, mid), (0.42, low), (0.55, low), (0.76, mid), (0.93, stand)])
+save("rear_lunges", 3.0, 40, [(0, stand), (0.2, mid), (0.42, low), (0.55, low), (0.76, mid), (0.93, stand)], two_sides=True)
 
 # lateral lunges, alternating: sit back over one bent leg, the other stays straight
 stand = chest(P(pel=(0, 0.043, 0.93), pitch=3, leg=foot(0.12, turn=6)))
@@ -43,4 +43,4 @@ save("lateral_lunge", 4.6, 16, alternate([(0, stand), (0.09, step), (0.2, low), 
 stand = chest(P(pel=(0, 0.043, 0.94), pitch=3, leg=foot(0.12, turn=8)))
 mid = chest(P(pel=(-0.04, 0.12, 0.86), pitch=10, legL=foot(-0.06, 0.34, 0.14, pitch=25), legR=foot(0.12, turn=8)))
 low = chest(P(pel=(-0.07, 0.20, 0.58), pitch=20, neck=-12, legL=toe(-0.27, 0.52, pitch=55, turn=-20, pole=(-0.1, -1, -0.3)), legR=foot(0.12, turn=8, pole=(0.3, -1, 0.1))))
-save("curtsy_lunges", 3.2, 28, [(0, stand), (0.2, mid), (0.42, low), (0.55, low), (0.76, mid), (0.93, stand)])
+save("curtsy_lunges", 3.0, 14, [(0, stand), (0.2, mid), (0.42, low), (0.55, low), (0.76, mid), (0.93, stand)], two_sides=True)

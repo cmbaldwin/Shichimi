@@ -70,7 +70,7 @@ class Rig:
 
     def torso(self, p):
         H = self.H; pel = Vector(p["pel"])
-        R = [rz(p.get("yaw", 0)) @ ry(p.get("roll", 0)) @ rx(p.get("pitch", 0) + p.get("spine", 0) * i / 3) @ rz(p.get("twist", 0) * i / 3) for i in range(4)]
+        R = [rz(p.get("yaw", 0)) @ ry(p.get("roll", 0)) @ rx(p.get("pitch", 0) + p.get("spine", 0) * i / 3) @ rz(p.get("spin", 0) + p.get("twist", 0) * i / 3) for i in range(4)]
         self.A.pose.bones["root"].matrix = self.MWi @ self.REST["root"]
         head = pel
         for i, n in enumerate(("pelvis", "spine_01", "spine_02", "spine_03")):
@@ -129,7 +129,7 @@ class Rig:
         d0f = (H[ball] - H[ft]).normalized(); d0b = (H["ball_leaf" + s] - H[ball]).normalized()
         if "an" in spec:
             an = Vector((spec["an"][0] * sx, spec["an"][1], spec["an"][2]))
-            turn = rz(spec.get("turn", 0) * sx); Rf = turn @ rx(spec.get("pitch", 0))
+            turn = rz(spec.get("turn", 0) * sx); Rf = turn @ rx(spec.get("pitch", 0)) @ rz(spec.get("spin", 0) * sx) @ ry(spec.get("roll", 0) * sx)
             pole = spec.get("pole", (0.05, -1, 0.1)); pv = Vector((pole[0] * sx, pole[1], pole[2]))
             f = spec.get("flat_toes", 0); f = min(1.0, max(0.0, f))          # mid-roll the shoe's ball needs extra clearance
             an.z += max(0.0, H[ball].z + 0.088 * f * (1 - f) - (an.z + (Rf @ (H[ball] - H[ft])).z))   # never sink the sole
@@ -180,10 +180,10 @@ def anchored(pose):
         l = pose.get(n)
         if l and "at" in l:
             sx = -1 if n == "legR" else 1
-            Rf = rz(l.get("turn", 0) * sx) @ rx(l.get("pitch", 0)); c = CONTACT[l.get("kind", "flat")]
+            Rf = rz(l.get("turn", 0) * sx) @ rx(l.get("pitch", 0)) @ rz(l.get("spin", 0) * sx) @ ry(l.get("roll", 0) * sx); c = CONTACT[l.get("kind", "flat")]
             off = Rf @ c
             pose[n] = {"an": (l["at"][0] - off.x * sx, l["at"][1] - off.y, l["at"][2] - off.z), "pitch": l.get("pitch", 0),
-                       "turn": l.get("turn", 0), "pole": l.get("pole", (0.05, -1, 0.1)), "flat_toes": 1.0 if l.get("kind") == "toe" else 0.0,
+                       "turn": l.get("turn", 0), "roll": l.get("roll", 0), "spin": l.get("spin", 0), "pole": l.get("pole", (0.05, -1, 0.1)), "flat_toes": 1.0 if l.get("kind") == "toe" else 0.0,
                        "lift": l.get("lift", 0)}
     return pose
 
@@ -219,7 +219,8 @@ def sample(keys, u):
         if isinstance(p, tuple): return tuple(build(v, at + (i,)) for i, v in enumerate(p))
         if not isinstance(p, (int, float)): return p
         vals = [f.get(at, p) for f in flat]
-        return spline(ts, vals, (u - (0.0 if "at" in at[1:2] else LAG.get(at[0], 0.0))) % 1.0)   # placed hands do not trail
+        placed = at[0].startswith("arm") and "at" in poses[0][at[0]]                 # placed hands do not trail
+        return spline(ts, vals, (u - (0.0 if placed else LAG.get(at[0], 0.0))) % 1.0)
     out = build(poses[0], ())
     ks = list(zip(ts, poses)) + [(1.0, poses[0])]
     for (ta, _), (tb, b) in zip(ks, ks[1:]):

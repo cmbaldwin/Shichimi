@@ -33,14 +33,14 @@ def load(slug):
     keys = []
     for k in d.get("keys", []):
         p = tup(k); t = p.pop("t", None)
-        for n in ("neck", "spine", "pitch", "yaw", "roll", "twist"): p.setdefault(n, 0)
+        for n in ("neck", "spine", "pitch", "yaw", "roll", "twist", "spin"): p.setdefault(n, 0)
         for limb in ("arm", "leg"):
             if not (limb in p or (limb + "L" in p and limb + "R" in p)): bad(f'key t={t} needs "{limb}", or both "{limb}L" and "{limb}R"')
         for n, spec in p.items():
             if not n.startswith(("arm", "leg")): continue
             if ("at" in spec) == ("fk" in spec): bad(f'key t={t} "{n}" needs exactly one of "at" or "fk"')
             if n.startswith("arm") and "at" in spec:
-                for f, v in (("pole", (0.3, 1, 0.2)), ("fingers", (0, -1, 0)), ("back", (0, 0, 1))): spec.setdefault(f, v)
+                for f, v in (("pole", (0.3, 1, 0.2)), ("fingers", (0, -1, 0)), ("back", (0, 0, 1)), ("lift", 0)): spec.setdefault(f, v)
         if "pel" not in p: bad(f'key t={t} needs "pel"')
         keys.append((t, p))
     ts = [t for t, _ in keys]

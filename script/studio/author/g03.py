@@ -8,7 +8,8 @@ save("butterfly_hip_raises", 3.0, 36, [(0, a), (0.4, b), (0.6, b), (0.95, a)], e
 # single leg hip raises, one side: the other leg points up
 def one(beta):
     p = bridge(beta); p["legR"] = p.pop("leg"); p["legL"] = leg_to(dict(p, legL=foot(0.12, -0.46)), "L", 62 - beta * 0.4, 2, 6); return p
-save("single_legged_hip_raises", 3.2, 66, [(0, one(2)), (0.4, one(26)), (0.6, one(26)), (0.95, one(2))], el=16)
+two = bridge(2); two["legL"] = two["legR"] = two.pop("leg")
+save("single_legged_hip_raises", 3.2, 36, [(0, two), (0.14, one(2)), (0.42, one(26)), (0.62, one(26)), (0.88, one(2))], el=18, two_sides=True)
 
 # leg spreaders: on the back, straight legs up, open and close
 def v_legs(abd):
@@ -19,8 +20,9 @@ save("leg_spreaders", 2.4, 14, [(0, v_legs(4)), (0.45, v_legs(40)), (0.55, v_leg
 def swing(flex, knee, abd=3, y=0.04, roll=0, arm=fk(8, 36, 25)):
     p = P(pel=(-0.07, y, 0.93), pitch=4, roll=roll, arm=arm, legR=foot(0.07, 0.04, pole=(0.05, -1, 0.1)))
     p["legL"] = leg_to(dict(p, legL=foot(0.1)), "L", flex, abd, knee); p.pop("leg", None); return p
-save("leg_swings", 1.8, 82, [(0, swing(-30, 22)), (0.5, swing(64, 8))])
-save("side_leg_swings", 1.8, 8, [(0, swing(14, 10, -24, roll=3)), (0.5, swing(6, 6, 48, roll=-8))])
+both_down = P(pel=(0, 0.043, 0.94), pitch=3, roll=0, arm=fk(8, 30, 25), legL=foot(0.1), legR=foot(0.1))
+save("leg_swings", 3.6, 55, [(0, both_down), (0.14, swing(-30, 22)), (0.36, swing(64, 8)), (0.58, swing(-30, 22)), (0.8, swing(64, 8))], two_sides=True)
+save("side_leg_swings", 3.6, 8, [(0, both_down), (0.14, swing(14, 10, -24, roll=3)), (0.36, swing(6, 6, 48, roll=-8)), (0.58, swing(14, 10, -24, roll=3)), (0.8, swing(6, 6, 48, roll=-8))], two_sides=True)
 
 # standing leg lifts and extensions, alternating
 stand = P(pel=(0, 0.043, 0.94), pitch=3, legL=foot(0.1), legR=foot(0.1), arm=fk(10, 24, 24))
@@ -63,4 +65,6 @@ save("squat_cross_steps", 4.4, 20, alternate([(0, sq), (0.1, lifted), (0.2, cros
 def bsq(z, y, pitch):
     return hips(P(pel=(0, y, z), pitch=pitch, neck=-pitch * 0.5, legR=foot(0.11, -0.22, pole=(0.05, -1, 0.1)),
                   legL=foot(0.11, 0.65, 0.47, kind="toe", pitch=86, pole=(0.05, -0.7, -0.8))))
-save("bulgarian_split_squat", 3.2, 72, [(0, bsq(0.84, 0.03, 8)), (0.42, bsq(0.56, 0.08, 16)), (0.56, bsq(0.56, 0.08, 16)), (0.93, bsq(0.84, 0.03, 8))], chair=[0.60, 1.02])
+tall = hips(P(pel=(0, 0.043, 0.945), pitch=2, neck=0, legL=foot(0.11), legR=foot(0.11)))
+step = hips(P(pel=(0, -0.02, 0.90), pitch=6, neck=-3, legL=foot(0.12, 0.34, 0.45, pitch=60, pole=(0.05, -0.7, -0.4)), legR=foot(0.11, -0.22)))
+save("bulgarian_split_squat", 4.4, 46, [(0, tall), (0.12, step), (0.24, bsq(0.84, 0.03, 8)), (0.44, bsq(0.56, 0.08, 16)), (0.56, bsq(0.56, 0.08, 16)), (0.76, bsq(0.84, 0.03, 8)), (0.88, step)], chair=[0.60, 1.02], two_sides=True)

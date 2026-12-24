@@ -42,7 +42,7 @@ def mirror(p):
     q = split(p)
     q["armL"], q["armR"], q["legL"], q["legR"] = q["armR"], q["armL"], q["legR"], q["legL"]
     q["pel"] = (-q["pel"][0], q["pel"][1], q["pel"][2])
-    for k in ("yaw", "roll", "twist"):
+    for k in ("yaw", "roll", "twist", "spin"):
         if k in q: q[k] = -q[k]
     return q
 
@@ -51,7 +51,7 @@ def alternate(half):
     return half + [(round(t + 0.5, 4), mirror(p)) for t, p in half]
 
 # ---------- where the body is ----------
-def frame_of(p): return rz(p.get("yaw", 0)) @ ry(p.get("roll", 0)) @ rx(p.get("pitch", 0) + p.get("spine", 0)) @ rz(p.get("twist", 0))
+def frame_of(p): return rz(p.get("yaw", 0)) @ ry(p.get("roll", 0)) @ rx(p.get("pitch", 0) + p.get("spine", 0)) @ rz(p.get("spin", 0) + p.get("twist", 0))
 
 def joints(p):
     q = split(p)
@@ -158,6 +158,54 @@ def palms(p, back=(0, 0, 1)):
     for k in ("armL", "armR"): q[k] = dict(q[k], back=back)
     return q
 
+def spin(p, deg):
+    """the whole figure turned about the vertical axis."""
+    q = split(p); a = math.radians(deg); c, s = math.cos(a), math.sin(a)
+    def turn(v, sx):
+        x, y = v[0] * sx, v[1]; return (round((x * c - y * s) * sx, 3), round(x * s + y * c, 3), v[2])
+    q["pel"] = turn(q["pel"], 1); q["yaw"] = q.get("yaw", 0) + deg
+    for side, sx in (("L", 1), ("R", -1)):
+        for limb in ("arm", "leg"):
+            spec = dict(q[limb + side])
+            if "at" in spec:
+                for k in ("at", "pole", "fingers", "back"):
+                    if k in spec: spec[k] = turn(spec[k], sx)
+                if limb == "leg": spec.setdefault("pole", turn((0.05, -1, 0.1), sx)); spec["turn"] = spec.get("turn", 0) + deg * sx
+            q[limb + side] = spec
+    return q
+
+def raised(p, side, flex, knee, abd=3, **kw):
+    """p with one leg lifted (hip flex, knee bend); the other stays as it was."""
+    q = split(p); q["leg" + side] = leg_to(q, side, flex, abd, knee, **kw); return q
+
+def ankle_at(x, y, z, pitch=0, roll=0, turn=0, spin=0, pole=(0.05, -1, 0.1), **kw):
+    """a foot spec that puts the ankle exactly at (x, y, z), x mirrored for the right side."""
+    c = rz(turn) @ rx(pitch) @ rz(spin) @ ry(roll) @ Vector((0, 0, -0.100))
+    return foot(round(x + c.x, 3), round(y + c.y, 3), round(z + c.z, 3), pitch=pitch, roll=roll, turn=turn, spin=spin, pole=pole, **kw)
+
+def arms(p, L, R):
+    q = dict(p); q.pop("arm", None); q["armL"], q["armR"] = L, R; return q
+
+def reach_from(p, side, off, pole=(0.3, 1, 0.2), fingers=(0, -1, 0), back=(0, 0, 1)):
+    """a wrist placed at a world offset from one shoulder. off is (outward, y, z)."""
+    j = joints(p); sx = 1 if side == "L" else -1; sh = j["sh" + side]
+    return wrist(round(sh.x * sx + off[0], 3), round(sh.y + off[1], 3), round(sh.z + off[2], 3), pole=pole, fingers=fingers, back=back)
+
+def side_plank(a=29.0, top="up", hip_drop=0.0, **kw):
+    """on the left hand and the side of the left foot, the right arm up (top="up") or on the hip."""
+    t = math.radians(a); ankle = Vector((0, 0.72, 0.07))
+    hip = ankle + Vector((0, -math.cos(t), math.sin(t))) * 0.884
+    pel = hip - rx(90 - a) @ Vector((0, -0.007, 0.022))
+    legs = dict(legL=ankle_at(0.0, 0.72, 0.07, pitch=90 - a, spin=-90, pole=(-1, 0, 0)),
+                legR=ankle_at(-0.02, 0.73, 0.19, pitch=90 - a, spin=90, pole=(1, 0, 0)))
+    p = dict(pel=(0, round(pel.y, 3), round(pel.z - hip_drop, 3)), pitch=90 - a, neck=-6, spin=-90, arm=fk(0, 0, 0), **legs)
+    j = joints(p); sh = j["shL"]
+    L = wrist(round(sh.x, 3), round(sh.y - 0.01, 3), 0.042, pole=(0, 1, 0.3), fingers=(-1, -0.1, 0), back=(0, 0, 1))
+    if top == "up": R = reach_from(p, "R", (0.0, 0, 0.485), pole=(0, 1, 0), fingers=(0, 0, 1), back=(1, 0, 0))
+    else:
+        w = j["hipR"] + Vector((-0.06, -0.02, 0.09)); R = wrist(round(-w.x, 3), round(w.y, 3), round(w.z, 3), pole=(0, 0.6, 1), fingers=(0.6, 0.6, -0.5), back=(-1, 0, 0))
+    q = arms(p, L, R); q.update(kw); return q
+
 # ---------- writing ----------
 def _num(v):
     if isinstance(v, float): v = round(v, 3); return int(v) if v == int(v) else v
@@ -165,7 +213,9 @@ def _num(v):
     if isinstance(v, dict): return {k: _num(x) for k, x in v.items()}
     return v
 
-def save(slug, tempo, az, keys, el=12, **extra):
+def save(slug, tempo, az, keys, el=12, two_sides=False, **extra):
+    if two_sides:                                        # one side, then its mirror image; start from a pose that can turn into either
+        keys = alternate([(round(t / 2, 4), p) for t, p in keys]); tempo = round(tempo * 2, 2)
     poses = [p for _, p in keys]
     for limb in ("arm", "leg"):                                             # same shape in every key
         if any(limb + "L" in p or limb + "R" in p for p in poses): poses = [split_one(p, limb) for p in poses]
