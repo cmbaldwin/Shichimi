@@ -16,6 +16,17 @@ Exercise = Data.define(:slug, :name, :ja, :category, :impact, :level, :equipment
     [ f.delete_prefix("#{Rails.public_path}/videos/").delete_suffix(".mp4"), Digest::MD5.file(f).hexdigest[0, 8] ]
   end
 
+  # Moves the catalog lists under two names (the app's and Seven's). The second name plays the first one's
+  # clip, so each movement has one file to fix or replace. squat_jumps is the loosest pair: its clip is the
+  # wide-stance plie squat jump.
+  def self.same_clip = {
+    "hand_walkouts" => "inchworm",
+    "lateral_skaters" => "skater_hops",
+    "plie_squat_jumps" => "squat_jumps",
+    "plie_squats" => "sumo_squat",
+    "push_ups_with_rotation" => "push_up_rotation"
+  }
+
   def self.load_catalog
     dir = Rails.root.join("config/catalog")
     rows = YAML.load_file(dir.join("exercises.yml"))
@@ -31,7 +42,8 @@ Exercise = Data.define(:slug, :name, :ja, :category, :impact, :level, :equipment
   def to_param = slug
   def low_impact? = impact == "low"
   # { mp4:, webp: } for the chosen figure, else the shared source loop, else nil.
-  def video(figure = "male") = [ "#{figure}/#{slug}", slug ].find { Exercise.videos.key?(it) }&.then do |key|
+  def clip = Exercise.same_clip.fetch(slug, slug)
+  def video(figure = "male") = [ "#{figure}/#{clip}", clip ].find { Exercise.videos.key?(it) }&.then do |key|
     v = Exercise.videos[key]
     { mp4: "/videos/#{key}.mp4?v=#{v}", webp: "/videos/#{key}.webp?v=#{v}" }
   end

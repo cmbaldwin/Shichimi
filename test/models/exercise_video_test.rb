@@ -23,10 +23,18 @@ class ExerciseVideoTest < ActiveSupport::TestCase
       if NO_SOURCE.include?(ex.slug)
         assert_nil ex.video("female"), ex.slug
       else
-        assert_equal "/videos/#{ex.slug}.mp4?v=#{Exercise.videos[ex.slug]}", ex.video("female")[:mp4], ex.slug
+        assert_equal "/videos/#{ex.clip}.mp4?v=#{Exercise.videos[ex.clip]}", ex.video("female")[:mp4], ex.slug
         assert_not Exercise.videos.key?("male/#{ex.slug}")
         assert_not Exercise.videos.key?("female/#{ex.slug}")
       end
+    end
+  end
+
+  test "a move listed under two names plays one clip" do
+    Exercise.reload!
+    Exercise.same_clip.each do |other, slug|
+      assert_equal Exercise.find(slug).video, Exercise.find(other).video, other
+      assert_not Exercise.same_clip.key?(slug), "#{slug} must not point on to another clip"
     end
   end
 
