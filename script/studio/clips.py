@@ -1,5 +1,5 @@
 """Authored studio clips: our own motion (no third-party footage), one rig, automatic contact and clipping checks.
-usage: python clips.py OUT SLUG...|all [--check] [--sheet] [--size 480] [--samples 10]   (moves are moves/<slug>.json)
+usage: python clips.py OUT SLUG...|all [--check] [--sheet] [--size 480] [--samples 5]   (moves are moves/<slug>.json)
   --check  contact numbers only    --sheet  six small frames per clip for review    default: all frames"""
 import bpy, sys, os, math, json
 import numpy as np
@@ -50,6 +50,7 @@ def load(slug):
         if shape != shapes[0]: bad(f"key t={t} does not have the same fields as the first key: {sorted(set(shape) ^ set(shapes[0]))}")
     clip = dict(tempo=d.get("tempo", 2.5), az=d.get("az", 45), el=d.get("el", 12), keys=keys, moving=d.get("moving", False))
     if "chair" in d: clip.update(boxes=chair(*d["chair"]), prop="chair")
+    if "wall" in d: clip.update(boxes=[((0, d["wall"] + 0.03 * d.get("wall_side", 1), 0.8), (0.45, 0.03, 0.8))], prop="wall")
     return clip
 
 MOVES = sorted(f[:-5] for f in os.listdir(os.path.join(HERE, "moves")) if f.endswith(".json"))
@@ -64,7 +65,7 @@ def build(clip):
     return Rig(A), FIG
 
 def mesh(FIG):
-    dg = bpy.context.evaluated_depsgraph_get(); V, D = [], []
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); V, D = [], []
     for o in [FIG[n] for n in ("skin", "shirt", "shorts", "socks", "hair")] + FIG["shoes"]:
         ev = o.evaluated_get(dg); m = ev.to_mesh(); n = len(m.vertices)
         co = np.empty(n * 3, np.float32); m.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
@@ -86,6 +87,7 @@ def check(clip, rig, FIG, frames, samples=24):
         for limb, key in (("arm", "elbow"), ("leg", "knee")):
             for k in "LR":
                 a = out[limb + k][key]; res[key] = [round(min(res[key][0], a)), round(max(res[key][1], a))]
+                if out[limb + k]["miss"] > 0.03: res.setdefault("miss_cm", {})[limb + k] = max(res.get("miss_cm", {}).get(limb + k, 0), round(out[limb + k]["miss"] * 100))
         if not is_key or clip.get("moving"): continue
         key = next(p for t, p in clip["keys"] if t == u)          # contacts are judged on the key poses, not mid-step
         for k, sx, s in (("L", 1, "_l"), ("R", -1, "_r")):
@@ -94,7 +96,7 @@ def check(clip, rig, FIG, frames, samples=24):
                 if "at" not in spec: continue
                 z = spec["at"][2]; surf = 0.45 if z > 0.3 else 0.0
                 if abs(z - surf - (0.042 if limb == "arm" else 0.0)) > 0.02: continue      # in the air on purpose
-                if limb == "leg": side = np.char.startswith(D, "shoe:") & ((V[:, 0] > 0) == (sx > 0))
+                if limb == "leg": side = np.char.startswith(D, "shoe:") & np.char.endswith(D, s)
                 else: side = (np.char.startswith(D, "hand") | np.char.startswith(D, "index") | np.char.startswith(D, "middle") | np.char.startswith(D, "thumb")) & np.char.endswith(D, s)
                 gap = float(V[side][:, 2].min() - surf) * 100
                 lo, hi = res["gap_cm"].get(limb + k, [99, -99]); res["gap_cm"][limb + k] = [round(min(lo, gap), 1), round(max(hi, gap), 1)]
@@ -105,7 +107,7 @@ def scene(clip, rig, FIG, size, spp):
     sc = bpy.context.scene
     pts = []
     for i in range(8):
-        rig.pose(sample(clip["keys"], i / 8)); V, _ = mesh(FIG); pts.append(V[::37])
+        rig.pose(sample(clip["keys"], i / 8)); V, _ = mesh(FIG); pts.append(V[::5])
     if clip.get("boxes"):
         wood, metal = stage.mat("seat", *stage.SEAT), stage.mat("legs", *stage.LEGS)
         for i, (c, h) in enumerate(clip["boxes"]):
@@ -117,7 +119,7 @@ def scene(clip, rig, FIG, size, spp):
     reach = float(np.linalg.norm(P[:, :2] - centre[:2], axis=1).max())
     stage.build(az, centre=(float(centre[0]), float(centre[1])), mat_radius=reach * 0.9 + 0.08)
     cam = bpy.data.cameras.new("cam"); cam.lens = 62; co = bpy.data.objects.new("cam", cam); sc.collection.objects.link(co); sc.camera = co
-    half = 18 / 62 / 1.08                                      # margin around the figure
+    half = 18 / 62 / 1.14                                      # margin around the figure
     dist = 0.0
     for a in (az - math.radians(10), az, az + math.radians(10)):
         toward = np.array([math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), math.sin(el)])
@@ -131,8 +133,10 @@ def scene(clip, rig, FIG, size, spp):
             for dev in prefs.devices: dev.use = True
             sc.cycles.device = "GPU"
         except (KeyError, TypeError): pass
+    cy = sc.cycles; cy.max_bounces = 4; cy.diffuse_bounces = cy.glossy_bounces = cy.transmission_bounces = 2
+    cy.caustics_reflective = cy.caustics_refractive = False
     sc.cycles.samples = spp; sc.cycles.use_denoising = True
-    sc.cycles.adaptive_threshold = 0.04; sc.render.use_persistent_data = True
+    sc.cycles.adaptive_threshold = 0.08; sc.render.use_persistent_data = True
     sc.render.resolution_x = sc.render.resolution_y = size; sc.view_settings.view_transform = "Standard"
     sc.render.image_settings.file_format = "PNG"
     def shot(u, path):
@@ -145,7 +149,7 @@ def scene(clip, rig, FIG, size, spp):
 
 if __name__ == "__main__":
     opt = lambda k, d: type(d)(argv[argv.index(k) + 1]) if k in argv else d
-    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 10)
+    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 5)
     flags = {"--size": 1, "--samples": 1, "--check": 0, "--sheet": 0}
     slugs = [a for i, a in enumerate(argv) if i and not a.startswith("--") and not flags.get(argv[i - 1], 0)]
     slugs = MOVES if slugs == ["all"] else slugs

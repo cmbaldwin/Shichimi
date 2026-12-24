@@ -83,6 +83,7 @@ Worked examples in `moves/`: `squat` (standing), `jumping_jacks` (jumps), `push_
 | `floor_cm` | how far anything sinks into the floor: under 1 |
 | `prop_cm` | how far anything goes into the chair: under 1 |
 | `gap_cm` | planted hands and feet, distance off the surface: between -1 and 1 |
+| `miss_cm` | only shown when a placed wrist or foot is out of reach: move the target closer |
 | `elbow`, `knee` | smallest and largest bend: 0 is straight, never above 150 |
 
 A move that passes the numbers can still be wrong. Look at the sheet: right exercise, joints bending the natural

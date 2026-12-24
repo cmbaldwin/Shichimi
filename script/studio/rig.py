@@ -118,7 +118,8 @@ class Rig:
             along = (fore - back * 0.12 * (1 - 0.8 * up)).normalized()      # a soft wrist, firmer with the arm raised
             self.place(hd, wr, dx, Z, along, back)
             self.fingers(s, sx, along, back, "relaxed", 1 - 0.6 * up)          # reaching hands open up
-        return {"elbow": math.degrees((el - sh).angle(wr - el))}
+        miss = (self.head_of(hd) - wr).length if "at" in spec else 0.0        # out of reach
+        return {"elbow": math.degrees((el - sh).angle(wr - el)), "miss": miss}
 
     def leg(self, side, spec, pel, R0):
         s, sx = ("_l", 1) if side > 0 else ("_r", -1); H = self.H; th, ca, ft, ball = "thigh" + s, "calf" + s, "foot" + s, "ball" + s
@@ -150,9 +151,18 @@ class Rig:
             self.place(th, hip, -Z, -Y, u, fw); self.place(ca, kn, -Z, -Y, shin, fw)
             R = frame(shin, -fw) @ frame(-Z, Y).transposed()
             self.place(ft, an, d0f, Z, R @ d0f, R @ Z); self.place(ball, self.head_of(ball), d0b, Z, R @ d0b, R @ Z)
-        return {"knee": math.degrees((kn - hip).angle(an - kn))}
+        miss = (self.head_of(ft) - an).length if "an" in spec else 0.0
+        return {"knee": math.degrees((kn - hip).angle(an - kn)), "miss": miss}
 
     def pose(self, p):
+        # every bone placement updates the scene, so keep the mesh modifiers out of it: 3.7 s a pose without this
+        mods = [m for o in bpy.data.objects if o.type == "MESH" for m in o.modifiers if m.show_viewport]
+        for m in mods: m.show_viewport = False
+        try: return self._pose(p)
+        finally:
+            for m in mods: m.show_viewport = True
+
+    def _pose(self, p):
         pel, R0, R3, chest = self.torso(p)
         out = {}
         for side, k in ((1, "L"), (-1, "R")):
