@@ -37,5 +37,7 @@
 # third-party reference footage and licensed assets: never commit
 /seven-minute-workout-excercise-catalog/
 /shichimi-assets/
+# your own filming for the video pipeline: people on camera, never commit
+/own-footage/
 .DS_Store
 __pycache__/

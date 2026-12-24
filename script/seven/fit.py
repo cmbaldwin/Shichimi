@@ -126,7 +126,7 @@ def height(v): return v @ NRM_t - D0_t
 
 # ---- source silhouettes
 masks = np.unpackbits(D["mask_bits"], axis=1)[:, :H * W].reshape(T, H, W)
-NAME = os.path.splitext(os.path.basename(a.clip))[0]; PROP = props.MANIFEST.get(NAME)
+NAME = os.path.splitext(os.path.basename(a.clip))[0]; PROP = props.MANIFEST.get(NAME.removeprefix("own-"))   # own-step-ups uses the step-ups prop
 if PROP:                                   # the chair/wall is in the figure mask: keep only what the body can explain
     PROPF, STATIC = props.static_prop_mask(masks, project(torch.tensor(VS[:, ::3], dtype=torch.float32)).numpy())
     masks = masks & ~PROPF; PROPMASK = PROPF.any(0); FIGURE = masks.all(0)   # a prop can only hide where the body ALWAYS is

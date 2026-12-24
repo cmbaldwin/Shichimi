@@ -1,10 +1,12 @@
-"""Stage 1b: cropped Seven clip -> SAM 3D Body (MHR) per frame. Figure mask/bbox come from the flat navy background.
+"""Stage 1b: cropped Seven clip -> SAM 3D Body (MHR) per frame. Figure mask/bbox come from the flat navy background,
+or from an empty-room plate beside your own footage (mask.py, FILMING.md).
 usage (venv tmp/sam3d/sam-3d-body/.venv, PYTHONPATH=tmp/sam3d/sam-3d-body, PYTORCH_ENABLE_MPS_FALLBACK=1):
   python script/seven/sam_extract.py clip.mov out.npz [--step 2]
 Saves per processed frame: frame index, MHR model params / pose / shape / scale / hand, global rots, joint coords,
 3D+2D keypoints, cam_t, focal, plus the figure masks (for analysis-by-synthesis later)."""
 import sys, time, argparse, cv2, numpy as np, torch
 from sam_3d_body import load_sam_3d_body, SAM3DBodyEstimator
+from mask import find_plate, plate_mask
 
 ap = argparse.ArgumentParser()
 ap.add_argument("clip"); ap.add_argument("out")
@@ -34,8 +36,9 @@ keys = ("pred_keypoints_3d", "pred_keypoints_2d", "pred_vertices", "pred_cam_t",
         "hand_pose_params", "scale_params", "shape_params", "expr_params", "pred_joint_coords", "pred_global_rots", "mhr_model_params")
 R = {k: [] for k in keys}; idx, masks, boxes = [], [], []
 t0 = time.time()
+PLATE = find_plate(a.clip)                               # own footage: a still of the empty room beside the clip
 for i in range(0, len(frames), a.step):
-    rgb = cv2.cvtColor(frames[i], cv2.COLOR_BGR2RGB); m = figure_mask(frames[i])
+    rgb = cv2.cvtColor(frames[i], cv2.COLOR_BGR2RGB); m = figure_mask(frames[i]) if PLATE is None else plate_mask(frames[i], PLATE)
     ys, xs = np.nonzero(m); pad = 20
     bb = np.array([[max(xs.min() - pad, 0), max(ys.min() - pad, 0), min(xs.max() + pad, m.shape[1]), min(ys.max() + pad, m.shape[0])]], np.float32)
     o = est.process_one_image(rgb, bboxes=bb, masks=m[None])[0]

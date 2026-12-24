@@ -9,7 +9,7 @@
 #      ren_female/, qa/<clip>_female: the same motion re-posed on identity_female.npz). See script/seven/README.md.
 # Outputs: tmp/seven/<name>/{sam.npz,fit/,ren/,*.log}, QA in tmp/seven/qa/<name>.{png,mp4} + summary.tsv/index.png
 cd "$(dirname "$0")/../.." || exit 1
-CAT=seven-minute-workout-excercise-catalog/cropped
+CAT=${CAT:-seven-minute-workout-excercise-catalog/cropped}   # CAT=own-footage for your own clips
 PY=${PY:-tmp/sam3d/sam-3d-body/.venv/bin/python}
 BL=${BL:-/Applications/Blender.app/Contents/MacOS/Blender}
 FIG=${FIGURE:+_$FIGURE}                    # FIGURE=female: same motion on script/seven/identity_female.npz, separate outputs
