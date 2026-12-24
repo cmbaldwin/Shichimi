@@ -128,13 +128,35 @@ def forearm_plank(a=5.5, **kw):
 
 def kneel(pel=(0, 0.0, 0.50), pitch=2, **kw):
     """on both knees, toes tucked."""
-    p = dict(pel=pel, pitch=pitch, arm=DOWN, leg=foot(0.12, 0.514, 0.0, kind="toe", pitch=80, pole=(0.0, -1, -0.6)))
+    p = dict(pel=pel, pitch=pitch, arm=DOWN, leg=foot(0.12, 0.514, 0.035, kind="toe", pitch=80, pole=(0.0, -1, -0.6)))
     p.update(kw); return p
 
 QUAD = dict(pel=(0, 0.15, 0.50), pitch=88, neck=-20, arm=wrist(0.21, -0.37, 0.042, pole=(0.3, 1, 0), fingers=(0.05, -1, 0)),
             leg=foot(0.12, 0.665, 0.0, kind="toe", pitch=80, pole=(0.0, -0.3, -1)))
 SUP = dict(pel=(0, -0.06, 0.155), pitch=-90, neck=4, arm=wrist(0.29, -0.01, 0.045, pole=(1, 0.2, 0.3), fingers=(0, -1, 0)),
            leg=foot(0.13, -0.50, 0.0))
+
+def bridge(beta, leg=None, **kw):
+    """on the back with the shoulders down and the hips beta degrees up."""
+    S = Vector((0, 0.45, 0.145)); pel = S - rx(-90 - beta) @ Vector((0, 0.022, 0.507))
+    p = dict(pel=(0, round(pel.y, 3), round(pel.z, 3)), pitch=-90 - beta, neck=6 + beta,
+             arm=wrist(0.30, -0.02, 0.042, pole=(1, 0, 0.25), fingers=(0, -1, 0)), leg=leg or foot(0.12, -0.46, 0.0, pole=(0.05, -0.2, 1)))
+    p.update(kw); return p
+
+def at_shoulder(p, off, **kw):
+    """wrists placed relative to each shoulder, in the torso's frame (x outward)."""
+    j = joints(p); F = frame_of(p); M = Matrix.Scale(-1, 3, (1, 0, 0)); out = {}
+    for side, G in (("L", F), ("R", M @ F @ M)):
+        w = j["shL"] if side == "L" else M @ j["shR"]
+        v = lambda t: _r(G @ Vector(t))
+        out["arm" + side] = wrist(*_r(w + G @ Vector(off)), pole=v(kw.get("pole", (0.3, 1, 0.2))), fingers=v(kw.get("fingers", (0, 0, 1))), back=v(kw.get("back", (0, 1, 0))))
+    return place(p, out)
+
+def palms(p, back=(0, 0, 1)):
+    """fk arms restated as placed wrists with the back of the hand turned a chosen way."""
+    q = arm_at(p)
+    for k in ("armL", "armR"): q[k] = dict(q[k], back=back)
+    return q
 
 # ---------- writing ----------
 def _num(v):

@@ -80,7 +80,10 @@ def check(clip, rig, FIG, frames, samples=24):
     phases = [(i / samples, False) for i in range(samples)] + [(t, True) for t, _ in clip["keys"]]
     for u, is_key in phases:
         out = rig.pose(sample(clip["keys"], u)); V, D = mesh(FIG)
-        res["floor_cm"] = max(res["floor_cm"], float(-min(V[:, 2].min(), 0)) * 100)
+        low = int(V[:, 2].argmin()); deep = float(-min(V[low, 2], 0)) * 100
+        if deep > res["floor_cm"]:
+            res["floor_cm"] = deep
+            if deep > 1: res["floor_at"] = [str(D[low]), round(u, 2)]
         for c, h in clip.get("boxes", []):
             dep = np.min(np.array(h) - np.abs(V - np.array(c)), axis=1); j = int(dep.argmax())
             if dep[j] * 100 > res["prop_cm"]: res["prop_cm"] = float(dep[j]) * 100; res["prop_at"] = [str(D[j]), round(u, 2)]
@@ -94,7 +97,7 @@ def check(clip, rig, FIG, frames, samples=24):
             for limb in ("leg", "arm"):
                 spec = key.get(limb + k, key.get(limb))
                 if "at" not in spec: continue
-                z = spec["at"][2]; surf = 0.45 if z > 0.3 else 0.0
+                z = spec["at"][2]; surf = 0.45 if z > 0.3 and clip.get("prop") == "chair" else 0.0
                 if abs(z - surf - (0.042 if limb == "arm" else 0.0)) > 0.02: continue      # in the air on purpose
                 if limb == "leg": side = np.char.startswith(D, "shoe:") & np.char.endswith(D, s)
                 else: side = (np.char.startswith(D, "hand") | np.char.startswith(D, "index") | np.char.startswith(D, "middle") | np.char.startswith(D, "thumb")) & np.char.endswith(D, s)
