@@ -1,0 +1,8 @@
+{
+ "skin": {"color": [0.69, 0.33, 0.17], "roughness": 0.5, "subsurface": 0.25},
+ "shirt": {"color": [1.0, 0.1, 0.045], "roughness": 0.75, "sheen": 0.35},
+ "shorts": {"color": [0.012, 0.017, 0.05], "roughness": 0.7, "sheen": 0.25},
+ "hair": {"color": [0.023, 0.01, 0.006], "roughness": 0.6},
+ "garment": {"waist": 1.0, "hem": 0.55, "overlap": 0.03, "neck_front": 0.05, "neck_back": 0.02, "strap_x": 0.095,
+  "strap_w": 0.05, "sleeve": 0.17, "hairline_front": 0.035, "hairline_back": 0.04, "hair_thickness": 0.02}
+}

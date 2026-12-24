@@ -5,7 +5,7 @@
 #      PY, BL, SAMPLES (16: same picture as 24 at PSNR 50 dB), RENDER_ARGS (e.g. --no-subsurf), KEEP_CACHE=1 (keep frames)
 # Outputs: tmp/seven/<clip>/final_<TAG>[_female]/ frames, tmp/seven/qa/<clip>_<TAG>[_female].{mp4,png} and _loop.mp4
 cd "$(dirname "$0")/../.." || exit 1
-CAT=seven-minute-workout-excercise-catalog/cropped
+CAT=${CAT:-seven-minute-workout-excercise-catalog/cropped}   # CAT=own-footage for your own clips
 PY=${PY:-tmp/sam3d/sam-3d-body/.venv/bin/python}; BL=${BL:-/Applications/Blender.app/Contents/MacOS/Blender}
 TAG=${TAG:-style}; FIG=${FIGURE:+_$FIGURE}                                                       # FIGURE=female: fit_female/
 OUTFIT=${OUTFIT:-script/seven/outfit_$TAG$FIG.json}; [ -f $OUTFIT ] || OUTFIT=script/seven/outfit_$TAG.json
