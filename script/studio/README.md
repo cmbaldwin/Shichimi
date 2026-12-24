@@ -1,5 +1,8 @@
 # Studio clips (authored motion, no third-party footage)
 
+Moves are data in `moves/<slug>.json`, run with `make.sh`. `GEMINI.md` has the file format and the prompts;
+`TODO.md` lists the moves still to make.
+
 `triceps_dip.py` poses the repo's CC0 Quaternius body with two-bone IK (hands and heels pinned) and renders it on
 the studio set. `figure.py` builds the look: calmer build, separate shirt, shorts, socks and sneakers, hair that
 clears the ears. `stage.py` is the set, shared with `script/seven/render.py --studio`.

@@ -7,6 +7,7 @@ from mathutils import Vector, Matrix
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 def rx(deg): return Matrix.Rotation(math.radians(deg), 3, "X")
 def rz(deg): return Matrix.Rotation(math.radians(deg), 3, "Z")
+def ry(deg): return Matrix.Rotation(math.radians(deg), 3, "Y")
 def ease(u): return u * u * u * (u * (u * 6 - 15) + 10)
 CONTACT = {"flat": Vector((0, 0, -0.100)), "toe": Vector((0, -0.148, -0.111)), "heel": Vector((0, 0.03, -0.100))}
 
@@ -28,6 +29,9 @@ def mix(a, b, u):
     if isinstance(a, (int, float)): return a + (b - a) * u
     return a if u < 0.5 else b
 
+CURL = {"relaxed": {"index": (16, 24, 16), "middle": (20, 30, 18), "ring": (24, 34, 20), "pinky": (28, 36, 22)},
+        "planted": {"index": (2, 5, 4), "middle": (2, 6, 4), "ring": (3, 7, 5), "pinky": (4, 8, 6)}}
+
 class Rig:
     def __init__(self, arm):
         self.A = arm; self.MW = arm.matrix_world.copy(); self.MWi = self.MW.inverted()
@@ -39,11 +43,34 @@ class Rig:
         self.A.pose.bones[name].matrix = self.MWi @ (Matrix.Translation(head) @ (R @ self.REST[name].to_3x3()).to_4x4())
         bpy.context.view_layer.update()
 
+    def turn(self, name, rotation):
+        """rotate a posed bone about its own head by a world-space rotation."""
+        pb = self.A.pose.bones[name]; head = self.MW @ pb.head; M = self.MW @ pb.matrix
+        pb.matrix = self.MWi @ (Matrix.Translation(head) @ (rotation @ M.to_3x3()).to_4x4()); bpy.context.view_layer.update()
+
+    def fingers(self, s, sx, along, back, style, curl=1.0):
+        side = along.cross(back).normalized() * sx                       # toward the thumb
+        axis = along.cross(-back).normalized()                           # closes the hand toward the palm
+        for finger, angles in CURL[style].items():
+            for j, a in enumerate(angles, 1):
+                n = f"{finger}_0{j}{s}"
+                if n not in self.A.pose.bones: continue
+                self.A.pose.bones[n].matrix_basis = Matrix.Identity(4); bpy.context.view_layer.update()
+                self.turn(n, Matrix.Rotation(math.radians(a * curl), 3, axis))
+        lift = 0.12 if style == "planted" else -0.35 * curl
+        for j, spread in enumerate((0.55, 0.38, 0.25), 1):               # thumb rests beside the index finger
+            n = f"thumb_0{j}{s}"
+            if n not in self.A.pose.bones: continue
+            pb = self.A.pose.bones[n]; pb.matrix_basis = Matrix.Identity(4); bpy.context.view_layer.update()
+            want = (along * 0.83 + side * spread + back * lift).normalized()
+            self.turn(n, (self.MW @ pb.tail - self.MW @ pb.head).rotation_difference(want).to_matrix())
+
     def head_of(self, name): return self.MW @ self.A.pose.bones[name].head
     def length(self, a, b): return (self.H[b] - self.H[a]).length
 
     def torso(self, p):
-        H = self.H; pel = Vector(p["pel"]); R = [rz(p.get("yaw", 0)) @ rx(p.get("pitch", 0) + p.get("spine", 0) * i / 3) for i in range(4)]
+        H = self.H; pel = Vector(p["pel"])
+        R = [rz(p.get("yaw", 0)) @ ry(p.get("roll", 0)) @ rx(p.get("pitch", 0) + p.get("spine", 0) * i / 3) @ rz(p.get("twist", 0) * i / 3) for i in range(4)]
         self.A.pose.bones["root"].matrix = self.MWi @ self.REST["root"]
         head = pel
         for i, n in enumerate(("pelvis", "spine_01", "spine_02", "spine_03")):
@@ -70,16 +97,9 @@ class Rig:
             f = spec.get("fingers", (0, -1, 0)); back = spec.get("back", (0, 0, 1))
             fv = Vector((f[0] * sx, f[1], f[2])).normalized(); bv = Vector((back[0] * sx, back[1], back[2])).normalized()
             self.place(hd, wr, dx, Z, fv, bv)
-            flat = (fv * 0.83 + fv.cross(bv) * sx * 0.55 + bv * 0.12).normalized()      # thumb lies beside the index finger
-            for n in ("thumb_01", "thumb_02", "thumb_03"):
-                pb = self.A.pose.bones.get(n + s)
-                if not pb: continue
-                pb.matrix_basis = Matrix.Identity(4); bpy.context.view_layer.update()
-                head = self.MW @ pb.head; M = self.MW @ pb.matrix; tip = self.MW @ pb.tail - head
-                pb.matrix = self.MWi @ (Matrix.Translation(head) @ (tip.rotation_difference(flat).to_matrix() @ M.to_3x3()).to_4x4())
-                bpy.context.view_layer.update()
+            self.fingers(s, sx, fv, bv, "planted")
         else:
-            flex, abd, bend_ = spec["fk"]; down, fwd, out = R3 @ -Z, R3 @ -Y, R3 @ dx
+            flex, abd, bend_ = spec["fk"]; down, fwd, out = R3 @ -Z, R3 @ -Y, R3 @ dx; bend_ = max(bend_, 14)
             d1 = down * math.cos(math.radians(flex)) + fwd * math.sin(math.radians(flex))
             u = (d1 * math.cos(math.radians(abd)) + out * math.sin(math.radians(abd))).normalized()
             b = fwd - u * fwd.dot(u)
@@ -88,9 +108,16 @@ class Rig:
             el = sh + u * self.length(ua, la)
             self.place(ua, sh, dx, Y, u, -b); self.place(la, el, dx, Y, fore, -b)
             wr = el + fore * self.length(la, hd)
-            for n in ("thumb_01", "thumb_02", "thumb_03"):
-                if n + s in self.A.pose.bones: self.A.pose.bones[n + s].matrix_basis = Matrix.Identity(4)
-            self.place(hd, wr, dx, Z, fore, out * abs(math.cos(math.radians(abd))) + (R3 @ Z) * math.sin(math.radians(abd)))
+            # palm faces the thigh with the arm down, the floor with it held out, and forward overhead
+            up = min(1.0, max(math.sin(math.radians(abd)), math.sin(math.radians(flex)), 0.0))
+            h = fore.dot(R3 @ Z)                                             # -1 hanging, 0 level, 1 straight up
+            back = out * max(-h, 0) + (R3 @ Z) * (1 - abs(h)) + (R3 @ Y) * max(h, 0)
+            back = (back - fore * back.dot(fore)).normalized()
+            roll = back.cross(fore) * sx - b                                 # forearm takes half the twist, so the wrist does not pinch
+            if roll.length > 0.3: self.place(la, el, dx, Y, fore, roll.normalized())
+            along = (fore - back * 0.12 * (1 - 0.8 * up)).normalized()      # a soft wrist, firmer with the arm raised
+            self.place(hd, wr, dx, Z, along, back)
+            self.fingers(s, sx, along, back, "relaxed", 1 - 0.6 * up)          # reaching hands open up
         return {"elbow": math.degrees((el - sh).angle(wr - el))}
 
     def leg(self, side, spec, pel, R0):
@@ -101,11 +128,17 @@ class Rig:
             an = Vector((spec["an"][0] * sx, spec["an"][1], spec["an"][2]))
             turn = rz(spec.get("turn", 0) * sx); Rf = turn @ rx(spec.get("pitch", 0))
             pole = spec.get("pole", (0.05, -1, 0.1)); pv = Vector((pole[0] * sx, pole[1], pole[2]))
+            f = spec.get("flat_toes", 0); f = min(1.0, max(0.0, f))          # mid-roll the shoe's ball needs extra clearance
+            an.z += max(0.0, H[ball].z + 0.088 * f * (1 - f) - (an.z + (Rf @ (H[ball] - H[ft])).z))   # never sink the sole
             kn = two_bone(hip, an, a, b, pv)
             self.place(th, hip, -Z, -Y, kn - hip, pv); self.place(ca, kn, -Z, -Y, an - kn, pv)
             self.place(ft, an, d0f, Z, Rf @ d0f, Rf @ Z)
             Rb = turn if spec.get("flat_toes", 0) > 0.5 else Rf
-            self.place(ball, self.head_of(ball), d0b, Z, Rb @ d0b, Rb @ Z)
+            bh = self.head_of(ball); tip = "ball_leaf" + s; d = Rb @ d0b
+            dip = (H[tip].z - bh.z) / self.length(ball, tip)          # toes bend rather than sink into the floor mid-step
+            if d.z < dip < 1:
+                flat = Vector((d.x, d.y, 0)).normalized() * math.sqrt(1 - dip * dip); d = Vector((flat.x, flat.y, dip))
+            self.place(ball, bh, d0b, Z, d, Rb @ Z)
         else:
             flex, abd, bend_ = spec["fk"]; down, fwd, out = R0 @ -Z, R0 @ -Y, R0 @ Vector((sx, 0, 0))
             d1 = down * math.cos(math.radians(flex)) + fwd * math.sin(math.radians(flex))
@@ -140,17 +173,50 @@ def anchored(pose):
                        "lift": l.get("lift", 0)}
     return pose
 
+def leaves(p, at=()):
+    if isinstance(p, dict):
+        for k, v in p.items(): yield from leaves(v, at + (k,))
+    elif isinstance(p, tuple):
+        for i, v in enumerate(p): yield from leaves(v, at + (i,))
+    else: yield at, p
+
+def spline(ts, vs, u):
+    """periodic monotone cubic through (ts, vs): flows through in-between keys, eases only where the motion turns or holds."""
+    n = len(ts)
+    T = [ts[-1] - 1] + ts + [1 + ts[0], 1 + ts[1]]; V = [vs[-1]] + vs + [vs[0], vs[1]]
+    i = max(j for j in range(1, n + 1) if T[j] <= u + 1e-9)
+    def slope(j):
+        h0, h1 = T[j] - T[j - 1], T[j + 1] - T[j]; d0, d1 = (V[j] - V[j - 1]) / h0, (V[j + 1] - V[j]) / h1
+        if d0 * d1 <= 0: return 0.0
+        w0, w1 = 2 * h1 + h0, h1 + 2 * h0
+        return (w0 + w1) / (w0 / d0 + w1 / d1)
+    h = T[i + 1] - T[i]; x = (u - T[i]) / h; x2, x3 = x * x, x * x * x
+    return ((2 * x3 - 3 * x2 + 1) * V[i] + (x3 - 2 * x2 + x) * h * slope(i)
+            + (-2 * x3 + 3 * x2) * V[i + 1] + (x3 - x2) * h * slope(i + 1))
+
+LAG = {"arm": 0.03, "armL": 0.026, "armR": 0.034, "neck": 0.045, "spine": 0.018}
+
 def sample(keys, u):
-    """keys: [(phase 0..1, pose)], the first at 0; the last eases back into the first. A limb target in the arriving
-    key may carry "lift": metres of arc added on the way there."""
-    ks = [(t, anchored(p)) for t, p in keys]; ks.append((1.0, ks[0][1]))
-    for (ta, a), (tb, b) in zip(ks, ks[1:]):
-        if ta <= u <= tb:
-            v = ease((u - ta) / (tb - ta)) if tb > ta else 1.0
-            p = mix(a, b, v)
+    """keys: [(phase 0..1, pose)], the first at 0, looping. A limb target may carry "lift": metres of arc on the way
+    there. Arms, head and spine trail the hips a little, and the two sides are not quite in step."""
+    ts = [t for t, _ in keys]; poses = [anchored(p) for _, p in keys]; flat = [dict(leaves(p)) for p in poses]
+    def build(p, at):
+        if isinstance(p, dict): return {k: build(v, at + (k,)) for k, v in p.items()}
+        if isinstance(p, tuple): return tuple(build(v, at + (i,)) for i, v in enumerate(p))
+        if not isinstance(p, (int, float)): return p
+        vals = [f.get(at, p) for f in flat]
+        return spline(ts, vals, (u - LAG.get(at[0], 0.0)) % 1.0)
+    out = build(poses[0], ())
+    ks = list(zip(ts, poses)) + [(1.0, poses[0])]
+    for (ta, _), (tb, b) in zip(ks, ks[1:]):
+        if ta <= u <= tb and tb > ta:
+            v = ease((u - ta) / (tb - ta))
             for n in ("leg", "legL", "legR", "arm", "armL", "armR"):
-                lift = b.get(n, {}).get("lift", 0)
-                at = "an" if "an" in p.get(n, {}) else "at"
-                if lift and at in p[n]: p[n] = dict(p[n], **{at: (p[n][at][0], p[n][at][1], p[n][at][2] + lift * math.sin(math.pi * v))})
-            return p
-    return anchored(keys[0][1])
+                lift = b.get(n, {}).get("lift", 0); at = "an" if "an" in out.get(n, {}) else "at"
+                if lift and at in out.get(n, {}):
+                    q = out[n][at]; out[n] = dict(out[n], **{at: (q[0], q[1], q[2] + lift * math.sin(math.pi * v))})
+    # breathing, so nothing is ever perfectly still
+    b = math.sin(2 * math.pi * u)
+    out["spine"] = out.get("spine", 0) + 1.2 * b
+    out["neck"] = out.get("neck", 0) - 0.8 * b
+    return out
