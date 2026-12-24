@@ -196,8 +196,8 @@ def side_plank(a=29.0, top="up", hip_drop=0.0, **kw):
     t = math.radians(a); ankle = Vector((0, 0.72, 0.07))
     hip = ankle + Vector((0, -math.cos(t), math.sin(t))) * 0.884
     pel = hip - rx(90 - a) @ Vector((0, -0.007, 0.022))
-    legs = dict(legL=ankle_at(0.0, 0.72, 0.07, pitch=90 - a, spin=-90, pole=(-1, 0, 0)),
-                legR=ankle_at(-0.02, 0.73, 0.19, pitch=90 - a, spin=90, pole=(1, 0, 0)))
+    legs = dict(legL=ankle_at(0.0, 0.72, 0.1, pitch=90 - a, spin=-90, pole=(-1, 0, 0)),
+                legR=ankle_at(-0.02, 0.73, 0.21, pitch=90 - a, spin=90, pole=(1, 0, 0)))
     p = dict(pel=(0, round(pel.y, 3), round(pel.z - hip_drop, 3)), pitch=90 - a, neck=-6, spin=-90, arm=fk(0, 0, 0), **legs)
     j = joints(p); sh = j["shL"]
     L = wrist(round(sh.x, 3), round(sh.y - 0.01, 3), 0.042, pole=(0, 1, 0.3), fingers=(-1, -0.1, 0), back=(0, 0, 1))
