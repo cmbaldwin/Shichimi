@@ -353,6 +353,11 @@ def build(glb):
     for _ in range(14): bmesh.ops.smooth_vert(bm, verts=chest, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
     for v in chest: v.co += v.normal * 0.004
+    front = [v for v in bm.verts if 1.20 < v.co.z < 1.47 and v.co.y < 0.0]
+    apex = min(v.co.y for v in front)
+    for v in front:                                          # flatten the front: cloth over pecs, never a bust in side view
+        lim = apex + 0.035 * max(0.0, 1 - ((v.co.z - 1.33) / 0.13) ** 2)
+        if v.co.y < lim: v.co.y = lim - (lim - v.co.y) * 0.25
     bm.to_mesh(shirt.data); bm.free()
     soften(shirt, 10, lambda co: co.z > 1.18)
     soften(shorts, 4)

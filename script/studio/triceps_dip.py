@@ -14,11 +14,13 @@ GLB = os.path.join(ROOT, "app/assets/models/mannequin.glb")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figure, stage
+HUMAN = os.environ.get("STUDIO_FIGURE") == "human"          # the lifelike figure, as in clips.py
+if HUMAN: import human; A, FIG = human.build(GLB)
+else: A, FIG = figure.build(GLB)
 sc = bpy.context.scene
-A, FIG = figure.build(GLB)
 body = FIG["skin"]
 for o_ in [body, FIG["shirt"], FIG["shorts"]]:
-    cs = o_.modifiers.new("ease", "CORRECTIVE_SMOOTH"); cs.iterations = 14 if o_ == FIG["shirt"] else 6; cs.factor = 0.5; cs.use_only_smooth = False; cs.use_pin_boundary = True
+    cs = o_.modifiers.new("ease", "CORRECTIVE_SMOOTH"); cs.iterations = FIG.get("shirt_ease", 14) if o_ == FIG["shirt"] else 6; cs.factor = 0.5; cs.use_only_smooth = False; cs.use_pin_boundary = True
     if "cloth" in o_.modifiers: bpy.context.view_layer.objects.active = o_; bpy.ops.object.modifier_move_to_index(modifier="ease", index=1)
 MW = A.matrix_world.copy(); MWi = MW.inverted()
 REST = {b.name: MW @ b.matrix_local for b in A.data.bones}
@@ -187,6 +189,8 @@ def check():
 
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SPP; sc.cycles.use_denoising = True
 sc.cycles.adaptive_threshold = 0.03; sc.render.use_persistent_data = True
+if HUMAN:                                                    # skin and hair are costly: fewer bounces
+    sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = sc.cycles.glossy_bounces = 1; sc.cycles.use_light_tree = False
 sc.render.resolution_x = sc.render.resolution_y = SIZE; sc.view_settings.view_transform = "Standard"
 sc.render.image_settings.file_format = "PNG"
 
