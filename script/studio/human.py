@@ -151,6 +151,21 @@ def soften(o, rounds, keep=lambda co: True):
             if W[i, j] > 1e-3: grp.add([i], float(W[i, j]), "REPLACE")
             elif any(e.group == j for e in me.vertices[i].groups): grp.remove([i])
 
+def free_the_lats(o, H):
+    """the flank and chest below the armpit follow the trunk, not the raised arm, or the shirt grows wings."""
+    for s, sx in (("_l", 1), ("_r", -1)):
+        sh = H["upperarm" + s]; arm = o.vertex_groups.get("upperarm" + s)
+        if not arm: continue
+        trunk = o.vertex_groups.get("spine_03") or o.vertex_groups.new(name="spine_03")
+        for v in o.data.vertices:
+            x, y, z = v.co
+            if x * sx <= 0 or x * sx > sh[0] + 0.05 or z > sh[2] - 0.035: continue
+            w = next((g.weight for g in v.groups if g.group == arm.index), 0.0)
+            if w <= 0: continue
+            outward = cl((x * sx - sh[0] + 0.01) / 0.06)          # past the joint it is arm again
+            keep = max(cl((z - (sh[2] - 0.13)) / 0.095) ** 2, outward)
+            arm.add([v.index], w * keep, "REPLACE"); trunk.add([v.index], w * (1 - keep), "ADD")
+
 # ---- materials -------------------------------------------------------------------------------------------------
 
 def nodes(m):
@@ -263,6 +278,7 @@ def build(glb):
     arm, H, top = skeleton(glb, {n: h * k for n, (h, t) in J.items()})
     V, W = fit(V, J, H, top)
     body = make("skin", V, range(BODY), F, VT, W, arm)
+    free_the_lats(body, H)
     eyes = []
     for (a, b), side in zip(EYES, ("l", "r")):
         o = make("eye_" + side, V, range(a, b + 1), F, VT, {"Head": [(i, 1.0) for i in range(a, b + 1)]}, arm)
@@ -330,7 +346,7 @@ def build(glb):
     def hair_snap(p): return Vector((p.x, p.y, hairline(p) + 0.004))
 
     shorts = extract(body, "shorts", shorts_in, shorts_snap, lambda p: 0.006 + 0.003 * cl((0.80 - p.z) / 0.18), M_short, smooth=8, thickness=0.004)
-    shirt = extract(body, "shirt", shirt_in, shirt_snap, lambda p: 0.008 if p.z < 1.10 else 0.0045, M_shirt, smooth=18, thickness=0.003)
+    shirt = extract(body, "shirt", shirt_in, shirt_snap, lambda p: 0.008 if p.z < 1.10 else 0.008 if p.z > 1.42 else 0.0045, M_shirt, smooth=18, thickness=0.003)
     sock = extract(body, "socks", sock_in, sock_snap, 0.0035, M_sock, smooth=2, thickness=0.003)
     bm = bmesh.new(); bm.from_mesh(shirt.data)
     chest = [v for v in bm.verts if not v.is_boundary and 1.22 < v.co.z < 1.45 and v.co.y < 0.02]
@@ -340,6 +356,7 @@ def build(glb):
     bm.to_mesh(shirt.data); bm.free()
     soften(shirt, 10, lambda co: co.z > 1.18)
     soften(shorts, 4)
+    shirt.modifiers["skin"].use_deform_preserve_volume = False          # volume keeping balloons cloth at a raised arm
     hair = extract(body, "hair", hair_in, hair_snap, 0.0006, M_scalp, smooth=1)
     shoes = [sneaker(body, arm, s, M_upper, M_sole, M_acc) for s in (1, -1)]
     lace = laces(arm, shoes[0], 1, M_lace) + laces(arm, shoes[1], -1, M_lace)
@@ -375,7 +392,7 @@ def build(glb):
         if d.startswith(("foot", "ball")) and c.z < 0.095: return True
         if 0.66 < c.z < 1.03 and not d.startswith(ARM): return True
         # everything well inside the shirt, so it can never poke through
-        if 1.06 < c.z and abs(c.x) < 0.29 and (collar(c) > 0.045 or c.z < 1.44) and shirt_in(c, d): return True
+        if 1.06 < c.z and abs(c.x) < 0.29 and (collar(c) > 0.03 or c.z < 1.44) and shirt_in(c, d): return True
         return False
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if hidden(f)], context="FACES")
     bm.to_mesh(body.data); bm.free()

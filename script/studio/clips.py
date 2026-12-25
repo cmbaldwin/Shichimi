@@ -1,7 +1,7 @@
 """Authored studio clips: our own motion (no third-party footage), one rig, automatic contact and clipping checks.
 usage: python clips.py OUT SLUG...|all [--check] [--sheet] [--size 480] [--samples 4]   (moves are moves/<slug>.json)
   --check  contact numbers only    --sheet  six small frames per clip for review    default: all frames"""
-import bpy, sys, os, math, json
+import bpy, sys, os, math, json, tempfile, atexit
 import numpy as np
 from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
@@ -55,14 +55,31 @@ def load(slug):
 
 MOVES = sorted(f[:-5] for f in os.listdir(os.path.join(HERE, "moves")) if f.endswith(".json"))
 
+_saved = {}          # the lifelike figure takes a while to make, so one process builds it once and reopens it per move
+
+def reopen():
+    bpy.ops.wm.open_mainfile(filepath=_saved["path"])
+    get = lambda v: [bpy.data.objects[n] for n in v] if isinstance(v, list) else bpy.data.objects[v] if isinstance(v, str) else v
+    return Rig(bpy.data.objects[_saved["arm"]]), {k: get(v) for k, v in _saved["fig"].items()}
+
+def keep(A, FIG):
+    path = os.path.join(tempfile.gettempdir(), f"studio-figure-{os.getpid()}.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=path, copy=True, compress=False)
+    name = lambda v: [o.name for o in v] if isinstance(v, list) else v.name if isinstance(v, bpy.types.Object) else v
+    _saved.update(path=path, arm=A.name, fig={k: name(v) for k, v in FIG.items()})
+    atexit.register(lambda: os.path.exists(path) and os.remove(path))
+
 def build(clip):
+    if _saved: return reopen()
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    if os.environ.get("STUDIO_FIGURE") == "human": import human; A, FIG = human.build(GLB)
+    lifelike = os.environ.get("STUDIO_FIGURE") == "human"
+    if lifelike: import human; A, FIG = human.build(GLB)
     else: A, FIG = figure.build(GLB)
     for o in [FIG["skin"], FIG["shirt"], FIG["shorts"]]:                    # ease the creases at bending joints
         cs = o.modifiers.new("ease", "CORRECTIVE_SMOOTH"); cs.iterations = FIG.get("shirt_ease", 14) if o == FIG["shirt"] else 6; cs.factor = 0.5
         cs.use_pin_boundary = True
         if "cloth" in o.modifiers: o.modifiers.move(len(o.modifiers) - 1, 1)     # bend first, thicken after
+    if lifelike: keep(A, FIG)
     return Rig(A), FIG
 
 def mesh(FIG):
@@ -140,6 +157,10 @@ def scene(clip, rig, FIG, size, spp):
     cy = sc.cycles; cy.max_bounces = 4; cy.diffuse_bounces = cy.glossy_bounces = cy.transmission_bounces = 2
     cy.caustics_reflective = cy.caustics_refractive = False
     sc.cycles.samples = spp; sc.cycles.use_denoising = True
+    if os.environ.get("STUDIO_FIGURE") == "human":              # skin and hair are costly: fewer bounces, quick denoise
+        cy.max_bounces = 3; cy.diffuse_bounces = cy.glossy_bounces = 1
+        cy.denoising_prefilter = "FAST"
+        if hasattr(cy, "denoising_quality"): cy.denoising_quality = "FAST"
     sc.cycles.adaptive_threshold = 0.1; sc.render.use_persistent_data = True
     sc.render.resolution_x = sc.render.resolution_y = size; sc.view_settings.view_transform = "Standard"
     sc.render.image_settings.file_format = "PNG"
@@ -153,7 +174,7 @@ def scene(clip, rig, FIG, size, spp):
 
 if __name__ == "__main__":
     opt = lambda k, d: type(d)(argv[argv.index(k) + 1]) if k in argv else d
-    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 12 if os.environ.get("STUDIO_FIGURE") == "human" else 4)
+    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 6 if os.environ.get("STUDIO_FIGURE") == "human" else 4)
     flags = {"--size": 1, "--samples": 1, "--check": 0, "--sheet": 0}
     slugs = [a for i, a in enumerate(argv) if i and not a.startswith("--") and not flags.get(argv[i - 1], 0)]
     slugs = MOVES if slugs == ["all"] else slugs
