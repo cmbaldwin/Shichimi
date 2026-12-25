@@ -188,7 +188,7 @@ Brakeman's one ignored warning (`config/brakeman.ignore`) is `Exercise.find_by`,
 - `ReminderJob` runs every 5 minutes via `config/recurring.yml` (Solid Queue in Puma). The settings page renders `push_subscriptions/_toggle`.
 
 ## Roadmap / TODO
-- **Exercise demos** (2026-12-08): `public/videos/<slug>.{mp4,webp}` are the Seven source cartoons for every catalog exercise that has one (204 of 209). `knee_push_up`, `dead_bug`, `bird_dog`, and `standing_knee_crunch` have no clip, so the player uses the live mannequin. The original 30 use the names in `script/seven/to_public.sh` when the clip name differs from the slug (`side_v_s` is `side-vs`). The Imagine, Vork, and Mixamo renders were removed. Next: `docs/superpowers/plans/2026-12-08-client-exercise-figure.md`. Do not regenerate the old renders.
+- **Exercise demos** (2026-12-24): `public/videos/<slug>.{mp4,webp}` covers all 209 catalog exercises (enforced by `exercise_video_test.rb`). Clips are our own studio renders: one JSON file per move in `script/studio/moves/`, workflow in `script/studio/README.md` (`tricep_dip` comes from `script/studio/triceps_dip.py`). They replaced the Seven source cartoons. The Imagine, Vork, and Mixamo renders were removed; do not regenerate them.
 - Raw Mixamo FBX files are never committed (Mixamo terms). The Vork and Mixamo scripts in `script/vork/` belong to the removed renders.
 - shoulder_taps: firmer hand at the tap.
 - Clothing on the figure: hems are jagged (per-vertex paint on a low-poly CC0 model). A textured, clothed CC0 model would fix it.
