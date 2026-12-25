@@ -352,13 +352,22 @@ def build(glb):
     chest = [v for v in bm.verts if not v.is_boundary and 1.22 < v.co.z < 1.45 and v.co.y < 0.02]
     for _ in range(14): bmesh.ops.smooth_vert(bm, verts=chest, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
-    for v in chest: v.co += v.normal * 0.004
-    front = [v for v in bm.verts if 1.20 < v.co.z < 1.47 and v.co.y < 0.0]
-    apex = min(v.co.y for v in front)
-    for v in front:                                          # flatten the front: cloth over pecs, never a bust in side view
-        lim = apex + 0.035 * max(0.0, 1 - ((v.co.z - 1.33) / 0.13) ** 2)
-        if v.co.y < lim: v.co.y = lim - (lim - v.co.y) * 0.25
+    # a T-shirt hangs from the chest, it does not mould it: lay the front on one gentle surface, fading out at the edges
+    front = [v for v in bm.verts if not v.is_boundary and 1.14 < v.co.z < 1.50 and v.co.y < 0.0 and v.normal.y < -0.2 and abs(v.co.x) < 0.21]
+    X = np.array([[1, v.co.x ** 2, v.co.x ** 4, v.co.z - 1.32, (v.co.z - 1.32) ** 2] for v in front])
+    drape = X @ np.linalg.lstsq(X, np.array([v.co.y for v in front]), rcond=None)[0]
+    for v, y in zip(front, drape):
+        k = cl((0.21 - abs(v.co.x)) / 0.06) * cl((v.co.z - 1.14) / 0.08) * cl((1.50 - v.co.z) / 0.07)
+        v.co.y += (min(y, v.co.y + 0.02) - v.co.y) * k
     bm.to_mesh(shirt.data); bm.free()
+    ribs = shirt.vertex_groups.get("spine_03") or shirt.vertex_groups.new(name="spine_03")
+    for v in shirt.data.vertices:                              # the front stays with the ribcage when the arms move
+        k = cl((0.19 - abs(v.co.x)) / 0.07) * cl((v.co.z - 1.17) / 0.06) * cl((1.47 - v.co.z) / 0.04) * cl((0.03 - v.co.y) / 0.04)
+        if k <= 0: continue
+        have = {e.group: e.weight for e in v.groups}; tot = sum(have.values()) or 1
+        for g, w in have.items():
+            if g != ribs.index: shirt.vertex_groups[g].add([v.index], w / tot * (1 - k), "REPLACE")
+        ribs.add([v.index], have.get(ribs.index, 0) / tot * (1 - k) + k, "REPLACE")
     soften(shirt, 10, lambda co: co.z > 1.18)
     soften(shorts, 4)
     shirt.modifiers["skin"].use_deform_preserve_volume = False          # volume keeping balloons cloth at a raised arm
