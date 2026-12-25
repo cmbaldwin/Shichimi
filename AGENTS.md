@@ -144,6 +144,8 @@ Headless screenshots, no shared browser (WebGL via SwiftShader):
 ```
 `--headless=new --window-size=390,...` actually lays out wider than 390 (content looks clipped on the right). For a true 390px shot use Selenium with `add_emulation(device_metrics: { width: 390, ... })`, as the system tests do.
 `/dev/login?to=<path>` (development only) signs in as the demo user and redirects.
+The demo user (`demo@shichimi.test`, development only) gets its password from `SHICHIMI_DEMO_PASSWORD` in the gitignored `.env`.
+On a new machine or clone, add that line (any value) before `db:seed`, or `/dev/login` returns 404. Keep the value out of this public repo.
 `/dev/motion/<slug>` (development only) is a motion contact sheet: 12 in-between frames from the view angle plus a +90° side row. It reloads the YAML on every request. Screenshot it at `--window-size=1400,1060`. Judge motions here, not from the small key thumbnails. Run each dev server with its own `-P tmp/pids/<port>.pid` so parallel servers don't collide.
 
 System tests (`bin/rails test:system`) emulate a 390px iPhone at pixelRatio 1 (SwiftShader is too slow at 3x).
