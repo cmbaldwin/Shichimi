@@ -3,11 +3,21 @@ stand = P(pel=(0, 0.043, 0.94), pitch=4, neck=-2, legL=foot(0.1), legR=foot(0.1)
 def run(z=0.96, pitch=6, **kw): return P(pel=(0, 0.043, z), pitch=pitch, neck=-pitch * 0.5, **kw)
 ball = lambda: foot(0.09, 0.04 - 0.148, 0.0, kind="toe", pitch=28)
 
-# high knees: knee to hip height, opposite arm pumps
+# high knees: running on the spot on the balls of the feet. Each step: land, sink a little, push off into a short flight;
+# the free knee comes up to hip height; elbows stay at a right angle and swing opposite to the legs.
+def step(z, pitch, legL, legR, armL, armR):
+    p = dict(pel=(0, 0.043, z), pitch=pitch, neck=-pitch * 0.5, spine=0, legL=foot(), legR=foot(), armL=armL, armR=armR)
+    for side, leg in (("L", legL), ("R", legR)):
+        p["leg" + side] = leg if isinstance(leg, dict) else leg_to(p, side, *leg[:3], pitch=leg[3], pole=(0.02, -1, 0.05))
+    return p
+on = lambda pitch=16: foot(0.09, 0.02 - 0.148, 0.0, kind="toe", pitch=pitch, pole=(0.02, -1, 0.05))
+top = step(0.95, 5, (92, 3, 108, 30), on(14), fk(-52, 11, 88), fk(55, 6, 100))       # left knee up, right foot down
+sink = step(0.93, 7, (48, 3, 78, 30), on(8), fk(-12, 11, 85), fk(28, 8, 95))
+fly = step(1.0, 4, (10, 3, 28, 34), (24, 3, 72, 38), fk(10, 9, 90), fk(8, 9, 90))     # both feet off the floor
+save("high_knees", 0.72, 52, alternate([(0, top), (0.14, sink), (0.32, fly)]), moving=True)
 def high(fz=0.45): 
     return run(legL=foot(0.1, -0.22, fz, pitch=24), legR=ball(), armR=fk(62, 10, 92), armL=fk(-34, 12, 80))
 def change(): return run(0.95, legL=ball(), legR=ball(), armL=fk(12, 12, 88), armR=fk(12, 12, 88))
-save("high_knees", 0.9, 62, alternate([(0, change()), (0.25, high())]), moving=True)
 save("high_knees_and_hold", 2.6, 40, [(0, change()), (0.14, high()), (0.28, change()), (0.42, mirror(high())), (0.56, change()), (0.7, high(0.52)), (0.9, high(0.52))], moving=True, two_sides=True)
 
 # butt kickers: heel comes up behind
