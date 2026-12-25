@@ -3,6 +3,10 @@
 Moves are data in `moves/<slug>.json`, run with `make.sh`. `GEMINI.md` has the file format and the prompts;
 `TODO.md` lists the moves still to make.
 
+The published clips use the lifelike figure (`human.py`). Set it when rendering, or you get the plain mannequin:
+`export STUDIO_FIGURE=human MPFB_DATA=/path/to/mpfb2/src/mpfb/data` (a checkout of makehumancommunity/mpfb2).
+It works for `make.sh` and for `triceps_dip.py`.
+
 `triceps_dip.py` poses the repo's CC0 Quaternius body with two-bone IK (hands and heels pinned) and renders it on
 the studio set. `figure.py` builds the look: calmer build, separate shirt, shorts, socks and sneakers, hair that
 clears the ears. `stage.py` is the set, shared with `script/seven/render.py --studio`.

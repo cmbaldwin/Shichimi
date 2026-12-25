@@ -1,23 +1,26 @@
 from lib import *
 # burpees: stand, hands down, feet back, plank, feet in, jump
-Y0 = -0.36; HX = 0.24
+Y0 = -0.36; HX = 0.17
 def S(p): return split_one(split_one(p, "arm"), "leg")
 def A(p): return S(arm_at(p))
 def flat(x=0.12, y=Y0, z=0.0, **kw): return foot(x, y, z, turn=6, pole=(0.25, -1, 0.1), **kw)
-def up_toe(x=0.13, pitch=30): return toe(x, Y0, pitch=pitch, turn=6, pole=(0.45, -1, 0.1))
+def up_toe(x=0.13, pitch=30, turn=6, knee=0.45): return toe(x, Y0, pitch=pitch, turn=turn, pole=(knee, -1, 0.1))
 def toes(x=0.10, y=0.70, z=0.0, pitch=62): return foot(x, y, z, kind="toe", pitch=pitch, pole=(0, 0, -1))
 def tucked(x=0.11, y=0.14, z=0.17, pitch=55): return ankle_at(x, y, z, pitch=pitch, pole=(0.15, -1, 0.6))
 def stand(arm=fk(6, 10, 18), **kw): return A(P(dict(pel=(0, Y0 + 0.003, 0.945), pitch=2, neck=0, arm=arm, leg=flat()), **kw))
 def hand(x=HX): return wrist(x, -0.69, 0.042, pole=(0.9, 0.5, 0.1), fingers=(0.1, -1, 0))
 st = stand()
-crouch = S(P(dict(pel=(0, Y0 + 0.15, 0.36), pitch=74, neck=-34, arm=hand(), leg=up_toe())))
+# squat low with the trunk tipped forward, so the hands rest flat on the floor just in front of the feet
+crouch = S(P(dict(pel=(0, Y0 - 0.08, 0.46), pitch=76, spine=24, neck=-36, arm=hand(), leg=up_toe(0.16, turn=14, knee=0.5))))
 pl = S(plank(14.5, hands=(HX, -0.69, 0.042))); low = S(plank(3.0, hands=(HX, -0.69, 0.042)))
-hop = S(P(dict(pel=(0, -0.14, 0.45), pitch=82, neck=-28, arm=pl["armL"], leg=toes(0.11, 0.24, 0.12, 45))))
+hop = S(P(dict(pel=(0, -0.14, 0.53), pitch=86, spine=8, neck=-30, arm=pl["armL"], leg=toes(0.11, 0.24, 0.17, 45))))
 hop["armR"] = hop["armL"]
 off = stand(fk(100, 16, 30), pel=(0, Y0, 0.99), pitch=4, leg=up_toe(0.12, 40))
 air = stand(fk(168, 14, 14), pel=(0, Y0, 1.17), leg=flat(0.12, Y0, 0.22, pitch=30))
 
-def down(): return [(0, st), (0.11, crouch), (0.18, hop), (0.25, pl)]
+# half way down and half way up: hips go back first, knees open, hands reach for the floor
+dip = A(P(dict(pel=(0, Y0 + 0.02, 0.70), pitch=30, spine=16, neck=-16, arm=fk(48, 6, 24), leg=up_toe(0.15, 8, turn=12, knee=0.6))))
+def down(): return [(0, st), (0.055, dip), (0.11, crouch), (0.18, hop), (0.25, pl)]
 def up(o=off, a=air, c=crouch, h=hop): return [(0.52, h), (0.59, c), (0.70, o), (0.79, a), (0.89, o)]
 def burpee(slug, tempo=3.4, az=62, middle=None, el=14, **kw):
     mid = middle or [(0.34, low), (0.43, pl)]

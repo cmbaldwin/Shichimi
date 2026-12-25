@@ -5,10 +5,17 @@ def hands_on(a, x=0.27): return plank(a, hands=(x, -0.69, 0.042))
 def toes(x=0.10, y=0.70, z=0.0, pitch=62, **kw): return foot(x, y, z, kind="toe", pitch=pitch, pole=kw.pop("pole", (0, 0, -1)), **kw)
 def tucked(x=0.11, y=0.14, z=0.17, pitch=55): return ankle_at(x, y, z, pitch=pitch, pole=(0.15, -1, 0.6))
 
-# mountain climbers
-a = dict(S(TOP), legL=tucked(), legR=S(TOP)["legR"]); mid = dict(S(TOP), pel=(0, TOP["pel"][1], TOP["pel"][2] + 0.04))
-mid["legL"] = tucked(y=0.45, z=0.24); mid["legR"] = tucked(y=0.45, z=0.24)
-save("mountain_climbers", 1.0, 72, alternate([(0, a), (0.25, mid)]), el=14, moving=True)
+# mountain climbers: a high plank that rises toward the head, hands under the shoulders, hips level. One knee drives in
+# under the chest (foot off the floor) while the other leg stays long on its toes; they swap in a quick low hop.
+base = plank(16, hands=(0.21, -0.69, 0.042)); base = plank(16, hands=(0.21, round(float(joints(base)["shL"].y), 3), 0.042))
+# hips a touch higher than a straight line, trunk tipped to match, so the knee clears the floor without folding into the belly
+base = dict(base, pel=(0, base["pel"][1], round(base["pel"][2] + 0.035, 3)), pitch=base["pitch"] + 8, spine=-2)
+_sh = joints(base)["shL"]; base["arm"] = wrist(0.21, round(float(_sh.y) - 0.01, 3), 0.042, pole=(0.75, 1, 0.25), fingers=(0.1, -1, 0))
+def drive(y=0.05, z=0.19): return ankle_at(0.11, y, z, pitch=42, pole=(0.25, -1, -0.5))
+def swing(y, z): return ankle_at(0.1, y, z, pitch=55, pole=(0.05, -0.2, -1))
+a = dict(S(base), legL=drive(), legR=S(base)["legR"])
+mid = dict(S(base), pel=(0, base["pel"][1], base["pel"][2] + 0.015)); mid["legL"] = swing(0.48, 0.26); mid["legR"] = swing(0.55, 0.26)
+save("mountain_climbers", 0.84, 80, alternate([(0, a), (0.27, mid)]), el=10, moving=True)
 
 # holds: the body only breathes
 save("plank", 3.0, 70, [(0, FP), (0.5, forearm_plank(6.3))], el=14)

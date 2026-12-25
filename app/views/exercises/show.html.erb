@@ -53,8 +53,15 @@
 <section class="stack ex-section">
   <h2>Key frames</h2>
   <div class="ex-strip">
-    <% ((Array(ex.motion["keys"]).presence || [ {} ]).size * (ex.motion["mirror"] ? 2 : 1)).times do |i| %>
-      <%= thumb_tag ex, key: i, size: 200, alt: "Key frame #{i + 1}" %>
+    <% if video %>
+      <%# stills from the same clip as above, so they never disagree with it %>
+      <% 4.times do |i| %>
+        <video class="thumb" src="<%= video[:mp4] %>" muted playsinline preload="auto" data-controller="frame" data-frame-at-value="<%= i / 4.0 %>" aria-label="Key frame <%= i + 1 %>"></video>
+      <% end %>
+    <% else %>
+      <% ((Array(ex.motion["keys"]).presence || [ {} ]).size * (ex.motion["mirror"] ? 2 : 1)).times do |i| %>
+        <%= thumb_tag ex, key: i, size: 200, alt: "Key frame #{i + 1}" %>
+      <% end %>
     <% end %>
   </div>
 </section>
