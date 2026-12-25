@@ -159,6 +159,7 @@ def scene(clip, rig, FIG, size, spp):
     sc.cycles.samples = spp; sc.cycles.use_denoising = True
     if os.environ.get("STUDIO_FIGURE") == "human":              # skin and hair are costly: fewer bounces, quick denoise
         cy.max_bounces = 3; cy.diffuse_bounces = cy.glossy_bounces = 1
+        cy.use_light_tree = False                               # four lights: not worth building one every frame
         cy.denoising_prefilter = "FAST"
         if hasattr(cy, "denoising_quality"): cy.denoising_quality = "FAST"
     sc.cycles.adaptive_threshold = 0.1; sc.render.use_persistent_data = True
@@ -174,7 +175,7 @@ def scene(clip, rig, FIG, size, spp):
 
 if __name__ == "__main__":
     opt = lambda k, d: type(d)(argv[argv.index(k) + 1]) if k in argv else d
-    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 6 if os.environ.get("STUDIO_FIGURE") == "human" else 4)
+    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 4)
     flags = {"--size": 1, "--samples": 1, "--check": 0, "--sheet": 0}
     slugs = [a for i, a in enumerate(argv) if i and not a.startswith("--") and not flags.get(argv[i - 1], 0)]
     slugs = MOVES if slugs == ["all"] else slugs
