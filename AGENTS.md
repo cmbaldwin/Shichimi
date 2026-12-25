@@ -137,7 +137,7 @@ bin/rubocop -a <your files>
 ```
 Headless screenshots, no shared browser (WebGL via SwiftShader):
 ```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --use-angle=swiftshader \
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --mute-audio --use-angle=swiftshader \
   --enable-unsafe-swiftshader --hide-scrollbars --window-size=390,844 --virtual-time-budget=4000 \
   --screenshot=/path/out.png "http://localhost:<port>/dev/login?to=/stats"
 ```

@@ -17,6 +17,7 @@ AVOID = [ /log ?out|sign ?out/i, /delete|destroy|remove/i, /allow notifications|
 Capybara.register_driver(:slickrock) do |app|
   opts = Selenium::WebDriver::Chrome::Options.new
   opts.add_argument("--headless=new")
+  opts.add_argument("--mute-audio")
   opts.add_argument("--window-size=390,844") # PWA: phone viewport
   Capybara::Selenium::Driver.new(app, browser: :chrome, options: opts)
 end
