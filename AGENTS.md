@@ -1,7 +1,8 @@
 # AGENTS.md: Shichimi (七味)
 
-A PWA for guided 7-minute body-weight workouts: 30 exercises, each with a procedural 3D
-mannequin animation, 100 science-backed workouts in 7 timing formats, routines, history,
+A PWA for guided 7-minute body-weight workouts: 30 original exercises with a procedural 3D
+mannequin animation plus the Seven exercises (video only), 100 science-backed workouts plus
+the Seven routines in 7 timing formats, routines, history,
 analytics and push reminders. The name is a pun: *shichi* (七) = 7, and shichimi tōgarashi is a
 seven-spice blend, so each of the 7 formats is named after one spice.
 
@@ -10,7 +11,7 @@ the same way as akotacos. See the fleet notes in `/Users/cody/Dev/AGENTS.md`.
 
 ## Stack
 
-Ruby 4.0.9, Rails 8.1, SQLite (WAL), Propshaft and importmaps, Hotwire (Turbo and Stimulus), plain CSS,
+Ruby 4.0.10, Rails 8.1, SQLite (WAL), Propshaft and importmaps, Hotwire (Turbo and Stimulus), plain CSS,
 Solid Queue in Puma, Minitest. Auth is the Rails 8 generator (`Session` = login session) plus
 `RegistrationsController`. three.js r170 is vendored at `vendor/javascript/three.js` (`import * as THREE from "three"`).
 No Node or bundler. JS deps are **vendored** in `vendor/javascript` (`bin/importmap pin x` downloads them). Never pin to a CDN URL.
@@ -112,7 +113,7 @@ Hands (realistic model): fingers curl by `hands:` in the motion file (`relaxed` 
 | App flows | `HomeController`, `WorkoutsController#index #new #create #edit #update #destroy` + views, `RoutineItemsController`, `WorkoutLogsController#index #destroy` + index view, `SettingsController`, sessions and registration views, `flows.css` |
 | Stats | `app/models/stats.rb`, `StatsController`, `app/views/stats/*`, `stats.css`, `test/models/stats_test.rb`, `lib/tasks/dev.rake` (sample logs) |
 | PWA and push | `app/views/pwa/*`, `public/icon*`, `public/apple-touch-icon.png`, `PushSubscriptionsController`, `push_controller.js`, `ReminderJob`, `config/recurring.yml`, `Gemfile` (web-push), VAPID config |
-| Observability | Uchujin (`config/initializers/uchujin.rb`, its migrations, `/uchujin` mount, admin gate), Slickrock walk setup (`test/slickrock/*`, `bin/slickrock*`) |
+| Observability | Uchujin (`config/initializers/uchujin.rb`, its migrations, `/uchujin` mount, admin gate), Slickrock walk setup (`bin/slickrock*`) |
 | E2E | `test/application_system_test_case.rb`, `test/system/*` (Capybara + headless Chrome, real JS) |
 | Deploy | `config/deploy.yml`, `.kamal/*`, `Dockerfile`, `bin/docker-entrypoint` |
 
@@ -177,20 +178,18 @@ Brakeman's one ignored warning (`config/brakeman.ignore`) is `Exercise.find_by`,
 - Manifest `/manifest.json`, service worker `/service-worker` (push only, no offline caching). Icons in `public/`.
 - VAPID keys are read from **ENV only** (`PushService`; no Rails credentials). Dev: gitignored `.env` (loaded by
   `config/initializers/dotenv.rb`) holds a dev-only pair. Never reuse it in production.
-- **Deploy agent must:** generate a prod pair (`bundle exec ruby -e 'require "web-push"; k = WebPush.generate_key; puts k.public_key, k.private_key'`),
+- **Production VAPID pair:** generate one only if the 1Password item has none (`bundle exec ruby -e 'require "web-push"; k = WebPush.generate_key; puts k.public_key, k.private_key'`),
   add fields `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` to the 1Password item the app's `.kamal/secrets` fetches from
   (moab's pattern: `kamal secrets fetch --adapter 1password --account CNCYFLWUMZHE7MBS5AAOOSTLTI --from "MOAB/Production" ...`,
-  then `VAPID_PUBLIC_KEY=$(kamal secrets extract VAPID_PUBLIC_KEY ${SECRETS})`, same for private),
-  list both under `env.secret` in `config/deploy.yml`, and put `VAPID_SUBJECT: mailto:cody@moab.jp` under `env.clear`
-  (optional, that is also the default). Changing the pair later invalidates every existing subscription.
+  then `VAPID_PUBLIC_KEY=$(kamal secrets extract VAPID_PUBLIC_KEY ${SECRETS})`, same for private).
+  `config/deploy.yml` already lists `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` under `env.secret`.
+  Changing the pair invalidates every existing subscription.
 - Smart reminders (`users.smart_reminders`, default **on**): `User#smart_reminder_time` = 15 min before the median local start of the last 20 workouts in 60 days (3+ needed). Applies only to users with a push subscription; a fixed reminder (`reminders_enabled`) overrides it (`User#effective_reminder_time`).
 - `ReminderJob` runs every 5 minutes via `config/recurring.yml` (Solid Queue in Puma). The settings page renders `push_subscriptions/_toggle`.
 
 ## Roadmap / TODO
-- **Exercise demos** (2026-12-08): `public/videos/<slug>.{mp4,webp}` are the Seven source cartoons for every catalog exercise that has one (204 of 209). `knee_push_up`, `dead_bug`, `bird_dog`, and `standing_knee_crunch` have no clip, so the player uses the live mannequin. The original 30 use the names in `script/seven/to_public.sh` when the clip name differs from the slug (`side_v_s` is `side-vs`). The Imagine, Vork, and Mixamo renders were removed. Next: `docs/superpowers/plans/2026-12-08-client-exercise-figure.md`. Do not regenerate the old renders.
-- (Legacy) Exercise videos (Vork): DONE, all 30 in `public/videos` (≤330 KB each, re-render one with `script/vork/render.sh <slug>`). Known nits: step_up trailing foot passes slightly under the seat.
-  - **Realistic videos (Mixamo, male/female)**: `public/videos/{male,female}/<slug>.{mp4,webp}`, Mixamo characters Adam/Jody. Raw Mixamo FBX (never commit, Mixamo terms) live in `~/Dev/shichimi-assets/mixamo/<adam|jody>/` on the laptop and Escalante; re-download from mixamo.com (logged-in Chrome, export API, FBX with skin, 30 fps, in place). `script/vork/mixamo.txt` maps slug -> Mixamo clip or `retarget` (our keyframes from `tmp/exports/<slug>.glb` retargeted by `script/mocap/retarget.py`; needs the /dev/export step of `render.sh` first). Re-render one: `script/vork/mixamo.sh build adam squat` (Blender on the laptop: `script/mocap/mixamo_glb.py` trims the best loop, mattes materials, writes GLB + box), `script/vork/sheet.sh adam squat` (contact sheet, check it), `script/vork/mixamo.sh render adam/squat` (Escalante, nohup, log `log/mixamo.log`), `script/vork/mixamo.sh pull`.
-  - Rendering on Escalante (keeps the laptop free): `script/vork/remote.sh <slug>...` rsyncs the tree to `escalante:~/Dev/shichimi`, runs `render.sh` under `nice -n 19 taskpolicy -b` with its own dev server on 3117 (stopped after), and pulls `public/videos/<slug>.{mp4,webp}` back (`DEST=dir` pulls elsewhere). Log: `escalante:~/Dev/shichimi/log/render.log`. Vork is installed as the whole dir `escalante:~/.local/lib/vork` (needs sibling `slang/` and `oidn/`; `~/.local/bin/vork` is a symlink). Vork has no thread flag (GPU/Metal), so nice is the only throttle.
+- **Exercise demos** (2026-12-24): `public/videos/<slug>.{mp4,webp}` covers all 209 catalog exercises (enforced by `exercise_video_test.rb`). Clips are our own studio renders: one JSON file per move in `script/studio/moves/`, workflow in `script/studio/README.md` (`tricep_dip` comes from `script/studio/triceps_dip.py`). They replaced the Seven source cartoons. The Imagine, Vork, and Mixamo renders were removed; do not regenerate them.
+- Raw Mixamo FBX files are never committed (Mixamo terms). The Vork and Mixamo scripts in `script/vork/` belong to the removed renders.
 - shoulder_taps: firmer hand at the tap.
 - Clothing on the figure: hems are jagged (per-vertex paint on a low-poly CC0 model). A textured, clothed CC0 model would fix it.
 - **Health/fitness tracker connectivity** (user request 2026-11-08): Apple Watch / Apple Health, Google Health Connect, Strava, Garmin, Fitbit, live heart rate. Research (2026-11-08):
