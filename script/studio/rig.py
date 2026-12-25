@@ -70,7 +70,7 @@ class Rig:
 
     def torso(self, p):
         H = self.H; pel = Vector(p["pel"])
-        R = [rz(p.get("yaw", 0)) @ ry(p.get("roll", 0)) @ rx(p.get("pitch", 0) + p.get("spine", 0) * i / 3) @ rz(p.get("twist", 0) * i / 3) for i in range(4)]
+        R = [rz(p.get("yaw", 0)) @ ry(p.get("roll", 0)) @ rx(p.get("pitch", 0) + p.get("spine", 0) * i / 3) @ rz(p.get("spin", 0) + p.get("twist", 0) * i / 3) for i in range(4)]
         self.A.pose.bones["root"].matrix = self.MWi @ self.REST["root"]
         head = pel
         for i, n in enumerate(("pelvis", "spine_01", "spine_02", "spine_03")):
@@ -90,6 +90,8 @@ class Rig:
         sh = self.head_of(ua); dx = Vector((sx, 0, 0))
         if "at" in spec:
             wr = Vector((spec["at"][0] * sx, spec["at"][1], spec["at"][2]))
+            asked = wr.copy(); reach = self.length(ua, la) + self.length(la, hd) - 0.002
+            if (wr - sh).length > reach + 0.035: wr = sh + (wr - sh).normalized() * (reach + 0.035)   # 3.5 cm is invisible
             pole = spec.get("pole", (0.3, 1, 0.2)); el = two_bone(sh, wr, self.length(ua, la), self.length(la, hd), Vector((pole[0] * sx, pole[1], pole[2])))
             bend = el - (sh + wr) / 2
             if bend.length < 0.02: bend = Vector((pole[0] * sx, pole[1], pole[2]))
@@ -118,7 +120,8 @@ class Rig:
             along = (fore - back * 0.12 * (1 - 0.8 * up)).normalized()      # a soft wrist, firmer with the arm raised
             self.place(hd, wr, dx, Z, along, back)
             self.fingers(s, sx, along, back, "relaxed", 1 - 0.6 * up)          # reaching hands open up
-        return {"elbow": math.degrees((el - sh).angle(wr - el))}
+        miss = (asked - wr).length if "at" in spec else 0.0                      # out of reach
+        return {"elbow": math.degrees((el - sh).angle(wr - el)), "miss": miss}
 
     def leg(self, side, spec, pel, R0):
         s, sx = ("_l", 1) if side > 0 else ("_r", -1); H = self.H; th, ca, ft, ball = "thigh" + s, "calf" + s, "foot" + s, "ball" + s
@@ -126,10 +129,12 @@ class Rig:
         d0f = (H[ball] - H[ft]).normalized(); d0b = (H["ball_leaf" + s] - H[ball]).normalized()
         if "an" in spec:
             an = Vector((spec["an"][0] * sx, spec["an"][1], spec["an"][2]))
-            turn = rz(spec.get("turn", 0) * sx); Rf = turn @ rx(spec.get("pitch", 0))
+            turn = rz(spec.get("turn", 0) * sx); Rf = turn @ rx(spec.get("pitch", 0)) @ rz(spec.get("spin", 0) * sx) @ ry(spec.get("roll", 0) * sx)
             pole = spec.get("pole", (0.05, -1, 0.1)); pv = Vector((pole[0] * sx, pole[1], pole[2]))
             f = spec.get("flat_toes", 0); f = min(1.0, max(0.0, f))          # mid-roll the shoe's ball needs extra clearance
             an.z += max(0.0, H[ball].z + 0.088 * f * (1 - f) - (an.z + (Rf @ (H[ball] - H[ft])).z))   # never sink the sole
+            asked = an.copy()
+            if (an - hip).length > a + b + 0.035: an = hip + (an - hip).normalized() * (a + b + 0.035)
             kn = two_bone(hip, an, a, b, pv)
             self.place(th, hip, -Z, -Y, kn - hip, pv); self.place(ca, kn, -Z, -Y, an - kn, pv)
             self.place(ft, an, d0f, Z, Rf @ d0f, Rf @ Z)
@@ -150,9 +155,18 @@ class Rig:
             self.place(th, hip, -Z, -Y, u, fw); self.place(ca, kn, -Z, -Y, shin, fw)
             R = frame(shin, -fw) @ frame(-Z, Y).transposed()
             self.place(ft, an, d0f, Z, R @ d0f, R @ Z); self.place(ball, self.head_of(ball), d0b, Z, R @ d0b, R @ Z)
-        return {"knee": math.degrees((kn - hip).angle(an - kn))}
+        miss = (asked - an).length if "an" in spec else 0.0
+        return {"knee": math.degrees((kn - hip).angle(an - kn)), "miss": miss}
 
     def pose(self, p):
+        # every bone placement updates the scene, so keep the mesh modifiers out of it: 3.7 s a pose without this
+        mods = [m for o in bpy.data.objects if o.type == "MESH" for m in o.modifiers if m.show_viewport]
+        for m in mods: m.show_viewport = False
+        try: return self._pose(p)
+        finally:
+            for m in mods: m.show_viewport = True
+
+    def _pose(self, p):
         pel, R0, R3, chest = self.torso(p)
         out = {}
         for side, k in ((1, "L"), (-1, "R")):
@@ -166,10 +180,10 @@ def anchored(pose):
         l = pose.get(n)
         if l and "at" in l:
             sx = -1 if n == "legR" else 1
-            Rf = rz(l.get("turn", 0) * sx) @ rx(l.get("pitch", 0)); c = CONTACT[l.get("kind", "flat")]
+            Rf = rz(l.get("turn", 0) * sx) @ rx(l.get("pitch", 0)) @ rz(l.get("spin", 0) * sx) @ ry(l.get("roll", 0) * sx); c = CONTACT[l.get("kind", "flat")]
             off = Rf @ c
             pose[n] = {"an": (l["at"][0] - off.x * sx, l["at"][1] - off.y, l["at"][2] - off.z), "pitch": l.get("pitch", 0),
-                       "turn": l.get("turn", 0), "pole": l.get("pole", (0.05, -1, 0.1)), "flat_toes": 1.0 if l.get("kind") == "toe" else 0.0,
+                       "turn": l.get("turn", 0), "roll": l.get("roll", 0), "spin": l.get("spin", 0), "pole": l.get("pole", (0.05, -1, 0.1)), "flat_toes": 1.0 if l.get("kind") == "toe" else 0.0,
                        "lift": l.get("lift", 0)}
     return pose
 
@@ -198,14 +212,15 @@ LAG = {"arm": 0.03, "armL": 0.026, "armR": 0.034, "neck": 0.045, "spine": 0.018}
 
 def sample(keys, u):
     """keys: [(phase 0..1, pose)], the first at 0, looping. A limb target may carry "lift": metres of arc on the way
-    there. Arms, head and spine trail the hips a little, and the two sides are not quite in step."""
+    there. Free arms, head and spine trail the hips a little, and the two sides are not quite in step."""
     ts = [t for t, _ in keys]; poses = [anchored(p) for _, p in keys]; flat = [dict(leaves(p)) for p in poses]
     def build(p, at):
         if isinstance(p, dict): return {k: build(v, at + (k,)) for k, v in p.items()}
         if isinstance(p, tuple): return tuple(build(v, at + (i,)) for i, v in enumerate(p))
         if not isinstance(p, (int, float)): return p
         vals = [f.get(at, p) for f in flat]
-        return spline(ts, vals, (u - LAG.get(at[0], 0.0)) % 1.0)
+        placed = at[0].startswith("arm") and "at" in poses[0][at[0]]                 # placed hands do not trail
+        return spline(ts, vals, (u - (0.0 if placed else LAG.get(at[0], 0.0))) % 1.0)
     out = build(poses[0], ())
     ks = list(zip(ts, poses)) + [(1.0, poses[0])]
     for (ta, _), (tb, b) in zip(ks, ks[1:]):

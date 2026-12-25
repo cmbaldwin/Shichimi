@@ -13,20 +13,13 @@ class ExerciseVideoTest < ActiveSupport::TestCase
     assert_nil ex.to_player("female")[:video]
   end
 
-  # No cropped Seven clip for these. The player uses the live mannequin.
-  NO_SOURCE = %w[knee_push_up dead_bug bird_dog standing_knee_crunch]
-
-  test "every catalog exercise has a shared source loop, except the four with no clip" do
+  test "every catalog exercise has a shared source loop" do
     Exercise.reload!
     assert_equal 209, Exercise.all.size
     Exercise.all.each do |ex|
-      if NO_SOURCE.include?(ex.slug)
-        assert_nil ex.video("female"), ex.slug
-      else
-        assert_equal "/videos/#{ex.slug}.mp4?v=#{Exercise.videos[ex.slug]}", ex.video("female")[:mp4], ex.slug
-        assert_not Exercise.videos.key?("male/#{ex.slug}")
-        assert_not Exercise.videos.key?("female/#{ex.slug}")
-      end
+      assert_equal "/videos/#{ex.slug}.mp4?v=#{Exercise.videos[ex.slug]}", ex.video("female")&.fetch(:mp4), ex.slug
+      assert_not Exercise.videos.key?("male/#{ex.slug}")
+      assert_not Exercise.videos.key?("female/#{ex.slug}")
     end
   end
 

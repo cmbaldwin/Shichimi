@@ -57,7 +57,7 @@ little automatically. **Every key needs the same fields as the first one.**
 | `pel` | pelvis position. Standing: `[0, 0.043, 0.945]` |
 | `pitch` | torso tip, + forward. -90 lies on the back (head toward +y), +90 lies face down |
 | `spine`, `neck` | extra bend, + curls forward. When leaning forward give `neck` a negative value to keep the eyes ahead |
-| `yaw`, `twist`, `roll` | turn the whole torso, twist the ribcage, tip sideways (side planks; not yet tried) |
+| `yaw`, `twist`, `roll`, `spin` | turn the whole torso, twist the ribcage, tip sideways, rotate about the body's own long axis (-90 for a side plank on the left arm) |
 | `arm` or `armL`+`armR` | `{"fk": [flex, abduct, elbow]}` for a free arm, or `{"at": [x,y,z], "pole": [...], "fingers": [...], "back": [...]}` to place the wrist |
 | `leg` or `legL`+`legR` | `{"at": [x,y,z]}` to place the foot, or `{"fk": [flex, abduct, knee]}` for a free leg |
 
@@ -83,6 +83,7 @@ Worked examples in `moves/`: `squat` (standing), `jumping_jacks` (jumps), `push_
 | `floor_cm` | how far anything sinks into the floor: under 1 |
 | `prop_cm` | how far anything goes into the chair: under 1 |
 | `gap_cm` | planted hands and feet, distance off the surface: between -1 and 1 |
+| `miss_cm` | only shown when a placed wrist or foot is out of reach: move the target closer |
 | `elbow`, `knee` | smallest and largest bend: 0 is straight, never above 150 |
 
 A move that passes the numbers can still be wrong. Look at the sheet: right exercise, joints bending the natural
