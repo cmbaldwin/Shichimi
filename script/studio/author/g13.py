@@ -13,7 +13,7 @@ st = stand()
 # squat low with the trunk tipped forward, so the hands rest flat on the floor just in front of the feet
 crouch = S(P(dict(pel=(0, Y0 - 0.08, 0.46), pitch=76, spine=24, neck=-36, arm=hand(), leg=up_toe(0.16, turn=14, knee=0.5))))
 pl = S(plank(14.5, hands=(HX, -0.69, 0.042))); low = S(plank(3.0, hands=(HX, -0.69, 0.042)))
-hop = S(P(dict(pel=(0, -0.14, 0.45), pitch=82, neck=-28, arm=pl["armL"], leg=toes(0.11, 0.24, 0.12, 45))))
+hop = S(P(dict(pel=(0, -0.14, 0.53), pitch=86, spine=8, neck=-30, arm=pl["armL"], leg=toes(0.11, 0.24, 0.17, 45))))
 hop["armR"] = hop["armL"]
 off = stand(fk(100, 16, 30), pel=(0, Y0, 0.99), pitch=4, leg=up_toe(0.12, 40))
 air = stand(fk(168, 14, 14), pel=(0, Y0, 1.17), leg=flat(0.12, Y0, 0.22, pitch=30))
