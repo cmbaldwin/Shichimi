@@ -1,6 +1,6 @@
 from lib import *
 # burpees: stand, hands down, feet back, plank, feet in, jump
-Y0 = -0.36; HX = 0.17
+Y0 = -0.36; HX = 0.18
 def S(p): return split_one(split_one(p, "arm"), "leg")
 def A(p): return S(arm_at(p))
 def flat(x=0.12, y=Y0, z=0.0, **kw): return foot(x, y, z, turn=6, pole=(0.25, -1, 0.1), **kw)
@@ -10,8 +10,8 @@ def tucked(x=0.11, y=0.14, z=0.17, pitch=55): return ankle_at(x, y, z, pitch=pit
 def stand(arm=fk(6, 10, 18), **kw): return A(P(dict(pel=(0, Y0 + 0.003, 0.945), pitch=2, neck=0, arm=arm, leg=flat()), **kw))
 def hand(x=HX): return wrist(x, -0.69, 0.042, pole=(0.9, 0.5, 0.1), fingers=(0.1, -1, 0))
 st = stand()
-# knees a little apart and the back rounded, so the thighs pass beside the trunk instead of into it
-crouch = S(P(dict(pel=(0, Y0 + 0.16, 0.42), pitch=62, spine=28, neck=-34, arm=hand(), leg=up_toe(0.16, turn=14, knee=0.6))))
+# a real squat with the hips about knee height: folding any deeper pushes the thighs through the waist
+crouch = S(P(dict(pel=(0, Y0 + 0.10, 0.50), pitch=52, spine=24, neck=-30, arm=hand(), leg=up_toe(0.14, turn=10, knee=0.35))))
 pl = S(plank(14.5, hands=(HX, -0.69, 0.042))); low = S(plank(3.0, hands=(HX, -0.69, 0.042)))
 hop = S(P(dict(pel=(0, -0.14, 0.45), pitch=82, neck=-28, arm=pl["armL"], leg=toes(0.11, 0.24, 0.12, 45))))
 hop["armR"] = hop["armL"]
