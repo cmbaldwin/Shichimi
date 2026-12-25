@@ -2,11 +2,12 @@
 # usage: script/studio/make.sh check|sheet|render|publish SLUG...|all
 #   check    contact and clipping numbers        sheet    6 frames on one picture, tmp/studio/sheets/<slug>.png
 #   render   full loop to tmp/studio/out/        publish  copy a rendered loop into public/videos/
+# STUDIO_FIGURE=human draws the lifelike figure (see human.py; needs an mpfb2 checkout, MPFB_DATA).
 # Runs in Blender (BLENDER=/path to override), or in any python that has bpy (PYTHON=/path).
 set -e
 cd "$(dirname "$0")/../.."
-S=script/studio; OUT=tmp/studio; B=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
-mode=$1; [ $# -gt 1 ] || { sed -n 2,5p "$S/make.sh"; exit 1; }; shift
+S=script/studio; OUT=tmp/studio${STUDIO_FIGURE:+-$STUDIO_FIGURE}; B=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
+mode=$1; [ $# -gt 1 ] || { sed -n 2,6p "$S/make.sh"; exit 1; }; shift
 [ "$1" = all ] && set -- $(cd $S/moves && ls *.json | sed 's/\.json$//')
 mkdir -p $OUT/sheets $OUT/out $OUT/log
 
@@ -27,7 +28,7 @@ for s in "$@"; do
     render)
       # drop old frames if the move or the rig changed since they were drawn
       if [ -f $OUT/$s/f_0000.png ]; then
-        for src in $S/moves/$s.json $S/rig.py $S/figure.py $S/stage.py $S/clips.py; do
+        for src in $S/moves/$s.json $S/rig.py $S/figure.py $S/human.py $S/stage.py $S/clips.py; do
           [ $src -nt $OUT/$s/f_0000.png ] && rm -f $OUT/$s/f_*.png
         done
       fi

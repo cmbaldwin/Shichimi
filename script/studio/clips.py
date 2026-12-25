@@ -57,9 +57,10 @@ MOVES = sorted(f[:-5] for f in os.listdir(os.path.join(HERE, "moves")) if f.ends
 
 def build(clip):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    A, FIG = figure.build(GLB)
+    if os.environ.get("STUDIO_FIGURE") == "human": import human; A, FIG = human.build(GLB)
+    else: A, FIG = figure.build(GLB)
     for o in [FIG["skin"], FIG["shirt"], FIG["shorts"]]:                    # ease the creases at bending joints
-        cs = o.modifiers.new("ease", "CORRECTIVE_SMOOTH"); cs.iterations = 14 if o == FIG["shirt"] else 6; cs.factor = 0.5
+        cs = o.modifiers.new("ease", "CORRECTIVE_SMOOTH"); cs.iterations = FIG.get("shirt_ease", 14) if o == FIG["shirt"] else 6; cs.factor = 0.5
         cs.use_pin_boundary = True
         if "cloth" in o.modifiers: o.modifiers.move(len(o.modifiers) - 1, 1)     # bend first, thicken after
     return Rig(A), FIG
@@ -152,7 +153,7 @@ def scene(clip, rig, FIG, size, spp):
 
 if __name__ == "__main__":
     opt = lambda k, d: type(d)(argv[argv.index(k) + 1]) if k in argv else d
-    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 4)
+    out = os.path.abspath(argv[0]); size, spp = opt("--size", 480), opt("--samples", 12 if os.environ.get("STUDIO_FIGURE") == "human" else 4)
     flags = {"--size": 1, "--samples": 1, "--check": 0, "--sheet": 0}
     slugs = [a for i, a in enumerate(argv) if i and not a.startswith("--") and not flags.get(argv[i - 1], 0)]
     slugs = MOVES if slugs == ["all"] else slugs
