@@ -34,7 +34,8 @@ gem "solid_queue"
 gem "bootsnap", require: false
 
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
-gem "kamal", require: false
+# 2.13 needs kamal-proxy v0.10.5; the shared proxy on the moab box runs v0.9.2, and upgrading it interrupts every app there.
+gem "kamal", "~> 2.12.0", require: false
 
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
