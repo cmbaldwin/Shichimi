@@ -95,7 +95,7 @@ def mesh(FIG):
         co = np.empty(n * 3, np.float32); m.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
         M = np.array(ev.matrix_world, np.float32); V.append(co @ M[:3, :3].T + M[:3, 3])
         names = [g.name for g in o.vertex_groups]
-        D += [("shoe:" if o.name.startswith("shoe") else "") + (names[max(v.groups, key=lambda g: g.weight).group] if v.groups else "") for v in m.vertices]
+        D += [("shoe:" if o.name.startswith("shoe") else "") + (names[max(v.groups, key=lambda g: g.weight if names[g.group] != "iron" else -1).group] if v.groups else "") for v in m.vertices]
         ev.to_mesh_clear()
     return np.concatenate(V), np.array(D)
 

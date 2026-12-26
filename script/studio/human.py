@@ -371,6 +371,14 @@ def build(glb):
     soften(shirt, 10, lambda co: co.z > 1.18)
     soften(shorts, 4)
     shirt.modifiers["skin"].use_deform_preserve_volume = False          # volume keeping balloons cloth at a raised arm
+    # where the chest meets the shoulder a raised arm folds the cloth into a pit: blend the weights there, then iron it
+    soften(shirt, 80, lambda co: 0.09 < abs(co.x) < 0.25 and 1.27 < co.z < 1.45 and co.y < 0.01)
+    iron = shirt.vertex_groups.new(name="iron")
+    for v in shirt.data.vertices:
+        d = min((v.co - Vector((s * 0.165, -0.055, 1.366))).length for s in (1, -1))
+        if d < 0.09: iron.add([v.index], cl((0.09 - d) / 0.045), "REPLACE")
+    m = shirt.modifiers.new("iron", "SMOOTH"); m.iterations = 30; m.factor = 0.7; m.vertex_group = "iron"
+    if "cloth" in shirt.modifiers: shirt.modifiers.move(len(shirt.modifiers) - 1, shirt.modifiers.find("cloth"))
     hair = extract(body, "hair", hair_in, hair_snap, 0.0006, M_scalp, smooth=1)
     shoes = [sneaker(body, arm, s, M_upper, M_sole, M_acc) for s in (1, -1)]
     lace = laces(arm, shoes[0], 1, M_lace) + laces(arm, shoes[1], -1, M_lace)
