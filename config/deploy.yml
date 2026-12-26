@@ -27,6 +27,11 @@ proxy:
     path: /up
     interval: 10
     timeout: 30
+  # kamal-proxy before v0.10.2 has a DoS hole: GHSA-4php-9m4f-pxp7. The proxy is
+  # shared by every app on the server, so without this pin a `kamal proxy reboot`
+  # from here with Kamal 2.12 would bring v0.9.2 back. Drop it on Kamal 2.13+.
+  run:
+    version: v0.10.5
 
 # Self-hosted registry on escalante, Tailscale-only, HTTP (see /Users/cody/Dev/AGENTS.md).
 registry:
