@@ -346,7 +346,7 @@ def build(glb):
     def hair_snap(p): return Vector((p.x, p.y, hairline(p) + 0.004))
 
     shorts = extract(body, "shorts", shorts_in, shorts_snap, lambda p: 0.006 + 0.003 * cl((0.80 - p.z) / 0.18), M_short, smooth=8, thickness=0.004)
-    shirt = extract(body, "shirt", shirt_in, shirt_snap, lambda p: 0.008 if p.z < 1.10 else 0.008 if p.z > 1.42 else 0.0045, M_shirt, smooth=18, thickness=0.003)
+    shirt = extract(body, "shirt", shirt_in, shirt_snap, lambda p: 0.013 if p.z < 1.08 else 0.008 if p.z < 1.10 or p.z > 1.42 else 0.0045, M_shirt, smooth=18, thickness=0.003)
     sock = extract(body, "socks", sock_in, sock_snap, 0.0035, M_sock, smooth=2, thickness=0.003)
     bm = bmesh.new(); bm.from_mesh(shirt.data)
     chest = [v for v in bm.verts if not v.is_boundary and 1.22 < v.co.z < 1.45 and v.co.y < 0.02]

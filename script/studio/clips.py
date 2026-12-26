@@ -42,6 +42,7 @@ def load(slug):
             if n.startswith("arm") and "at" in spec:
                 for f, v in (("pole", (0.3, 1, 0.2)), ("fingers", (0, -1, 0)), ("back", (0, 0, 1)), ("lift", 0)): spec.setdefault(f, v)
         if "pel" not in p: bad(f'key t={t} needs "pel"')
+        if "lag" in d: p["lag"] = d["lag"]                       # 0 = limbs move exactly together, for slow control work
         keys.append((t, p))
     ts = [t for t, _ in keys]
     if len(keys) < 2 or ts[0] != 0 or ts != sorted(set(ts)) or ts[-1] >= 1: bad('need two or more keys, "t" rising from 0 and staying below 1')
@@ -172,7 +173,7 @@ def scene(clip, rig, FIG, size, spp):
     sc.render.image_settings.file_format = "PNG"
     def shot(u, path):
         rig.pose(sample(clip["keys"], u))
-        a = az + math.radians(9) * math.sin(2 * math.pi * u); t = Vector(centre)
+        a = az + math.radians(clip.get("sway", 9)) * math.sin(2 * math.pi * u); t = Vector(centre)
         co.location = t + Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), math.sin(el))) * dist
         co.rotation_euler = (t - co.location).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = path; bpy.ops.render.render(write_still=True)

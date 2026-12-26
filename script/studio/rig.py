@@ -132,14 +132,15 @@ class Rig:
             if b.length < 0.2: b = (R3 @ Z) - u * (R3 @ Z).dot(u)
             b.normalize(); fore = u * math.cos(math.radians(bend_)) + b * math.sin(math.radians(bend_))
             el = sh + u * self.length(ua, la)
-            self.place(ua, sh, dx, Y, u, -b); self.place(la, el, dx, Y, fore, -b)
+            behind = u * math.sin(math.radians(bend_)) - b * math.cos(math.radians(bend_))   # turns with the elbow
+            self.place(ua, sh, dx, Y, u, -b); self.place(la, el, dx, Y, fore, behind)
             wr = el + fore * self.length(la, hd)
             # palm faces the thigh with the arm down, the floor with it held out, and forward overhead
             up = min(1.0, max(math.sin(math.radians(abd)), math.sin(math.radians(flex)), 0.0))
             h = fore.dot(R3 @ Z)                                             # -1 hanging, 0 level, 1 straight up
             back = out * max(-h, 0) + (R3 @ Z) * (1 - abs(h)) + (R3 @ Y) * max(h, 0)
             back = (back - fore * back.dot(fore)).normalized()
-            roll = back.cross(fore) * sx - b                                 # forearm takes half the twist, so the wrist does not pinch
+            roll = back.cross(fore) * sx + behind                                # forearm takes half the twist, so the wrist does not pinch
             if roll.length > 0.3: self.place(la, el, dx, Y, fore, roll.normalized())
             along = (fore - back * 0.12 * (1 - 0.8 * up)).normalized()      # a soft wrist, firmer with the arm raised
             self.place(hd, wr, dx, Z, along, back)
@@ -179,8 +180,9 @@ class Rig:
             if fw.length < 0.2: fw = (R0 @ Z) - u * (R0 @ Z).dot(u)
             fw.normalize(); shin = u * math.cos(math.radians(bend_)) - fw * math.sin(math.radians(bend_))
             kn = hip + u * a; an = kn + shin * b
-            self.place(th, hip, -Z, -Y, u, fw); self.place(ca, kn, -Z, -Y, shin, fw)
-            R = frame(shin, -fw) @ frame(-Z, Y).transposed()
+            front = fw * math.cos(math.radians(bend_)) + u * math.sin(math.radians(bend_))      # turns with the knee, or a
+            self.place(th, hip, -Z, -Y, u, fw); self.place(ca, kn, -Z, -Y, shin, front)          # right angle flips the foot
+            R = frame(shin, -front) @ frame(-Z, Y).transposed()
             self.place(ft, an, d0f, Z, R @ d0f, R @ Z); self.place(ball, self.head_of(ball), d0b, Z, R @ d0b, R @ Z)
         miss = (asked - an).length if "an" in spec else 0.0
         return {"knee": math.degrees((kn - hip).angle(an - kn)), "miss": miss}
@@ -268,7 +270,7 @@ def sample(keys, u):
         if not isinstance(p, (int, float)): return p
         vals = [f.get(at, p) for f in flat]
         placed = at[0].startswith("arm") and "at" in poses[0][at[0]]                 # placed hands do not trail
-        return spline(ts, vals, (u - (0.0 if placed else LAG.get(at[0], 0.0))) % 1.0)
+        return spline(ts, vals, (u - (0.0 if placed else LAG.get(at[0], 0.0) * poses[0].get("lag", 1.0))) % 1.0)
     out = build(poses[0], ())
     ks = list(zip(ts, poses)) + [(1.0, poses[0])]
     for (ta, a), (tb, b) in zip(ks, ks[1:]):
