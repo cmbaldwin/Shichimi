@@ -42,6 +42,7 @@ def load(slug):
             if n.startswith("arm") and "at" in spec:
                 for f, v in (("pole", (0.3, 1, 0.2)), ("fingers", (0, -1, 0)), ("back", (0, 0, 1)), ("lift", 0)): spec.setdefault(f, v)
         if "pel" not in p: bad(f'key t={t} needs "pel"')
+        if "lag" in d: p["lag"] = d["lag"]                       # 0 = limbs move exactly together, for slow control work
         keys.append((t, p))
     ts = [t for t, _ in keys]
     if len(keys) < 2 or ts[0] != 0 or ts != sorted(set(ts)) or ts[-1] >= 1: bad('need two or more keys, "t" rising from 0 and staying below 1')
@@ -70,6 +71,11 @@ def keep(A, FIG):
     atexit.register(lambda: os.path.exists(path) and os.remove(path))
 
 def build(clip):
+    rig, FIG = figured(clip)
+    clip["keys"] = rig.measured(clip["keys"])
+    return rig, FIG
+
+def figured(clip):
     if _saved: return reopen()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     lifelike = os.environ.get("STUDIO_FIGURE") == "human"
@@ -89,7 +95,7 @@ def mesh(FIG):
         co = np.empty(n * 3, np.float32); m.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
         M = np.array(ev.matrix_world, np.float32); V.append(co @ M[:3, :3].T + M[:3, 3])
         names = [g.name for g in o.vertex_groups]
-        D += [("shoe:" if o.name.startswith("shoe") else "") + (names[max(v.groups, key=lambda g: g.weight).group] if v.groups else "") for v in m.vertices]
+        D += [("shoe:" if o.name.startswith("shoe") else "") + (names[max(v.groups, key=lambda g: g.weight if names[g.group] != "iron" else -1).group] if v.groups else "") for v in m.vertices]
         ev.to_mesh_clear()
     return np.concatenate(V), np.array(D)
 
@@ -167,7 +173,7 @@ def scene(clip, rig, FIG, size, spp):
     sc.render.image_settings.file_format = "PNG"
     def shot(u, path):
         rig.pose(sample(clip["keys"], u))
-        a = az + math.radians(9) * math.sin(2 * math.pi * u); t = Vector(centre)
+        a = az + math.radians(clip.get("sway", 9)) * math.sin(2 * math.pi * u); t = Vector(centre)
         co.location = t + Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), math.sin(el))) * dist
         co.rotation_euler = (t - co.location).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = path; bpy.ops.render.render(write_still=True)

@@ -10,7 +10,7 @@ A dash means that page was not the source for a figure, so none is given.
 
 | Joint | Moves | Range | Rig bones | In the rig now |
 |---|---|---|---|---|
-| Hip | flex, extend, abduct, rotate | flex 130, extend 17 | thigh | yes, no twist limit |
+| Hip | flex, extend, abduct, rotate | flex 130, extend 17 | thigh | yes, knee direction kept within the body's reach |
 | Knee | flex, extend | flex 138, extend 1 | calf | yes |
 | Ankle | dorsiflex, plantarflex | dorsi 13, plantar 55 | foot | yes, one axis at a time |
 | Toes | flex | - | ball | one bone for all toes |
@@ -45,5 +45,6 @@ From general exercise anatomy, not measured for these clips. Burpees are describ
 1. Twist bones for the upper arm, forearm and thigh (from the default rig).
 2. A shoulder blade that moves with the arm.
 3. Corrective shapes at the knee, hip and armpit for deep bends.
-4. A range-of-motion warning in `clips.py --check`, using the table above.
-5. Muscle flex driven by the pose.
+4. Muscle flex driven by the pose.
+
+`joints.py` flags knees and elbows bent the wrong way, over-bent joints and limbs that fold mid-move.
