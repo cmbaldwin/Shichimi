@@ -23,6 +23,26 @@ def two_bone(root, target, a, b, pole):
     p = pole - u * pole.dot(u); p.normalize()
     return root + u * x + p * h
 
+def natural(root, target, R, pole, apex, limit):
+    """keep a knee or elbow on the side of the limb the joint can actually bend to. `pole` is where the clip asks the
+    joint to point; `apex` is +1 for a knee (leads with the front of the body), -1 for an elbow (the back). Within
+    `limit` degrees of the body's own neutral (the hip or shoulder rotating) the clip is obeyed; beyond it the joint
+    is eased back, all the way to neutral when the clip asks for the exact opposite. Poles are written in world space,
+    so without this a knee written for a standing body bends backwards once the body lies down."""
+    v = target - root
+    if v.length < 1e-4: return pole
+    u = v.normalized(); l = R.inverted() @ u
+    flex = math.atan2(-l.y, -l.z)
+    n = R @ Vector((0, -math.cos(flex), math.sin(flex))) * apex
+    n = n - u * n.dot(u); p = pole - u * pole.dot(u)
+    sure = min(1.0, max(0.0, (1 - abs(l.x)) / 0.3))          # a limb straight out sideways has no clear neutral
+    if n.length < 1e-4 or p.length < 1e-4 or not sure: return pole
+    n.normalize(); p.normalize()
+    t = math.degrees(math.atan2(u.dot(n.cross(p)), n.dot(p)))
+    if abs(t) <= limit: return pole
+    eased = math.copysign(limit * max(0.0, (150 - abs(t)) / (150 - limit)), t)  # past 150 the clip has it backwards
+    return Matrix.Rotation(math.radians(t + (eased - t) * sure), 3, u) @ n
+
 def mix(a, b, u):
     if isinstance(a, dict): return {k: mix(a[k], b.get(k, a[k]), u) if k in a else b[k] for k in set(a) | set(b)}
     if isinstance(a, (tuple, list)): return tuple(mix(x, y, u) for x, y in zip(a, b))
@@ -91,17 +111,21 @@ class Rig:
         if "at" in spec:
             wr = Vector((spec["at"][0] * sx, spec["at"][1], spec["at"][2]))
             asked = wr.copy(); reach = self.length(ua, la) + self.length(la, hd) - 0.002
+            if "reach" in spec and spec["reach"] > (wr - sh).length:                 # swing round the shoulder, do not fold
+                z = min(wr.z, spec["floor"]); wr = sh + (wr - sh).normalized() * min(spec["reach"], reach); wr.z = max(wr.z, z); asked = wr.copy()
             if (wr - sh).length > reach + 0.035: wr = sh + (wr - sh).normalized() * (reach + 0.035)   # 3.5 cm is invisible
-            pole = spec.get("pole", (0.3, 1, 0.2)); el = two_bone(sh, wr, self.length(ua, la), self.length(la, hd), Vector((pole[0] * sx, pole[1], pole[2])))
+            pole = spec.get("pole", (0.3, 1, 0.2)); pv = natural(sh, wr, R3, Vector((pole[0] * sx, pole[1], pole[2])), -1, 110)
+            el = two_bone(sh, wr, self.length(ua, la), self.length(la, hd), pv)
             bend = el - (sh + wr) / 2
-            if bend.length < 0.02: bend = Vector((pole[0] * sx, pole[1], pole[2]))
+            if bend.length < 0.02: bend = pv
             self.place(ua, sh, dx, Y, el - sh, bend); self.place(la, el, dx, Y, wr - el, bend)
             f = spec.get("fingers", (0, -1, 0)); back = spec.get("back", (0, 0, 1))
             fv = Vector((f[0] * sx, f[1], f[2])).normalized(); bv = Vector((back[0] * sx, back[1], back[2])).normalized()
             self.place(hd, wr, dx, Z, fv, bv)
             self.fingers(s, sx, fv, bv, "planted")
         else:
-            flex, abd, bend_ = spec["fk"]; down, fwd, out = R3 @ -Z, R3 @ -Y, R3 @ dx; bend_ = max(bend_, 14)
+            flex, abd, bend_, *least = spec["fk"]; down, fwd, out = R3 @ -Z, R3 @ -Y, R3 @ dx
+            bend_ = max(bend_, least[0] if least else 14)      # a slack elbow by default; reaching moves ask for straight
             d1 = down * math.cos(math.radians(flex)) + fwd * math.sin(math.radians(flex))
             u = (d1 * math.cos(math.radians(abd)) + out * math.sin(math.radians(abd))).normalized()
             b = fwd - u * fwd.dot(u)
@@ -133,8 +157,11 @@ class Rig:
             pole = spec.get("pole", (0.05, -1, 0.1)); pv = Vector((pole[0] * sx, pole[1], pole[2]))
             f = spec.get("flat_toes", 0); f = min(1.0, max(0.0, f))          # mid-roll the shoe's ball needs extra clearance
             an.z += max(0.0, H[ball].z + 0.088 * f * (1 - f) - (an.z + (Rf @ (H[ball] - H[ft])).z))   # never sink the sole
+            if "reach" in spec and spec["reach"] > (an - hip).length:
+                z = min(an.z, spec["floor"]); an = hip + (an - hip).normalized() * min(spec["reach"], a + b - 0.002); an.z = max(an.z, z)
             asked = an.copy()
             if (an - hip).length > a + b + 0.035: an = hip + (an - hip).normalized() * (a + b + 0.035)
+            pv = natural(hip, an, R0, pv, 1, 125)
             kn = two_bone(hip, an, a, b, pv)
             self.place(th, hip, -Z, -Y, kn - hip, pv); self.place(ca, kn, -Z, -Y, an - kn, pv)
             self.place(ft, an, d0f, Z, Rf @ d0f, Rf @ Z)
@@ -158,13 +185,33 @@ class Rig:
         miss = (asked - an).length if "an" in spec else 0.0
         return {"knee": math.degrees((kn - hip).angle(an - kn)), "miss": miss}
 
-    def pose(self, p):
+    def measured(self, keys): return self.quietly(self._measured, keys)
+
+    def _measured(self, keys):
+        """the keys with each placed limb's distance from its shoulder or hip noted, so that a limb on the move can
+        swing round its joint instead of cutting straight across and folding (see sample)."""
+        done = [(t, dict(p)) for t, p in keys]
+        for t, p in done:
+            a = anchored(p); pel, R0, R3, chest = self.torso(a)
+            for n in ("arm", "armL", "armR", "leg", "legL", "legR"):
+                if n not in a or ("at" not in a[n] and "an" not in a[n]): continue
+                sx = -1 if n.endswith("R") else 1; s = "_r" if sx < 0 else "_l"; H = self.H
+                if n.startswith("leg"): root = pel + R0 @ (H["thigh" + s] - H["pelvis"]); to = a[n]["an"]
+                else:
+                    cl, ua = "clavicle" + s, "upperarm" + s; to = a[n]["at"]
+                    root = chest + R3 @ (H[cl] - H["spine_03"]) + R3 @ (H[ua] - H[cl])
+                p[n] = dict(p[n], reach=(Vector((to[0] * sx, to[1], to[2])) - root).length)
+        return done
+
+    def quietly(self, work, *args):
         # every bone placement updates the scene, so keep the mesh modifiers out of it: 3.7 s a pose without this
         mods = [m for o in bpy.data.objects if o.type == "MESH" for m in o.modifiers if m.show_viewport]
         for m in mods: m.show_viewport = False
-        try: return self._pose(p)
+        try: return work(*args)
         finally:
             for m in mods: m.show_viewport = True
+
+    def pose(self, p): return self.quietly(self._pose, p)
 
     def _pose(self, p):
         pel, R0, R3, chest = self.torso(p)
@@ -185,6 +232,7 @@ def anchored(pose):
             pose[n] = {"an": (l["at"][0] - off.x * sx, l["at"][1] - off.y, l["at"][2] - off.z), "pitch": l.get("pitch", 0),
                        "turn": l.get("turn", 0), "roll": l.get("roll", 0), "spin": l.get("spin", 0), "pole": l.get("pole", (0.05, -1, 0.1)), "flat_toes": 1.0 if l.get("kind") == "toe" else 0.0,
                        "lift": l.get("lift", 0)}
+            if "reach" in l: pose[n]["reach"] = l["reach"]
     return pose
 
 def leaves(p, at=()):
@@ -223,8 +271,14 @@ def sample(keys, u):
         return spline(ts, vals, (u - (0.0 if placed else LAG.get(at[0], 0.0))) % 1.0)
     out = build(poses[0], ())
     ks = list(zip(ts, poses)) + [(1.0, poses[0])]
-    for (ta, _), (tb, b) in zip(ks, ks[1:]):
+    for (ta, a), (tb, b) in zip(ks, ks[1:]):
         if ta <= u <= tb and tb > ta:
+            for n in ("leg", "legL", "legR", "arm", "armL", "armR"):
+                at = "an" if "an" in out.get(n, {}) else "at"
+                if "reach" not in out.get(n, {}): continue
+                if math.dist(a[n][at], b[n][at]) < 0.15:                       # staying put: leave it exactly there
+                    out[n] = {k: v for k, v in out[n].items() if k != "reach"}
+                else: out[n] = dict(out[n], floor=min(a[n][at][2], b[n][at][2]))
             v = ease((u - ta) / (tb - ta))
             for n in ("leg", "legL", "legR", "arm", "armL", "armR"):
                 lift = b.get(n, {}).get("lift", 0); at = "an" if "an" in out.get(n, {}) else "at"

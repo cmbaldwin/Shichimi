@@ -58,7 +58,7 @@ little automatically. **Every key needs the same fields as the first one.**
 | `pitch` | torso tip, + forward. -90 lies on the back (head toward +y), +90 lies face down |
 | `spine`, `neck` | extra bend, + curls forward. When leaning forward give `neck` a negative value to keep the eyes ahead |
 | `yaw`, `twist`, `roll`, `spin` | turn the whole torso, twist the ribcage, tip sideways, rotate about the body's own long axis (-90 for a side plank on the left arm) |
-| `arm` or `armL`+`armR` | `{"fk": [flex, abduct, elbow]}` for a free arm, or `{"at": [x,y,z], "pole": [...], "fingers": [...], "back": [...]}` to place the wrist |
+| `arm` or `armL`+`armR` | `{"fk": [flex, abduct, elbow]}` for a free arm (a fourth number lowers the least elbow bend, 14 by default), or `{"at": [x,y,z], "pole": [...], "fingers": [...], "back": [...]}` to place the wrist |
 | `leg` or `legL`+`legR` | `{"at": [x,y,z]}` to place the foot, or `{"fk": [flex, abduct, knee]}` for a free leg |
 
 Free arm: `flex` swings forward (0 down, 90 ahead, 180 up), `abduct` out to the side (90 is a T, 168 overhead).

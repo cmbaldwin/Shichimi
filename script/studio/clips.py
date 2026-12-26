@@ -70,6 +70,11 @@ def keep(A, FIG):
     atexit.register(lambda: os.path.exists(path) and os.remove(path))
 
 def build(clip):
+    rig, FIG = figured(clip)
+    clip["keys"] = rig.measured(clip["keys"])
+    return rig, FIG
+
+def figured(clip):
     if _saved: return reopen()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     lifelike = os.environ.get("STUDIO_FIGURE") == "human"
